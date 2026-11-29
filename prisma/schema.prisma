@@ -1,0 +1,870 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Urban Nova Stays — data model (Phase 0 draft, finalised in Phase 1)
+//
+// Conventions
+//   • Money is always an Int in paise. Never floats, never rupees.
+//   • Stay dates are calendar dates (@db.Date) in Asia/Kolkata. A stay is
+//     [checkIn, checkOut): check-out day is exclusive and bookable by the next guest.
+//   • `stay daterange` columns are GENERATED in SQL (prisma/sql/*.sql) from
+//     checkIn/checkOut. Prisma can't write them, it only knows they exist.
+//   • Soft delete = `deletedAt`. Every list query filters `deletedAt: null`.
+//   • Fields the seed fills with placeholders are listed in `placeholderFields`
+//     and drive the admin "Needs info" badges. Editing a field clears it.
+// ─────────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ═══ Identity & roles ═══════════════════════════════════════════════════════
+
+enum Role {
+  OWNER
+  MANAGER
+  GUEST
+}
+
+/// One row per Supabase auth user. `id` = auth.users.id.
+model Profile {
+  id          String    @id @db.Uuid
+  role        Role      @default(GUEST)
+  email       String?   @unique
+  phone       String?   @unique
+  displayName String?
+  mfaRequired Boolean   @default(false) // forced true for OWNER
+  lastSeenAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  guest     Guest?
+  auditLogs AuditLog[]
+  photos    Photo[]    @relation("PhotoUploader")
+}
+
+// ═══ Business settings (singleton) ══════════════════════════════════════════
+
+model Settings {
+  id                     Int      @id @default(1) // always 1
+  businessName           String
+  legalName              String?
+  addressLine            String?
+  city                   String?
+  state                  String?
+  stateCode              String? // GST state code, e.g. "29"
+  postalCode             String?
+  phone                  String?
+  whatsapp               String?
+  email                  String?
+  gstin                  String?
+  timezone               String   @default("Asia/Kolkata")
+  holdMinutes            Int      @default(15)
+  idRetentionDays        Int      @default(30) // ID docs deleted N days after checkout
+  invoicePrefix          String   @default("UNS")
+  notifyEmails           String[]
+  notifyWhatsapps        String[]
+  defaultCheckInTime     String   @default("14:00")
+  defaultCheckOutTime    String   @default("11:00")
+  defaultCancellationId  String?
+  houseManualUrl         String?
+  socialLinks            Json? // { instagram, ... }
+  placeholderFields      String[]
+  updatedAt              DateTime @updatedAt
+}
+
+/// GST rules by nightly tariff band. CONFIRM CURRENT RATES WITH YOUR CA.
+/// Seed reflects the slabs in force since 22 Sep 2025 (≤ ₹7,500/night 5% without
+/// ITC, > ₹7,500 18%) as editable placeholders.
+model TaxRule {
+  id                String    @id @default(cuid())
+  name              String // "CGST+SGST 5%"
+  minTariffPaise    Int // inclusive, per-night declared tariff
+  maxTariffPaise    Int? // inclusive, null = no upper bound
+  rateBps           Int // basis points: 500 = 5.00%
+  sacCode           String    @default("996311")
+  effectiveFrom     DateTime  @db.Date
+  effectiveTo       DateTime? @db.Date
+  appliesToFees     Boolean   @default(true) // cleaning / extra guest taxed at same slab
+  createdAt         DateTime  @default(now())
+}
+
+/// Reusable cancellation presets. A unit picks one or overrides with its own rules.
+/// rules: [{ "minHoursBeforeCheckIn": 168, "refundPercent": 100 }, { 48, 50 }, { 0, 0 }]
+model CancellationPolicy {
+  id          String   @id @default(cuid())
+  name        String
+  summary     String // one-line guest-facing summary
+  rules       Json
+  refundsFees Boolean  @default(true) // cleaning fee refunded on cancellation
+  isPreset    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  units       Unit[]
+}
+
+// ═══ Units (residences) ════════════════════════════════════════════════════
+
+enum UnitType {
+  STUDIO
+  ONE_BHK
+  TWO_BHK
+  THREE_BHK
+  PENTHOUSE
+  OTHER
+}
+
+enum UnitStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN // not listed, still bookable by direct link
+  ARCHIVED
+}
+
+model Unit {
+  id                   String     @id @default(cuid())
+  slug                 String     @unique
+  number               Int // display number on the Collection ribbon: "04"
+  name                 String
+  type                 UnitType
+  status               UnitStatus @default(DRAFT)
+  sortOrder            Int        @default(0) // drives homepage ribbon order
+  maxGuests            Int
+  baseGuests           Int        @default(2) // guests included before extra-guest fee
+  bedrooms             Int        @default(1)
+  beds                 Int
+  bathrooms            Decimal    @db.Decimal(3, 1) // 1.5 baths
+  areaSqft             Int?
+  floor                String?
+  view                 String?
+  signatureFeature     String?
+  tagline              String?
+  story                Json? // rich text (TipTap JSON)
+  specs                Json? // countable facts for "The Details": [{label, value, unit}]
+  houseRules           Json? // [{ title, body }]
+  checkInTime          String? // null = Settings default
+  checkOutTime         String?
+  cancellationPolicyId String?
+  cancellationPolicy   CancellationPolicy? @relation(fields: [cancellationPolicyId], references: [id])
+  addressLine          String?
+  lat                  Decimal?   @db.Decimal(9, 6)
+  lng                  Decimal?   @db.Decimal(9, 6)
+  seoTitle             String?
+  seoDescription       String?
+  ogPhotoId            String?    @unique
+  ogPhoto              Photo?     @relation("UnitOgPhoto", fields: [ogPhotoId], references: [id])
+  draft                Json? // autosaved edits not yet published (preview reads live ⊕ draft)
+  draftUpdatedAt       DateTime?
+  placeholderFields    String[]
+  publishedAt          DateTime?
+  deletedAt            DateTime? // Trash; restorable for 30 days
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+
+  ratePlan     RatePlan?
+  photos       Photo[]          @relation("UnitPhotos")
+  amenities    UnitAmenity[]
+  places       Place[]
+  bookings     Booking[]
+  blocks       BlockedDate[]
+  floorPlans   FloorPlan[]
+  redirects    SlugRedirect[]
+  reviews      Review[]
+  icalFeed     ICalFeed?
+  featuredIn   HomeChapter[]
+
+  @@index([status, sortOrder])
+}
+
+/// Old slugs keep working (301) after a rename.
+model SlugRedirect {
+  fromSlug  String   @id
+  unitId    String
+  unit      Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Amenity {
+  id        String        @id @default(cuid())
+  name      String        @unique
+  group     String // "Kitchen", "Bath", "Comfort", "Work", "Building"
+  isCustom  Boolean       @default(false)
+  units     UnitAmenity[]
+}
+
+model UnitAmenity {
+  unitId    String
+  amenityId String
+  sortOrder Int     @default(0)
+  note      String? // "Nespresso Vertuo", "65-inch OLED"
+  unit      Unit    @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  amenity   Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([unitId, amenityId])
+}
+
+enum PlaceCategory {
+  AIRPORT
+  RAIL
+  BUSINESS
+  CAFE
+  DINING
+  HOSPITAL
+  LANDMARK
+  OTHER
+}
+
+/// Neighbourhood points. unitId = null → brand-level (homepage map chapter).
+model Place {
+  id            String        @id @default(cuid())
+  unitId        String?
+  unit          Unit?         @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  name          String
+  category      PlaceCategory
+  lat           Decimal       @db.Decimal(9, 6)
+  lng           Decimal       @db.Decimal(9, 6)
+  travelMinutes Int
+  travelMode    String        @default("drive") // drive | walk
+  sortOrder     Int           @default(0)
+}
+
+// ═══ Pricing ═══════════════════════════════════════════════════════════════
+
+model RatePlan {
+  id                 String         @id @default(cuid())
+  unitId             String         @unique
+  unit               Unit           @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  baseNightlyPaise   Int
+  weekendNightlyPaise Int?
+  weekendNights      Int[]          @default([5, 6]) // JS weekday of the NIGHT: Fri, Sat
+  minNights          Int            @default(1)
+  maxNights          Int?
+  cleaningFeePaise   Int            @default(0)
+  extraGuestPaise    Int            @default(0) // per extra guest per night
+  depositPaise       Int            @default(0)
+  seasons            SeasonalRate[]
+  updatedAt          DateTime       @updatedAt
+}
+
+/// Date-range overrides. Highest priority wins where seasons overlap.
+model SeasonalRate {
+  id                  String    @id @default(cuid())
+  ratePlanId          String
+  ratePlan            RatePlan  @relation(fields: [ratePlanId], references: [id], onDelete: Cascade)
+  name                String // "Diwali", "Monsoon"
+  startDate           DateTime  @db.Date
+  endDate             DateTime  @db.Date // exclusive
+  nightlyPaise        Int?
+  weekendNightlyPaise Int?
+  minNights           Int?
+  priority            Int       @default(0)
+}
+
+enum CouponKind {
+  PERCENT
+  FLAT
+}
+
+model Coupon {
+  id               String             @id @default(cuid())
+  code             String             @unique // stored upper-case
+  kind             CouponKind
+  value            Int // bps for PERCENT (1000 = 10%), paise for FLAT
+  maxDiscountPaise Int?
+  minNights        Int?
+  minSubtotalPaise Int?
+  validFrom        DateTime?
+  validTo          DateTime?
+  maxRedemptions   Int?
+  perGuestLimit    Int?
+  unitIds          String[] // empty = all units
+  active           Boolean            @default(true)
+  createdAt        DateTime           @default(now())
+  redemptions      CouponRedemption[]
+  bookings         Booking[]
+}
+
+model CouponRedemption {
+  id        String   @id @default(cuid())
+  couponId  String
+  coupon    Coupon   @relation(fields: [couponId], references: [id])
+  bookingId String   @unique
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  guestId   String
+  createdAt DateTime @default(now())
+}
+
+// ═══ Availability & bookings ═══════════════════════════════════════════════
+
+enum BookingStatus {
+  HELD
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  EXPIRED
+  CANCELLED
+  REFUNDED
+}
+
+enum BookingSource {
+  DIRECT // this website
+  PHONE
+  WALK_IN
+  OTHER_MANUAL
+  ICAL_IMPORT
+}
+
+enum FormCStatus {
+  NOT_REQUIRED
+  PENDING
+  SUBMITTED
+}
+
+model Booking {
+  id                 String        @id @default(cuid())
+  code               String        @unique // guest-facing: UNS-7K2Q9M
+  unitId             String
+  unit               Unit          @relation(fields: [unitId], references: [id])
+  guestId            String
+  guest              Guest         @relation(fields: [guestId], references: [id])
+  status             BookingStatus @default(HELD)
+  source             BookingSource @default(DIRECT)
+  checkIn            DateTime      @db.Date
+  checkOut           DateTime      @db.Date // exclusive
+  stay               Unsupported("daterange")? @default(dbgenerated("daterange(\"checkIn\", \"checkOut\", '[)'::text)")) // GENERATED ALWAYS … STORED (prisma/sql)
+  adults             Int
+  children           Int           @default(0)
+  holdExpiresAt      DateTime?
+  // Server-computed price, frozen at hold time. lineItems: [{ kind, label, qty, unitPaise, totalPaise }]
+  lineItems          Json
+  subtotalPaise      Int
+  discountPaise      Int           @default(0)
+  taxPaise           Int
+  totalPaise         Int // what Razorpay is asked to collect
+  depositPaise       Int           @default(0)
+  couponId           String?
+  coupon             Coupon?       @relation(fields: [couponId], references: [id])
+  policySnapshot     Json // cancellation rules as they were when the guest booked
+  arrivalTime        String?
+  specialRequests    String?
+  adminNotes         String?
+  formCStatus        FormCStatus   @default(NOT_REQUIRED)
+  formCSubmittedAt   DateTime?
+  formCReference     String?
+  confirmedAt        DateTime?
+  checkedInAt        DateTime?
+  completedAt        DateTime?
+  cancelledAt        DateTime?
+  cancelReason       String?
+  createdById        String? // admin who created a manual booking
+  version            Int           @default(0) // optimistic concurrency on admin edits
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  payments      Payment[]
+  refunds       Refund[]
+  documents     GuestDocument[]
+  formC         FormCRecord?
+  invoice       Invoice?
+  redemption    CouponRedemption?
+  notifications Notification[]
+  consents      Consent[]
+
+  @@index([unitId, checkIn])
+  @@index([status, holdExpiresAt])
+  @@index([guestId])
+}
+
+enum BlockReason {
+  OWNER_STAY
+  MAINTENANCE
+  DEEP_CLEAN
+  OTHER
+}
+
+/// Owner blocks. Integrity with bookings is enforced in SQL (see prisma/sql).
+model BlockedDate {
+  id          String      @id @default(cuid())
+  unitId      String
+  unit        Unit        @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  startDate   DateTime    @db.Date
+  endDate     DateTime    @db.Date // exclusive
+  stay        Unsupported("daterange")? @default(dbgenerated("daterange(\"startDate\", \"endDate\", '[)'::text)")) // GENERATED (prisma/sql)
+  reason      BlockReason @default(OTHER)
+  note        String?
+  createdById String?
+  createdAt   DateTime    @default(now())
+
+  @@index([unitId, startDate])
+}
+
+model ICalFeed {
+  unitId       String    @id
+  unit         Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  exportToken  String    @unique // secret in the .ics URL
+  importUrl    String? // stub for Phase 7
+  lastSyncedAt DateTime?
+}
+
+// ═══ Guests, identity documents, consent ═══════════════════════════════════
+
+model Guest {
+  id              String    @id @default(cuid())
+  profileId       String?   @unique @db.Uuid // null for phone/walk-in guests
+  profile         Profile?  @relation(fields: [profileId], references: [id])
+  fullName        String
+  email           String?
+  phone           String? // E.164
+  phoneVerifiedAt DateTime?
+  addressLine     String?
+  city            String?
+  state           String?
+  postalCode      String?
+  country         String    @default("IN") // ISO-3166 alpha-2
+  nationality     String    @default("IN")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  bookings  Booking[]
+  documents GuestDocument[]
+  consents  Consent[]
+
+  @@index([email])
+  @@index([phone])
+}
+
+/// Fields needed for FRRO Form C (foreign nationals). Passport/visa numbers are
+/// encrypted at the application layer (AES-256-GCM, key in env), stored as ciphertext.
+model FormCRecord {
+  bookingId           String    @id
+  booking             Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  surname             String
+  givenName           String
+  gender              String
+  dateOfBirth         DateTime  @db.Date
+  nationality         String
+  passportNumberEnc   String
+  passportPlaceIssue  String
+  passportIssueDate   DateTime  @db.Date
+  passportExpiry      DateTime  @db.Date
+  visaNumberEnc       String?
+  visaType            String?
+  visaPlaceIssue      String?
+  visaIssueDate       DateTime? @db.Date
+  visaExpiry          DateTime? @db.Date
+  arrivedFrom         String // city, country
+  arrivalInIndia      DateTime  @db.Date
+  portOfArrival       String?
+  nextDestination     String?
+  purposeOfVisit      String
+  permanentAddress    String // address in home country
+  contactInIndia      String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+}
+
+enum DocumentKind {
+  AADHAAR_MASKED
+  PASSPORT_BIO
+  VISA
+  DRIVING_LICENCE
+  VOTER_ID
+  OTHER_GOVT_ID
+}
+
+/// Files live in the PRIVATE bucket. Viewable only by admins through 60-second signed URLs.
+model GuestDocument {
+  id          String       @id @default(cuid())
+  guestId     String
+  guest       Guest        @relation(fields: [guestId], references: [id])
+  bookingId   String
+  booking     Booking      @relation(fields: [bookingId], references: [id])
+  kind        DocumentKind
+  storageKey  String       @unique
+  mimeType    String
+  sizeBytes   Int
+  sha256      String
+  deleteAfter DateTime // checkOut + Settings.idRetentionDays
+  purgedAt    DateTime? // file removed from storage, row kept as proof of deletion
+  createdAt   DateTime     @default(now())
+
+  @@index([deleteAfter, purgedAt])
+}
+
+enum ConsentPurpose {
+  ID_PROCESSING
+  WHATSAPP_UPDATES
+  MARKETING
+}
+
+/// DPDP Act: what was consented to, which notice version, when, from where.
+model Consent {
+  id          String         @id @default(cuid())
+  guestId     String
+  guest       Guest          @relation(fields: [guestId], references: [id])
+  bookingId   String?
+  booking     Booking?       @relation(fields: [bookingId], references: [id])
+  purpose     ConsentPurpose
+  noticeVersion String
+  grantedAt   DateTime       @default(now())
+  withdrawnAt DateTime?
+  ipHash      String?
+  userAgent   String?
+}
+
+// ═══ Payments ══════════════════════════════════════════════════════════════
+
+enum PaymentStatus {
+  CREATED // Razorpay order created, nothing paid
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  bookingId         String
+  booking           Booking       @relation(fields: [bookingId], references: [id])
+  razorpayOrderId   String        @unique
+  razorpayPaymentId String?       @unique
+  amountPaise       Int
+  currency          String        @default("INR")
+  status            PaymentStatus @default(CREATED)
+  method            String? // upi | card | netbanking | wallet
+  failureCode       String?
+  failureReason     String?
+  clientVerifiedAt  DateTime? // checkout handler signature check passed
+  capturedAt        DateTime? // set by webhook only
+  raw               Json?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  refunds           Refund[]
+}
+
+enum RefundStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+enum RefundReason {
+  GUEST_CANCELLATION
+  LATE_PAYMENT_CONFLICT // paid after hold expired and dates were taken
+  ADMIN_MANUAL
+  DEPOSIT_RETURN
+}
+
+model Refund {
+  id               String       @id @default(cuid())
+  bookingId        String
+  booking          Booking      @relation(fields: [bookingId], references: [id])
+  paymentId        String
+  payment          Payment      @relation(fields: [paymentId], references: [id])
+  razorpayRefundId String?      @unique
+  idempotencyKey   String       @unique // prevents a double refund on retry
+  amountPaise      Int
+  reason           RefundReason
+  status           RefundStatus @default(PENDING)
+  computation      Json? // how the policy produced this amount
+  initiatedById    String?
+  processedAt      DateTime?
+  createdAt        DateTime     @default(now())
+}
+
+/// Every inbound webhook, stored before processing. Unique id = idempotency.
+model WebhookEvent {
+  id          String    @id // x-razorpay-event-id
+  provider    String    @default("razorpay")
+  type        String
+  payload     Json
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  error       String?
+}
+
+model Invoice {
+  id            String   @id @default(cuid())
+  bookingId     String   @unique
+  booking       Booking  @relation(fields: [bookingId], references: [id])
+  number        String   @unique // UNS/2026-27/000123
+  financialYear String
+  sequence      Int
+  issuedAt      DateTime @default(now())
+  snapshot      Json // seller, buyer, lines, tax split (CGST/SGST or IGST)
+  pdfKey        String?
+
+  @@unique([financialYear, sequence])
+}
+
+/// Gapless per-FY invoice counter, incremented inside the confirming transaction.
+model InvoiceCounter {
+  financialYear String @id
+  last          Int    @default(0)
+}
+
+// ═══ Photos ════════════════════════════════════════════════════════════════
+
+enum PhotoCategory {
+  HERO
+  ROOM
+  DETAIL
+  TIME_OF_DAY
+  FLOOR_PLAN
+  BRAND
+}
+
+enum PhotoStatus {
+  UPLOADING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum TimeOfDay {
+  DAWN
+  NOON
+  GOLDEN
+  NIGHT
+}
+
+enum Orientation {
+  LANDSCAPE
+  PORTRAIT
+  SQUARE
+}
+
+/// unitId = null → Brand library.
+/// Variant keys are deterministic: photos/{id}/v{variantVersion}/{width}.{avif|webp}
+model Photo {
+  id             String         @id @default(cuid())
+  unitId         String?
+  unit           Unit?          @relation("UnitPhotos", fields: [unitId], references: [id])
+  originalKey    String         @unique // private "originals" bucket
+  originalName   String
+  mimeType       String
+  bytes          Int
+  sha256         String? // duplicate warning on upload
+  variantVersion Int            @default(1) // bump on "Reprocess all"
+  widths         Int[] // widths actually generated (never upscale)
+  width          Int?
+  height         Int?
+  orientation    Orientation?
+  blurDataUrl    String? // ~300-byte base64 placeholder
+  dominantColor  String? // "#7a6a58"
+  palette        String[]
+  focalX         Float          @default(0.5)
+  focalY         Float          @default(0.5)
+  category       PhotoCategory
+  roomLabel      String?
+  timeOfDay      TimeOfDay?
+  altText        String?
+  altSuggested   String?
+  caption        String?
+  sortOrder      Int            @default(0)
+  isCover        Boolean        @default(false)
+  depthKey       String? // optional depth map (HERO only)
+  status         PhotoStatus    @default(UPLOADING)
+  error          String?
+  uploadedById   String?        @db.Uuid
+  uploadedBy     Profile?       @relation("PhotoUploader", fields: [uploadedById], references: [id])
+  deletedAt      DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  ogFor          Unit?               @relation("UnitOgPhoto")
+  chapterSlots   HomeChapterPhoto[]
+  hotspots       FloorPlanHotspot[]
+
+  @@index([unitId, category, sortOrder])
+  @@index([status])
+}
+
+// ═══ Floor plans ═══════════════════════════════════════════════════════════
+
+/// SVG authoring spec (see docs/PLAN.md §6): <g id="walls"> closed paths,
+/// <g id="rooms"> shapes with data-room="Living". Sanitised on upload.
+model FloorPlan {
+  id          String             @id @default(cuid())
+  unitId      String
+  unit        Unit               @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  svgKey      String
+  svgMarkup   String // sanitised copy, used for the 2D draw-on
+  metresPerUnit Float            @default(0.01) // SVG user unit → metres
+  wallHeightM Float              @default(3.3)
+  rooms       Json // [{ label, centroid: [x, y], areaSqft }]
+  isActive    Boolean            @default(true)
+  createdAt   DateTime           @default(now())
+  hotspots    FloorPlanHotspot[]
+}
+
+model FloorPlanHotspot {
+  id          String    @id @default(cuid())
+  floorPlanId String
+  floorPlan   FloorPlan @relation(fields: [floorPlanId], references: [id], onDelete: Cascade)
+  roomLabel   String
+  x           Float // SVG coordinates
+  y           Float
+  photoId     String?
+  photo       Photo?    @relation(fields: [photoId], references: [id], onDelete: SetNull)
+}
+
+// ═══ Homepage content ══════════════════════════════════════════════════════
+
+enum ChapterKey {
+  PRELOADER
+  ARRIVAL
+  MANIFESTO
+  COLLECTION
+  DAY
+  DETAILS
+  FLOOR_PLAN
+  NEIGHBOURHOOD
+  GUEST_WORDS
+  RESERVE
+  FOOTER
+}
+
+/// content / draft are Zod-validated per chapter (src/features/homepage/schemas.ts).
+model HomeChapter {
+  key            ChapterKey         @id
+  enabled        Boolean            @default(true)
+  content        Json // published
+  draft          Json?
+  featuredUnitId String? // FLOOR_PLAN chapter
+  featuredUnit   Unit?              @relation(fields: [featuredUnitId], references: [id])
+  publishedAt    DateTime?
+  updatedAt      DateTime           @updatedAt
+  photos         HomeChapterPhoto[]
+}
+
+model HomeChapterPhoto {
+  id         String      @id @default(cuid())
+  chapterKey ChapterKey
+  chapter    HomeChapter @relation(fields: [chapterKey], references: [key], onDelete: Cascade)
+  photoId    String
+  photo      Photo       @relation(fields: [photoId], references: [id])
+  slot       String // "hero", "dawn", "detail-1"
+  sortOrder  Int         @default(0)
+  meta       Json? // per-slot copy: { line: "Coffee on the balcony…" }
+  isDraft    Boolean     @default(false)
+
+  @@index([chapterKey, isDraft, sortOrder])
+}
+
+/// Real reviews only. If none are published the Guest Words chapter is hidden.
+model Review {
+  id           String   @id @default(cuid())
+  unitId       String?
+  unit         Unit?    @relation(fields: [unitId], references: [id])
+  authorName   String
+  authorCity   String?
+  quote        String
+  rating       Int?
+  stayedOn     DateTime? @db.Date
+  source       String // "direct", "airbnb", "google"
+  sourceUrl    String?
+  bookingId    String?
+  published    Boolean  @default(false)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+// ═══ Background work ═══════════════════════════════════════════════════════
+
+enum JobType {
+  PROCESS_PHOTO
+  REPROCESS_PHOTO
+  SEND_NOTIFICATION
+  ISSUE_INVOICE
+  PROCESS_REFUND
+  PURGE_GUEST_DOCUMENTS
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED // gave up after maxAttempts
+}
+
+/// Postgres-backed queue (FOR UPDATE SKIP LOCKED). Enqueued in the same
+/// transaction as the state change it belongs to (outbox pattern).
+model Job {
+  id          String    @id @default(cuid())
+  type        JobType
+  payload     Json
+  dedupeKey   String?   @unique
+  status      JobStatus @default(QUEUED)
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(5)
+  runAt       DateTime  @default(now())
+  lockedAt    DateTime?
+  lockedBy    String?
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  finishedAt  DateTime?
+
+  @@index([status, runAt])
+}
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  FAILED
+  SKIPPED // e.g. guest has no WhatsApp opt-in
+}
+
+model Notification {
+  id                String              @id @default(cuid())
+  bookingId         String?
+  booking           Booking?            @relation(fields: [bookingId], references: [id])
+  channel           NotificationChannel
+  template          String // "booking_confirmed", "arrival_reminder", "owner_new_booking"
+  recipient         String
+  payload           Json
+  status            NotificationStatus  @default(QUEUED)
+  providerMessageId String?
+  error             String?
+  sendAfter         DateTime            @default(now()) // reminders are scheduled
+  sentAt            DateTime?
+  createdAt         DateTime            @default(now())
+
+  @@unique([bookingId, template, channel, recipient]) // never send the same message twice
+  @@index([status, sendAfter])
+}
+
+// ═══ Audit & abuse control ═════════════════════════════════════════════════
+
+/// Append-only (UPDATE/DELETE revoked by trigger in prisma/sql).
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?  @db.Uuid
+  actor      Profile? @relation(fields: [actorId], references: [id])
+  actorRole  Role?
+  action     String // "unit.publish", "photo.delete", "refund.create"
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  ipHash     String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+/// Fixed-window rate limiter (OTP, hold creation, coupon guesses).
+model RateLimitBucket {
+  key       String   @id // "otp:phone:+9198…", "hold:ip:…"
+  count     Int
+  resetAt   DateTime
+}
