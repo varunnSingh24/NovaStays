@@ -50,7 +50,11 @@ npm run admin:grant -- you@yourdomain.com OWNER
 ```
 Then open `/admin/login`, enter your email, type the code you receive, and scan the QR code with your authenticator app. Add a manager the same way with `MANAGER`. To revoke access, grant `GUEST`.
 
-## 8. Check it worked
+## 8. Scheduled jobs (Vercel)
+Add `CRON_SECRET` (any 32+ random characters, e.g. `openssl rand -base64 32`) to the Vercel project's environment variables. `vercel.json` already defines the jobs.
+
+## 9. Check it worked
 - `/admin` shows "11 residences. 11 need details."
 - **Storage**: three buckets exist: `photos` (public), `originals` and `guest-docs` (private).
 - **Table editor**: every table shows "RLS enabled".
+- Upload a photo in **Properties → a property → Photos**. It should turn from a shimmer into the photo within a few seconds.

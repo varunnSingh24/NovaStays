@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "src/generated/**",
+    // Local browser-test harness (plain Node scripts).
+    "e2e/**",
   ]),
 ]);
 

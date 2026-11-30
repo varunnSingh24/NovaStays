@@ -5,7 +5,7 @@
  * TEST_DATABASE_URL must point at a disposable database: it is wiped and
  * migrated from scratch with `prisma migrate deploy` before every run.
  */
-import "dotenv/config";
+import "../../scripts/load-env";
 import { execFileSync } from "node:child_process";
 import pg from "pg";
 

@@ -16,6 +16,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  experimental: {
+    // Floor-plan SVGs (≤ 2 MB) go through a Server Action. Photos never do:
+    // they upload straight to storage.
+    serverActions: { bodySizeLimit: "2.5mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

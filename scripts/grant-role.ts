@@ -8,7 +8,7 @@
  * An OWNER is asked to set up an authenticator app on first sign-in.
  * Every change is written to the audit log.
  */
-import "dotenv/config";
+import "./load-env";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { PrismaClient } from "../src/generated/prisma/client";

@@ -642,7 +642,7 @@ enum Orientation {
 model Photo {
   id             String         @id @default(cuid())
   unitId         String?
-  unit           Unit?          @relation("UnitPhotos", fields: [unitId], references: [id])
+  unit           Unit?          @relation("UnitPhotos", fields: [unitId], references: [id], onDelete: Restrict) // never orphan photos into the Brand library
   originalKey    String         @unique // private "originals" bucket
   originalName   String
   mimeType       String

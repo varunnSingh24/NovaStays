@@ -7,7 +7,7 @@
  *   • Idempotent and non-destructive: every write is create-if-missing. Re-running
  *     the seed after you've edited real content changes nothing you've touched.
  */
-import "dotenv/config";
+import "../scripts/load-env";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 

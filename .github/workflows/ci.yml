@@ -40,7 +40,9 @@ jobs:
         run: npm run lint
       - name: Unit tests
         run: npm test
-      - name: Integration tests (real Postgres, concurrency)
+      - name: Fetch an iPhone HEIC sample for the photo pipeline test (skipped if unavailable)
+        run: curl -sfL --max-time 60 -o tests/fixtures/sample.heic https://raw.githubusercontent.com/tigranbs/test-heic-images/master/image1.heic || true
+      - name: Integration tests (real Postgres, concurrency, photo pipeline)
         run: npm run test:integration
       - name: Schema drift (migrations must match schema.prisma)
         run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code

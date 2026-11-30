@@ -103,3 +103,14 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Processing shimmer (admin photo tiles) ───────────────────────────────── */
+.shimmer {
+  background: linear-gradient(100deg, var(--color-ink-soft) 30%, var(--color-ink-line) 50%, var(--color-ink-soft) 70%);
+  background-size: 300% 100%;
+  animation: shimmer 1.6s var(--ease-quiet) infinite;
+}
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}

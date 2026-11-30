@@ -1,5 +1,7 @@
-import "dotenv/config";
+import { config } from "dotenv";
 import { defineConfig } from "prisma/config";
+
+config({ path: [".env.local", ".env"], quiet: true }); // same precedence as Next.js
 
 /**
  * The CLI (migrate, studio) uses the DIRECT connection: Supabase's session

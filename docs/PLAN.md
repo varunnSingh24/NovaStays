@@ -1,6 +1,6 @@
 # Urban Nova Stays: Phase 0 plan
 
-Status: **Phase 0 approved.** Next.js 16 and WhatsApp OTP were confirmed, and Phase 1 is built. The booking-integrity SQL now lives in `prisma/migrations/`.
+Status: **Phases 0–2 built.** Next.js 16 and WhatsApp OTP were confirmed. The booking-integrity SQL now lives in `prisma/migrations/`.
 
 Companion documents:
 - [`docs/MOTION_SPEC.md`](./MOTION_SPEC.md): the scroll experience, chapter by chapter

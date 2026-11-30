@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { signOutAdmin } from "@/features/auth/actions";
 import { requireAdmin } from "@/features/auth/guards";
+import { Toaster } from "@/ui/admin-kit";
 import { Button, Wordmark } from "@/ui/primitives";
 
 export const metadata: Metadata = { title: { default: "Admin", template: "%s — Admin" }, robots: { index: false } };
@@ -13,8 +14,9 @@ export const instant = false;
 
 const nav = [
   { href: "/admin", label: "Overview", phase: null },
-  { href: "/admin/properties", label: "Properties", phase: 2 },
-  { href: "/admin/brand-photos", label: "Brand photos", phase: 2 },
+  { href: "/admin/properties", label: "Properties", phase: null },
+  { href: "/admin/brand-photos", label: "Brand photos", phase: null },
+  { href: "/admin/trash", label: "Trash", phase: null },
   { href: "/admin/homepage", label: "Homepage", phase: 3 },
   { href: "/admin/calendar", label: "Calendar", phase: 7 },
   { href: "/admin/bookings", label: "Bookings", phase: 7 },
@@ -63,6 +65,7 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
         </div>
       </aside>
       <div className="min-w-0">{children}</div>
+      <Toaster />
     </div>
   );
 }
