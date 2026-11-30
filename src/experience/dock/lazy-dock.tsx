@@ -1,7 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { DOCK_HIDDEN } from "./routes";
 
 /** The dock (and its calendar and layout-animation library) is not needed for first paint. */
 const BookingDock = dynamic(() => import("./booking-dock").then((m) => m.BookingDock), { ssr: false, loading: () => null });
@@ -25,5 +27,7 @@ export function LazyBookingDock({ maxGuests }: { maxGuests: number }) {
       window.removeEventListener("keydown", go);
     };
   }, [ready]);
-  return ready ? <BookingDock maxGuests={maxGuests} /> : null;
+  // Not loaded at all on pages where it would hide itself (e.g. a residence page has its own booking card).
+  const hidden = DOCK_HIDDEN.test(usePathname());
+  return ready && !hidden ? <BookingDock maxGuests={maxGuests} /> : null;
 }

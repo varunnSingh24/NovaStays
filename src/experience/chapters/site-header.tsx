@@ -48,7 +48,8 @@ export function SiteHeader() {
           <a href={pathname === "/" ? "#collection" : "/#collection"} className="label text-bone hover:opacity-70">
             Residences
           </a>
-          <TransitionLink href="/account" label="Your stays" className="label text-bone hover:opacity-70">
+          {/* Not prefetched: the sign-in page carries the auth client, which no browsing visitor needs. */}
+          <TransitionLink href="/account" prefetch={false} label="Your stays" className="label text-bone hover:opacity-70">
             Your stays
           </TransitionLink>
         </nav>

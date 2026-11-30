@@ -2,7 +2,7 @@
 
 The direct-booking website for Urban Nova Stays: 10 luxury flats and 1 studio. Guests browse the residences, check live availability, register, pay through Razorpay and get a confirmation, all on this site.
 
-**Current phase: 3 (the homepage) complete, waiting for review.** Phase 4, the property pages, is next. The homepage and its editor work on your real data now.
+**Current phase: 4 (property pages) complete, waiting for review.** Phase 5, the booking engine (holds, checkout, guest details), is next. Guests can browse every residence and see exact prices for their dates; the Reserve button switches on in Phase 5.
 
 | Document | What's in it |
 |---|---|
@@ -73,6 +73,15 @@ Everything is managed in **/admin**. Nothing about properties or photos lives in
 - **Placeholder copy** like `[Noon line]` is marked "Needs info" and never appears on the live page; it shows, marked, in the preview. A chapter with nothing real to say stays hidden.
 - **Photos** can come from any residence or the Brand library. An empty slot falls back sensibly (the editor says how), and photos from an unpublished residence never appear publicly.
 - **Reviews** live under **/admin/reviews**: real guests' words only, entered by you with where they came from, and you confirm each one is genuine. Guest Words stays hidden until at least one review is published (and the chapter is switched on).
+
+## Property pages and prices
+Each residence lives at `/residences/<address>`: the photo from the homepage morphs into the page's hero, then the story, room-by-room photos (tap any photo for the fullscreen gallery), amenities, check-in times, the cancellation policy in plain words, a map of what's nearby, and other residences.
+
+**Prices are always calculated on the server** from the rates on the property's **Pricing** tab (base and weekend rates, seasons, minimum stay, cleaning, extra guests) and the GST slabs. The booking card asks the server for every quote; nothing the browser sends is trusted. Taken nights (bookings, owner blocks, and live 15-minute holds) are greyed out, without ever saying why. To change a price, edit the Pricing tab: it applies to the next quote.
+
+How a stay is priced is in [`docs/PLAN.md`](docs/PLAN.md) §6.2. Two rules to confirm with your CA: each night's GST slab comes from that night's rate (after any offer), and fees (cleaning, extra guests) use the highest slab any night of the stay uses.
+
+The exact address isn't shown on the page; guests get it once they've booked.
 
 ## How the homepage behaves on different devices
 The page is fully readable with no JavaScript: every chapter is rendered on the server. Motion is added on top, by device:

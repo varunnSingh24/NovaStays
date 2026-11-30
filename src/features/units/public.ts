@@ -25,15 +25,46 @@ const include = {
 
 type Row = Prisma.UnitGetPayload<{ include: typeof include }>;
 
-function toView(u: Row, fields: UnitFields) {
+export type RefundRule = { minHoursBeforeCheckIn: number; refundPercent: number };
+
+/** Business-wide defaults a property falls back on (times, cancellation policy). */
+async function siteDefaults() {
+  const s = await db.settings.findUnique({
+    where: { id: 1 },
+    select: { defaultCheckInTime: true, defaultCheckOutTime: true, placeholderFields: true, defaultCancellationId: true },
+  });
+  const timesKnown = !s?.placeholderFields.includes("checkInOut");
+  const policyKnown = s?.defaultCancellationId && !s.placeholderFields.includes("defaultCancellation");
+  const cancellation = policyKnown
+    ? await db.cancellationPolicy.findUnique({ where: { id: s.defaultCancellationId! }, select: { summary: true, rules: true, refundsFees: true } })
+    : null;
+  return {
+    checkIn: timesKnown ? (s?.defaultCheckInTime ?? null) : null,
+    checkOut: timesKnown ? (s?.defaultCheckOutTime ?? null) : null,
+    cancellation,
+  };
+}
+type Defaults = Awaited<ReturnType<typeof siteDefaults>>;
+
+function toView(u: Row, fields: UnitFields, defaults: Defaults) {
   const names = new Map(u.amenities.map((a) => [a.amenityId, a.amenity]));
+  // The policy that applies: the unit's own rules, else its preset, else the business default.
+  const policy = fields.customCancellation ?? u.cancellationPolicy ?? defaults.cancellation;
   return {
     id: u.id,
+    number: u.number,
     status: u.status,
     ...fields,
+    /** Fields still flagged "Needs info": hidden on the public page, marked in preview. */
+    placeholderFields: u.placeholderFields,
     amenityList: fields.amenities.map((a) => ({ name: names.get(a.amenityId)?.name ?? "", group: names.get(a.amenityId)?.group ?? "", note: a.note ?? null })).filter((a) => a.name),
-    cancellationSummary: fields.customCancellation?.summary ?? u.cancellationPolicy?.summary ?? null,
+    cancellationSummary: policy?.summary ?? null,
+    cancellationRules: ((policy?.rules as RefundRule[] | undefined) ?? []).slice().sort((a, b) => b.minHoursBeforeCheckIn - a.minHoursBeforeCheckIn),
+    cancellationRefundsFees: policy?.refundsFees ?? true,
+    checkInFrom: fields.checkInTime ?? defaults.checkIn,
+    checkOutBy: fields.checkOutTime ?? defaults.checkOut,
     fromNightlyPaise: u.ratePlan?.baseNightlyPaise ?? 0,
+    minNights: u.ratePlan?.minNights ?? 1,
     photos: u.photos,
   };
 }
@@ -45,10 +76,10 @@ export async function getPublicResidence(slug: string): Promise<ResidenceView | 
   "use cache";
   cacheLife("max");
   cacheTag("units");
-  const u = await db.unit.findFirst({ where: { slug, deletedAt: null, status: { in: ["PUBLISHED", "HIDDEN"] } }, include });
+  const [u, defaults] = await Promise.all([db.unit.findFirst({ where: { slug, deletedAt: null, status: { in: ["PUBLISHED", "HIDDEN"] } }, include }), siteDefaults()]);
   if (!u) return null;
-  cacheTag(`unit:${u.id}`);
-  return toView(u, liveFields(u));
+  cacheTag(`unit:${u.id}`, "settings");
+  return toView(u, liveFields(u), defaults);
 }
 
 /** Old slug → current slug, for 301s after a rename. */
@@ -67,5 +98,23 @@ export async function getPreviewResidence(slug: string): Promise<ResidenceView |
     include,
   });
   if (!u) return null;
-  return toView(u, mergeDraft(liveFields(u), readDraft(u)));
+  return toView(u, mergeDraft(liveFields(u), readDraft(u)), await siteDefaults());
 }
+
+/** The other published residences, for the "Other residences" carousel. Cached with the units. */
+export async function getOtherResidences(excludeId: string) {
+  "use cache";
+  cacheLife("max");
+  cacheTag("units");
+  const units = await db.unit.findMany({
+    where: { status: "PUBLISHED", deletedAt: null, id: { not: excludeId } },
+    orderBy: { sortOrder: "asc" },
+    select: {
+      id: true, slug: true, name: true, number: true, type: true, maxGuests: true,
+      ratePlan: { select: { baseNightlyPaise: true } },
+      photos: { where: { deletedAt: null, status: "READY" }, orderBy: [{ isCover: "desc" }, { sortOrder: "asc" }], take: 1, select: include.photos.select },
+    },
+  });
+  return units.map((u) => ({ id: u.id, slug: u.slug, name: u.name, number: u.number, type: u.type, maxGuests: u.maxGuests, fromNightlyPaise: u.ratePlan?.baseNightlyPaise ?? 0, cover: u.photos[0] ?? null }));
+}
+export type OtherResidence = Awaited<ReturnType<typeof getOtherResidences>>[number];

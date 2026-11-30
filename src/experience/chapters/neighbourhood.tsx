@@ -4,6 +4,7 @@ import { useRef } from "react";
 import type { Homepage } from "@/features/homepage/data";
 import { SectionLabel } from "@/ui/primitives";
 import { useChapterMotion } from "../core/use-motion";
+import { placeAround } from "../map-math";
 
 type Data = Homepage["neighbourhood"];
 
@@ -11,10 +12,6 @@ const KIND: Record<string, string> = {
   AIRPORT: "Airport", RAIL: "Station", BUSINESS: "Business district", CAFE: "Café", DINING: "Dining", HOSPITAL: "Hospital", LANDMARK: "Landmark", OTHER: "Place",
 };
 
-/** Local projection: kilometres east/north of the centre. */
-function km(c: { lat: number; lng: number }, p: { lat: number; lng: number }) {
-  return { x: (p.lng - c.lng) * 111.32 * Math.cos((c.lat * Math.PI) / 180), y: (p.lat - c.lat) * 110.57 };
-}
 
 /**
  * 07 — The Neighbourhood. A quiet, line-drawn map centred on the residence:
@@ -25,15 +22,8 @@ function km(c: { lat: number; lng: number }, p: { lat: number; lng: number }) {
 export function Neighbourhood({ index, data }: { index: number; data: Data }) {
   const root = useRef<HTMLElement>(null);
   const c = data.centre!;
-  const pts = data.places.map((p) => ({ ...p, ...km(c, p) }));
-  const maxKm = Math.max(1, ...pts.map((p) => Math.hypot(p.x, p.y)));
   const R = 44; // viewBox radius used by the furthest place
-  const scale = (d: number) => (Math.sqrt(d) / Math.sqrt(maxKm)) * R;
-  const placed = pts.map((p) => {
-    const d = Math.hypot(p.x, p.y) || 0.001;
-    const r = scale(d);
-    return { ...p, sx: (p.x / d) * r, sy: (-p.y / d) * r };
-  });
+  const { maxKm, scale, placed } = placeAround(c, data.places, R);
   const rings = [1, 5, 15, 40].filter((k) => k < maxKm * 1.2);
 
   useChapterMotion(root, ({ gsap }) => {

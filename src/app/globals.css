@@ -154,3 +154,26 @@ html[data-preloading] .preloader { display: block; animation: preloader-failsafe
 [data-dom-fallback] { transition: opacity 0.6s var(--ease-quiet); }
 [data-webgl="on"] [data-dom-fallback] { opacity: 0; }
 [data-webgl="on"] [data-webgl-clear] { background-color: transparent !important; }
+
+/* ── View transitions: a residence photo morphs into its page's hero ─────────
+      (Collection card or ribbon plane, or "Other residences" → hero). Only the
+      named photo animates; the page itself doesn't crossfade (the curtain does
+      ordinary navigations). Reduced motion / static tier: no animation. ── */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
+::view-transition-group(.residence-morph) {
+  animation-duration: 800ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-image-pair(.residence-morph) { animation-name: morph-blur; animation-duration: 800ms; }
+::view-transition-old(.residence-morph),
+::view-transition-new(.residence-morph) { height: 100%; object-fit: cover; }
+@keyframes morph-blur { 35% { filter: blur(2px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*), ::view-transition-image-pair(*) { animation: none !important; }
+}
+html[data-tier="static"]::view-transition-group(*),
+html[data-tier="static"]::view-transition-old(*),
+html[data-tier="static"]::view-transition-new(*) { animation: none !important; }
+/* Other named residence photos on the page leaving (no partner on the new page): hide at once, don't fade over the hero. */
+::view-transition-old(.residence-morph):only-child { animation: none; opacity: 0; }

@@ -55,7 +55,7 @@ type Props = {
   sceneId: string;
   units: Unit[];
   /** progress 0..1 from scroll; drag in "slots" from pointer drags; focus is written back for the DOM panel. */
-  state: { current: { progress: number; drag: number; focus: number; hovering: number } };
+  state: { current: { progress: number; drag: number; focus: number; hovering: number; focusRect?: { x0: number; y0: number; x1: number; y1: number } } };
   onOpen: (index: number) => void;
 };
 
@@ -95,7 +95,8 @@ export function RibbonScene({ sceneId, units, state: shared, onOpen }: Props) {
     [ids],
   );
 
-  useFrame(({ clock }, dt) => {
+  const corner = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ clock, camera }, dt) => {
     if (!textures || !group.current) return;
     const state = shared.current;
     const last = units.length - 1;
@@ -125,6 +126,20 @@ export function RibbonScene({ sceneId, units, state: shared, onOpen }: Props) {
       mesh.position.set(Math.sin(a) * (R - lift), 0, -Math.cos(a) * (R - lift));
       mesh.scale.setScalar(1 + 0.06 * u.uFocus.value);
     });
+
+    // Where the focused plane is on screen (View NDC, -1..1), so a click can
+    // hand the photo to the DOM at exactly this rectangle (shared-element morph).
+    const focused = group.current.children[focusSlot] as THREE.Mesh | undefined;
+    if (focused) {
+      focused.updateWorldMatrix(true, false);
+      const box = focused.geometry.boundingBox ?? (focused.geometry.computeBoundingBox(), focused.geometry.boundingBox!);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) {
+        corner.set(x, y, 0).applyMatrix4(focused.matrixWorld).project(camera);
+        x0 = Math.min(x0, corner.x); x1 = Math.max(x1, corner.x); y0 = Math.min(y0, corner.y); y1 = Math.max(y1, corner.y);
+      }
+      state.focusRect = { x0, y0, x1, y1 };
+    }
   });
 
   const live = (i: number) => (group.current?.children[i] as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | undefined)?.material.uniforms;

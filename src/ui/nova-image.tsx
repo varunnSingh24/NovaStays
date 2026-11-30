@@ -21,12 +21,15 @@ export function NovaImage({
   priority = false,
   className,
   alt,
+  fit = "cover",
 }: {
   photo: NovaPhoto;
   sizes: string;
   priority?: boolean;
   className?: string;
   alt?: string;
+  /** "contain" shows the whole photo (gallery); "cover" fills the frame around the focal point. */
+  fit?: "cover" | "contain";
 }) {
   return (
     <picture className="contents">
@@ -40,10 +43,10 @@ export function NovaImage({
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
         decoding={priority ? "sync" : "async"}
-        className={cx("object-cover", className)}
+        className={cx(fit === "contain" ? "object-contain" : "object-cover", className)}
         style={{
           objectPosition: `${photo.focalX * 100}% ${photo.focalY * 100}%`,
-          backgroundImage: photo.blurDataUrl ? `url(${photo.blurDataUrl})` : undefined,
+          backgroundImage: photo.blurDataUrl && fit === "cover" ? `url(${photo.blurDataUrl})` : undefined,
           backgroundSize: "cover",
           backgroundPosition: `${photo.focalX * 100}% ${photo.focalY * 100}%`,
         }}

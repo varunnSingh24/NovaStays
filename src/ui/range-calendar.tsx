@@ -19,6 +19,11 @@ function weeks(lead: number, days: ISODate[]): (ISODate | null)[][] {
  * Date-range picker as an ARIA grid. Arrow keys move by day/week, PageUp/Down
  * by month, Home/End to week edges, Enter/Space to pick. First pick = check-in,
  * second = check-out. Disabled dates (booked, past) are announced and skipped.
+ *
+ * `isDisabled(d)` means the NIGHT of d can't be booked. So d can't be a check-in,
+ * but it can be a check-out (leaving the morning someone else arrives). While
+ * choosing check-out, dates past the next taken night, and dates too close for
+ * the minimum stay, are disabled and say why.
  */
 export function RangeCalendar({
   value,
@@ -32,7 +37,8 @@ export function RangeCalendar({
   onChange: (r: Range) => void;
   months?: 1 | 2;
   isDisabled?: (d: ISODate) => boolean;
-  minNights?: number;
+  /** A number, or per check-in date (seasons can ask for longer stays). */
+  minNights?: number | ((checkIn: ISODate) => number);
   label?: string;
 }) {
   const today = todayIST();
@@ -42,17 +48,31 @@ export function RangeCalendar({
   const grid = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
 
-  const blocked = (d: ISODate) => d < today || Boolean(isDisabled?.(d));
+  const taken = (d: ISODate) => d < today || Boolean(isDisabled?.(d));
   const picking = value.from && !value.to ? "to" : "from";
+  const minFor = (from: ISODate) => (typeof minNights === "function" ? minNights(from) : minNights);
+  // Choosing check-out: the latest possible check-out is the first taken night after check-in.
+  let limit: ISODate | null = null;
+  if (picking === "to" && value.from) {
+    for (let x = addDays(value.from, 1), i = 0; i < 400; x = addDays(x, 1), i++) if (taken(x)) { limit = x; break; }
+  }
+  const min = value.from ? minFor(value.from) : 1;
+  /** Why a date can't be picked right now, or null. */
+  const why = (d: ISODate): string | null => {
+    if (d < today) return "unavailable";
+    if (picking === "to" && value.from && d > value.from) {
+      if (limit && d > limit) return "unavailable";
+      if (nightsBetween(value.from, d) < min) return `minimum stay ${min} nights`;
+      return null;
+    }
+    return taken(d) ? "unavailable" : null;
+  };
+  const blocked = (d: ISODate) => why(d) !== null;
 
   function pick(d: ISODate) {
     if (blocked(d)) return;
-    if (picking === "to" && value.from && d > value.from) {
-      if (nightsBetween(value.from, d) < minNights) return;
-      // A stay can't run through a booked night.
-      for (let x = value.from; x < d; x = addDays(x, 1)) if (blocked(x)) return onChange({ from: d, to: null });
-      onChange({ from: value.from, to: d });
-    } else onChange({ from: d, to: null });
+    if (picking === "to" && value.from && d > value.from) onChange({ from: value.from, to: d });
+    else onChange({ from: d, to: null });
   }
 
   function key(e: KeyboardEvent) {
@@ -95,7 +115,7 @@ export function RangeCalendar({
           {value.from && value.to
             ? `${formatDate(value.from)} → ${formatDate(value.to)} · ${nightsBetween(value.from, value.to)} night${nightsBetween(value.from, value.to) > 1 ? "s" : ""}`
             : value.from
-              ? "Now choose check-out"
+              ? min > 1 ? `Now choose check-out (at least ${min} nights)` : "Now choose check-out"
               : "Choose check-in"}
         </p>
         <button type="button" className="label px-2 py-1 text-stone hover:text-bone" onClick={() => setView(addMonths(view, 1))} aria-label="Next month">
@@ -122,7 +142,8 @@ export function RangeCalendar({
                   <div key={wi} role="row" className="contents">
                     {week.map((d, ci) => {
                       if (!d) return <span key={`e${ci}`} role="gridcell" aria-hidden />;
-                      const off = blocked(d);
+                      const reason = why(d);
+                      const off = reason !== null;
                       const isFrom = d === value.from;
                       const isTo = d === value.to;
                       const sel = isFrom || isTo;
@@ -134,7 +155,7 @@ export function RangeCalendar({
                             tabIndex={d === focus ? 0 : -1}
                             disabled={off}
                             aria-disabled={off}
-                            aria-label={`${formatDate(d, "weekday-long")}${isFrom ? ", check-in" : isTo ? ", check-out" : ""}${off ? ", unavailable" : ""}`}
+                            aria-label={`${formatDate(d, "weekday-long")}${isFrom ? ", check-in" : isTo ? ", check-out" : ""}${reason ? `, ${reason}` : ""}`}
                             onClick={() => {
                               setFocus(d);
                               pick(d);

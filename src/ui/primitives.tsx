@@ -11,13 +11,14 @@ export function Hairline({ tone = "ink", className }: { tone?: "ink" | "bone" | 
 }
 
 /** "01 — The Arrival" */
-export function SectionLabel({ index, children, className }: { index: number; children: ReactNode; className?: string }) {
+/** "02 —— The Collection". Pass as="h2" when it's the section's title. */
+export function SectionLabel({ index, children, className, as: Tag = "p", id }: { index: number; children: ReactNode; className?: string; as?: "p" | "h2"; id?: string }) {
   return (
-    <p className={cx("label tabular flex items-baseline gap-3 text-stone", className)}>
+    <Tag id={id} className={cx("label tabular flex items-baseline gap-3 text-stone", className)}>
       <span className="text-bone">{String(index).padStart(2, "0")}</span>
       <span aria-hidden className="inline-block h-px w-8 translate-y-[-0.3em] bg-stone/60" />
       <span>{children}</span>
-    </p>
+    </Tag>
   );
 }
 

@@ -8,7 +8,7 @@ import { Button } from "@/ui/primitives";
 import { useExperience } from "../core/experience";
 
 /** Pages where the dock steps aside (property pages have their own booking card). */
-const HIDDEN = /^\/(residences\/[^/]+|checkout|confirmed|account|admin)(\/|$)/;
+import { DOCK_HIDDEN as HIDDEN } from "./routes";
 
 /**
  * The persistent "Check availability" pill. Appears once the visitor has

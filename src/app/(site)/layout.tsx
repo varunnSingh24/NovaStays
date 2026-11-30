@@ -5,6 +5,7 @@ import { Cursor } from "@/experience/cursor/cursor";
 import { LazyBookingDock } from "@/experience/dock/lazy-dock";
 import { SiteHeader } from "@/experience/chapters/site-header";
 import { Curtain } from "@/experience/transitions/curtain";
+import { MorphOverlay } from "@/experience/transitions/morph";
 import { WebGLHost } from "@/experience/canvas/host";
 
 /** The public site: smooth scroll, cursor, header, booking dock, page curtain, one shared WebGL canvas. */
@@ -17,6 +18,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       {children}
       <LazyBookingDock maxGuests={maxGuests} />
       <Curtain />
+      <MorphOverlay />
       <Cursor />
     </ExperienceProvider>
   );

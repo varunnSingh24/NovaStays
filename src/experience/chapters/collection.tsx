@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { ViewTransition, useEffect, useMemo, useRef, useState } from "react";
 import type { Homepage } from "@/features/homepage/data";
 import { photoSrc } from "@/features/photos/keys";
 import { UNIT_TYPE_LABEL } from "@/features/units/labels";
@@ -10,7 +11,7 @@ import { SectionLabel, cx } from "@/ui/primitives";
 import { useWebGLScene } from "../canvas/registry";
 import { useExperience } from "../core/experience";
 import { sectionTint, useChapterMotion } from "../core/use-motion";
-import { TransitionLink, navigateWithCurtain } from "../transitions/curtain";
+import { useMorphTo } from "../transitions/morph";
 
 type Unit = Homepage["collection"]["units"][number];
 type Mode = "ribbon" | "track" | "flow" | "list";
@@ -45,7 +46,26 @@ export function Collection({ index, title, intro, units }: { index: number; titl
   const mode: Mode = tier === "full" && wide && units.length > 1 ? "ribbon" : tier === "full" || tier === "lite" ? (wide ? "track" : "flow") : "list";
 
   // ── ribbon ─────────────────────────────────────────────────────────────────
-  const state = useRef({ progress: 0, drag: 0, focus: 0, hovering: -1, dragged: false });
+  const state = useRef<{ progress: number; drag: number; focus: number; hovering: number; dragged: boolean; focusRect?: { x0: number; y0: number; x1: number; y1: number } }>({ progress: 0, drag: 0, focus: 0, hovering: -1, dragged: false });
+  const morphTo = useMorphTo();
+  // The focused plane sits where the DOM stand-in is: the photo morphs from there into the hero.
+  const fallback = useRef<HTMLDivElement>(null);
+  // Start rectangle: the focused WebGL plane as the scene reports it, else the DOM stand-in.
+  const startRect = () => {
+    const f = state.current.focusRect;
+    const r = stage.current?.getBoundingClientRect();
+    if (!f || !r) return fallback.current;
+    const x = r.left + ((f.x0 + 1) / 2) * r.width;
+    const y = r.top + ((1 - f.y1) / 2) * r.height;
+    return new DOMRect(x, y, ((f.x1 - f.x0) / 2) * r.width, ((f.y1 - f.y0) / 2) * r.height);
+  };
+  const openRef = useRef<(i: number) => void>(() => {});
+  useEffect(() => {
+    openRef.current = (i: number) => {
+      const u = units[i];
+      if (u) morphTo(`/residences/${u.slug}`, u.id, u.cover, i === state.current.focus ? startRect() : fallback.current);
+    };
+  });
   const scene = useMemo(
     () => ({
       units: units.map((u) => ({
@@ -57,8 +77,7 @@ export function Collection({ index, title, intro, units }: { index: number; titl
       state,
       onOpen: (i: number) => {
         if (state.current.dragged) return;
-        const u = units[i];
-        if (u) navigateWithCurtain(`/residences/${u.slug}`, u.name);
+        openRef.current(i);
       },
     }),
     [units],
@@ -210,10 +229,10 @@ export function Collection({ index, title, intro, units }: { index: number; titl
     <ol aria-label="Residences" className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:bottom-24 focus-within:left-[var(--spacing-margin)] focus-within:z-40 focus-within:flex focus-within:flex-col focus-within:gap-2 focus-within:border focus-within:border-ink-line focus-within:bg-ink-soft focus-within:p-5">
       {units.map((u) => (
         <li key={u.id}>
-          <TransitionLink href={`/residences/${u.slug}`} label={u.name}>
+          <Link href={`/residences/${u.slug}`}>
             {u.name}, {facts(u)}
             {u.fromNightlyPaise > 0 ? `, from ${formatINR(u.fromNightlyPaise)} a night` : ""}
-          </TransitionLink>
+          </Link>
         </li>
       ))}
     </ol>
@@ -234,7 +253,7 @@ export function Collection({ index, title, intro, units }: { index: number; titl
             className="absolute inset-0 cursor-grab touch-pan-y outline-offset-[-8px] active:cursor-grabbing"
           >
             {/* Stand-in until (or unless) WebGL draws: the focused cover, centred. */}
-            <div data-dom-fallback aria-hidden className="absolute top-1/2 left-1/2 aspect-[3/4] h-[46svh] -translate-x-1/2 -translate-y-[42%] overflow-hidden" style={{ backgroundColor: u?.cover?.dominantColor ?? undefined }}>
+            <div ref={fallback} data-dom-fallback aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 aspect-[3/4] h-[46svh] -translate-x-1/2 -translate-y-[42%] overflow-hidden" style={{ backgroundColor: u?.cover?.dominantColor ?? undefined }}>
               {u?.cover ? <NovaImage key={u.id} photo={u.cover} sizes="30vw" className="h-full w-full" /> : null}
             </div>
           </div>
@@ -250,9 +269,18 @@ export function Collection({ index, title, intro, units }: { index: number; titl
               </p>
             </div>
             {u ? (
-              <TransitionLink href={`/residences/${u.slug}`} label={u.name} className="label pointer-events-auto col-span-4 justify-self-end text-brass hover:text-bone" data-cursor="view">
+              <a
+                href={`/residences/${u.slug}`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                  e.preventDefault();
+                  openRef.current(focus);
+                }}
+                className="label pointer-events-auto col-span-4 justify-self-end text-brass hover:text-bone"
+                data-cursor="view"
+              >
                 View residence →
-              </TransitionLink>
+              </a>
             ) : null}
           </div>
         </div>
@@ -280,14 +308,19 @@ export function Collection({ index, title, intro, units }: { index: number; titl
               data-card
               className={cx("group shrink-0", mode === "track" ? (i % 2 ? "mt-[12svh] w-[26vw]" : "w-[32vw]") : mode === "flow" ? "w-[78vw] snap-center" : i % 3 === 0 ? "md:col-span-2" : "")}
             >
-              <TransitionLink href={`/residences/${u.slug}`} label={u.name} data-cursor="view" className="flex flex-col gap-4 outline-offset-8">
+              <Link href={`/residences/${u.slug}`} data-cursor="view" className="flex flex-col gap-4 outline-offset-8">
                 <div
                   data-card-media
                   className={cx("relative overflow-hidden", mode === "track" ? (i % 2 ? "aspect-[4/5]" : "aspect-[3/4]") : "aspect-[4/5] md:aspect-[16/10]")}
                   style={{ backgroundColor: u.cover?.dominantColor ?? "var(--color-ink-soft)" }}
                 >
                   {u.cover ? (
-                    <NovaImage photo={u.cover} sizes={moving && wide ? "32vw" : "(min-width: 768px) 50vw, 80vw"} className="h-full w-full transition-transform duration-[1.4s] ease-[var(--ease-expo-out)] group-hover:scale-[1.03]" />
+                    // Same name as the residence page's hero: the browser morphs one into the other.
+                    <ViewTransition name={`residence-${u.id}`} share="residence-morph" default="none">
+                      <div className="h-full w-full">
+                        <NovaImage photo={u.cover} sizes={moving && wide ? "32vw" : "(min-width: 768px) 50vw, 80vw"} className="h-full w-full transition-transform duration-[1.4s] ease-[var(--ease-expo-out)] group-hover:scale-[1.03]" />
+                      </div>
+                    </ViewTransition>
                   ) : null}
                 </div>
                 <div className="flex items-baseline justify-between gap-4">
@@ -298,7 +331,7 @@ export function Collection({ index, title, intro, units }: { index: number; titl
                   {u.fromNightlyPaise > 0 ? <p className="label tabular shrink-0 text-stone">From {formatINR(u.fromNightlyPaise)}</p> : null}
                 </div>
                 <p className="label tabular text-stone">{facts(u)}</p>
-              </TransitionLink>
+              </Link>
             </li>
           ))}
         </ol>
