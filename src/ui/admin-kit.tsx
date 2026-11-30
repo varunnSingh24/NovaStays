@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { Toaster as SonnerToaster } from "sonner";
 import { cx } from "./primitives";
 
@@ -141,31 +141,8 @@ export function NumberInput({
   );
 }
 
-/** Modal built on <dialog>: focus trap, Esc to close and inert background come from the browser. */
-export function Dialog({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
-  }, [open]);
-  return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      aria-labelledby="dialog-title"
-      className="m-auto w-[min(92vw,34rem)] border border-ink-line bg-ink-soft p-0 text-bone backdrop:bg-ink/80 backdrop:backdrop-blur-[2px]"
-    >
-      <div className="flex flex-col gap-6 p-7">
-        <h2 id="dialog-title" className="display text-3xl">
-          {title}
-        </h2>
-        {children}
-      </div>
-    </dialog>
-  );
-}
+// The modal lives in its own module so public pages can use it without the admin kit (and its toast library).
+export { Dialog } from "./dialog";
 
 /** "Saved 12:04" / "Saving…" / error, for autosaving forms. */
 export function SaveState({ state }: { state: { kind: "idle" | "saving" | "saved" | "error"; at?: string; message?: string } }) {

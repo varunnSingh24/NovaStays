@@ -13,7 +13,7 @@ export default async function AccountPage() {
   return (
     <main className="grid-12 min-h-dvh content-start gap-y-16 py-[var(--spacing-margin)]">
       <header className="col-span-12 flex items-baseline justify-between">
-        <Link href="/" aria-label="Urban Nova Stays, home">
+        <Link href="/">
           <Wordmark size="sm" />
         </Link>
         <form action={signOutGuest}>

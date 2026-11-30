@@ -1,24 +1,32 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 
+/* Tier variants (set on <html data-tier> by the boot script, refined by React).
+   No data-tier (no JavaScript) behaves as static. */
+@custom-variant full (&:where([data-tier=full], [data-tier=full] *));
+@custom-variant lite (&:where([data-tier=lite], [data-tier=lite] *));
+@custom-variant motion (&:where([data-tier=full], [data-tier=full] *, [data-tier=lite], [data-tier=lite] *));
+@custom-variant still (&:where([data-tier=static], [data-tier=static] *, html:not([data-tier]) *));
+
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 @layer base {
+  /* The page colour lives on <html> (painted first), so the WebGL canvas can sit
+     behind all content at z-index −1 and still be visible through it. */
   html {
-    background: var(--color-ink);
+    background: var(--section-tint);
+    transition: background-color 1.2s var(--ease-quiet);
     color: var(--color-bone);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
   body {
     min-height: 100dvh;
-    background: var(--section-tint);
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     font-feature-settings: "ss01", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 1.2s var(--ease-quiet);
   }
   ::selection {
     background: var(--color-brass);
@@ -114,3 +122,35 @@
   from { background-position: 100% 0; }
   to { background-position: 0 0; }
 }
+
+/* ── Custom cursor: hide the native one only where ours is active ─────────── */
+html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [role="button"], html.has-cursor label, html.has-cursor summary {
+  cursor: none;
+}
+html.has-cursor input, html.has-cursor textarea, html.has-cursor select, html.has-cursor [contenteditable="true"] {
+  cursor: auto;
+}
+
+/* ── Manifesto background drift (paused for reduced motion by the global rule) */
+.manifesto-drift { animation: drift 38s ease-in-out infinite alternate; }
+@keyframes drift {
+  0% { transform: translate3d(-3%, -2%, 0) scale(1.1); }
+  50% { transform: translate3d(2%, 3%, 0) scale(1.18); }
+  100% { transform: translate3d(4%, -3%, 0) scale(1.12); }
+}
+
+/* ── Lenis ─────────────────────────────────────────────────────────────────── */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ── Preloader: only exists while <html data-preloading> (set before paint by
+      the boot script). Failsafe: fades itself out after 4s even without JS. ── */
+html[data-preloading] .preloader { display: block; animation: preloader-failsafe 0.4s 4s forwards; }
+@keyframes preloader-failsafe { to { opacity: 0; visibility: hidden; } }
+
+/* ── WebGL handoff: once a chapter's scene is drawing, its DOM stand-in fades. */
+[data-dom-fallback] { transition: opacity 0.6s var(--ease-quiet); }
+[data-webgl="on"] [data-dom-fallback] { opacity: 0; }
+[data-webgl="on"] [data-webgl-clear] { background-color: transparent !important; }

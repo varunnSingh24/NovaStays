@@ -2,7 +2,7 @@
 
 The direct-booking website for Urban Nova Stays: 10 luxury flats and 1 studio. Guests browse the residences, check live availability, register, pay through Razorpay and get a confirmation, all on this site.
 
-**Current phase: 2 (Admin: properties and photos) complete, waiting for review.** Phase 3, the homepage experience, is next. You can load your real properties and photos now.
+**Current phase: 3 (the homepage) complete, waiting for review.** Phase 4, the property pages, is next. The homepage and its editor work on your real data now.
 
 | Document | What's in it |
 |---|---|
@@ -13,7 +13,7 @@ The direct-booking website for Urban Nova Stays: 10 luxury flats and 1 studio. G
 | [`e2e/README.md`](e2e/README.md) | Browser tests against a local Supabase stand-in |
 
 ## Stack
-Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Prisma 7 on Supabase Postgres · Supabase Auth and Storage · Zod · Vitest. Motion, WebGL, Razorpay and messaging arrive in later phases (see the plan).
+Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Prisma 7 on Supabase Postgres · Supabase Auth and Storage · GSAP + ScrollTrigger and Lenis (motion) · three.js via React Three Fiber (WebGL) · Zod · Vitest. Razorpay and messaging arrive in later phases (see the plan).
 
 ## Run it locally
 Requires Node 22+ and a Postgres database: your Supabase project, or a local Postgres 16 for development.
@@ -64,6 +64,26 @@ Everything is managed in **/admin**. Nothing about properties or photos lives in
   npm run photos:import -- ./import
   ```
   It's safe to run again: photos already imported are skipped.
+
+## Editing the homepage
+**/admin/homepage** lists every chapter, 00 to 09 and the footer.
+
+- **Copy and photos are drafts.** Typing saves a draft (about a second later); choosing photos for a chapter's slots does too. **Open preview ↗** shows the homepage with every draft in place. **Publish** makes them all live at once; **Discard drafts** throws them away.
+- **Shown / Hidden** turns a chapter on or off on the live page straight away. So does the **featured residence** for the floor-plan chapter (only residences with a floor plan are offered).
+- **Placeholder copy** like `[Noon line]` is marked "Needs info" and never appears on the live page; it shows, marked, in the preview. A chapter with nothing real to say stays hidden.
+- **Photos** can come from any residence or the Brand library. An empty slot falls back sensibly (the editor says how), and photos from an unpublished residence never appear publicly.
+- **Reviews** live under **/admin/reviews**: real guests' words only, entered by you with where they came from, and you confirm each one is genuine. Guest Words stays hidden until at least one review is published (and the chapter is switched on).
+
+## How the homepage behaves on different devices
+The page is fully readable with no JavaScript: every chapter is rendered on the server. Motion is added on top, by device:
+
+| Tier | Who gets it | What they see |
+|---|---|---|
+| **full** | Desktop with a mouse, ≥ 1024 px, a real GPU, ≥ 4 cores | Smooth scroll, pinned chapters, the WebGL doorway, residence ribbon, day grading and the floor plan rising into 3D |
+| **lite** | Phones, tablets, software GPUs, slower machines | The same story with GSAP and CSS only (no WebGL), phone-specific layouts |
+| **static** | "Reduce motion" turned on, or Data Saver | No smooth scroll, no pinning, no preloader: the complete page, still |
+
+A desktop that can't keep up steps down from full to lite on its own. For testing, add `?tier=full`, `?tier=lite` or `?tier=static` to any URL.
 
 **Roles:** the OWNER can do everything. A MANAGER can edit properties and upload photos, but can't change prices, delete, or touch settings. The server enforces this, not just the buttons.
 

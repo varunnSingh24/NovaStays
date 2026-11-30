@@ -320,6 +320,9 @@ CI: GitHub Actions with a Postgres 16 service (with `btree_gist`).
 | 8. Legal + SEO | Policy pages (drafts for your lawyer), JSON-LD, sitemap, per-unit OG images. |
 | 9. QA + deploy | All §10 quality bars measured and reported, README complete, production cut-over checklist. |
 
+
+**Phase 3 results** (production build, Lighthouse 12.8 mobile, three runs on a local server): performance 89, 89, 90; accessibility, best practices and SEO 100. CLS 0. Observed LCP 100–170 ms; Lighthouse's simulated slow-4G LCP is 3.3–3.4 s, which is the part keeping performance at the 90 line. First-load JavaScript is 197 kB gzipped; three.js (≈ 950 kB raw) and GSAP load only after the page is up, and three.js only on the full tier. To be re-measured on Vercel with real photos in Phase 9.
+
 ---
 
 ## 13. What I need from you

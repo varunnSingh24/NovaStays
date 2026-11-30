@@ -6,25 +6,14 @@
  */
 import { z } from "zod";
 import { audit } from "@/features/audit/log";
-import { AuthError, assertAdmin } from "@/features/auth/guards";
+import { guarded } from "@/features/admin/guarded";
 import { PlanError, parseFloorPlan } from "@/features/floorplans/svg";
-import { ActionError, type ActionResult } from "@/lib/action-result";
+import { ActionError } from "@/lib/action-result";
 import { db } from "@/lib/db";
 import { storage } from "@/lib/storage";
 import { pricingSchema, toPaise, type PricingInput } from "./pricing";
 import { revalidateUnit } from "./revalidate";
 
-async function guarded<T extends object>(action: string, fn: (admin: Awaited<ReturnType<typeof assertAdmin>>) => Promise<T>): Promise<ActionResult<T>> {
-  try {
-    const admin = await assertAdmin(action);
-    return { ok: true, ...(await fn(admin)) };
-  } catch (e) {
-    if (e instanceof AuthError) return { ok: false, error: e.code === "ROLE_TOO_LOW" ? "Only the owner can do that." : "Your session has ended. Sign in again." };
-    if (e instanceof ActionError) return { ok: false, error: e.message, ...e.extra };
-    console.error(`[${action}]`, e);
-    return { ok: false, error: "Something went wrong. Nothing was changed." };
-  }
-}
 
 export async function savePricing(unitId: string, input: PricingInput) {
   return guarded("rates.edit", async (admin) => {

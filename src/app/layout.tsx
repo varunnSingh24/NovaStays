@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { TIER_BOOT_SCRIPT } from "@/experience/core/boot-script";
 import { displaySerif, uiSans } from "./fonts";
 import "./globals.css";
 
@@ -16,7 +17,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" className={`${displaySerif.variable} ${uiSans.variable}`}>
+    // The boot script sets data-tier / data-preloading before first paint, so React
+    // must not treat those attributes as a hydration mismatch.
+    <html lang="en-IN" className={`${displaySerif.variable} ${uiSans.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: TIER_BOOT_SCRIPT }} />
+      </head>
       <body>
         {children}
         <div aria-hidden className="grain" />

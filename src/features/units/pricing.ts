@@ -38,9 +38,5 @@ export const pricingSchema = z
 
 export type PricingInput = z.infer<typeof pricingSchema>;
 
-export const toPaise = (r: number | null) => (r == null ? null : Math.round(r * 100));
-export const toRupees = (p: number | null) => (p == null ? null : Math.round(p / 100));
-
-export function formatINR(paise: number) {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(paise / 100);
-}
+// Kept in a zod-free module so public pages don't ship the validator.
+export { formatINR, toPaise, toRupees } from "@/lib/money";

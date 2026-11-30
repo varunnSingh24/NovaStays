@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { draftMode } from "next/headers";
-import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { UNIT_TYPE_LABEL } from "@/features/units/editable";
-import { formatINR } from "@/features/units/pricing";
+import { UNIT_TYPE_LABEL } from "@/features/units/labels";
+import { formatINR } from "@/lib/money";
 import { getPreviewResidence, getPublicResidence, resolveSlugRedirect, type ResidenceView } from "@/features/units/public";
 import { NovaImage } from "@/ui/nova-image";
-import { Hairline, SectionLabel, Wordmark } from "@/ui/primitives";
+import { Hairline, SectionLabel } from "@/ui/primitives";
 import { RichText } from "@/ui/rich-text";
 
 /**
@@ -74,12 +73,9 @@ function View({ unit: u, preview }: { unit: ResidenceView; preview: boolean }) {
         </div>
       ) : null}
 
-      <header className="grid-12 items-baseline py-[var(--spacing-margin)]">
-        <Link href="/" className="col-span-6" aria-label="Urban Nova Stays, home">
-          <Wordmark size="sm" />
-        </Link>
-        <p className="label col-span-6 text-right text-stone">{UNIT_TYPE_LABEL[u.type]}</p>
-      </header>
+      <p className="label grid-12 pt-28 pb-6 text-stone">
+        <span className="col-span-12">{UNIT_TYPE_LABEL[u.type]}</span>
+      </p>
 
       {cover ? (
         <div className="relative h-[78svh] w-full overflow-hidden" style={{ backgroundColor: cover.dominantColor ?? undefined }}>

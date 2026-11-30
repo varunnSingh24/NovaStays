@@ -734,6 +734,10 @@ model HomeChapter {
   enabled        Boolean            @default(true)
   content        Json // published
   draft          Json?
+  /// The chapter's photo slots have unpublished changes: its isDraft rows are
+  /// the full draft set (possibly empty). Needed because "no draft rows" alone
+  /// can't express "remove every photo".
+  photosDraft    Boolean            @default(false)
   featuredUnitId String? // FLOOR_PLAN chapter
   featuredUnit   Unit?              @relation(fields: [featuredUnitId], references: [id])
   publishedAt    DateTime?

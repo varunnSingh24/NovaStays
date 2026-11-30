@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
     // Floor-plan SVGs (≤ 2 MB) go through a Server Action. Photos never do:
     // they upload straight to storage.
     serverActions: { bodySizeLimit: "2.5mb" },
+    // Styles arrive with the HTML (no render-blocking stylesheet request).
+    // Tailwind keeps the CSS small (~12 kB gzipped); most visitors are first-time.
+    inlineCss: true,
   },
   turbopack: {
     rules: {

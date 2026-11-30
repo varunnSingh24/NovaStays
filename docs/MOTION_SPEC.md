@@ -133,6 +133,8 @@ No WebGL in this chapter. It gives the GPU a rest between 04 and 06.
 
 ## 07 — The Neighbourhood (pinned, ~250 vh)
 
+> **Status after Phase 3:** every tier currently gets the 2D version: an SVG map with distance rings and pins (distances square-root scaled), drawn from the `Place` rows. The 3D OpenStreetMap scene below is not built yet: it needs the property's real address to bake the footprints, which is still "Needs info". It slots into the shared canvas like the other scenes once the address is in.
+
 | | |
 |---|---|
 | **Data** | `scripts/bake-neighbourhood.ts` pulls building footprints within about 2 km of the property from OpenStreetMap (Overpass) once, simplifies them (Douglas–Peucker), projects them to local metres and stores the GeoJSON in Storage. Points come from `Place` rows (unitId = null) with travel times. |

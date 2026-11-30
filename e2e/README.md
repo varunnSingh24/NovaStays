@@ -11,7 +11,9 @@ and **storage** (storage-api), so they need no cloud project.
    node e2e/admin-a.cjs <shots-dir>
    node e2e/admin-b.cjs <shots-dir> <photos-dir> <unit-id>
    node e2e/admin-c.cjs <shots-dir> <photos-dir> <unit-id> <state-dir>
+   node e2e/admin-d.cjs <shots-dir>
    ```
+   `admin-d` (Phase 3) covers the homepage editor and reviews as a manager. It needs no unpublished homepage drafts when it starts, and leaves the homepage as it found it.
 
 What they cover is listed at the top of each run's output. In Phase 9 they move
 into the Playwright suite that runs in CI against `supabase start`.

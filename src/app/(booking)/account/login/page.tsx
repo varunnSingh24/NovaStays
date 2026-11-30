@@ -10,7 +10,7 @@ export default function GuestLoginPage() {
   return (
     <main className="grid-12 min-h-dvh content-center gap-y-16 py-[var(--spacing-margin)]">
       <div className="col-span-12 md:col-span-5 md:col-start-2">
-        <Link href="/" aria-label="Urban Nova Stays, home">
+        <Link href="/">
           <Wordmark size="sm" />
         </Link>
         <h1 className="display mt-16 text-display-md">Your stays</h1>
