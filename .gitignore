@@ -9,3 +9,7 @@ test-results/
 /import/
 .vercel
 *.tsbuildinfo
+next-env.d.ts
+.DS_Store
+*.pem
+npm-debug.log*

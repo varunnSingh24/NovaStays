@@ -1,11 +1,11 @@
 # Urban Nova Stays: Phase 0 plan
 
-Status: **for review**. Nothing is built yet, apart from the data model and the SQL rules that keep bookings from overlapping. Those are already tested (see §5).
+Status: **Phase 0 approved.** Next.js 16 and WhatsApp OTP were confirmed, and Phase 1 is built. The booking-integrity SQL now lives in `prisma/migrations/`.
 
 Companion documents:
 - [`docs/MOTION_SPEC.md`](./MOTION_SPEC.md): the scroll experience, chapter by chapter
 - [`prisma/schema.prisma`](../prisma/schema.prisma): the full data model (validated with Prisma 7)
-- [`prisma/sql/booking_integrity.sql`](../prisma/sql/booking_integrity.sql): the rules Prisma can't express
+- [`prisma/migrations/`](../prisma/migrations/): the rules Prisma can't express are in `*_booking_integrity` and `*_supabase_storage`
 
 ---
 
@@ -15,11 +15,11 @@ Items marked **⚑ decision** need your answer before the phase in brackets. Eve
 
 | # | Change | Why |
 |---|---|---|
-| 1 | **Next.js 16, not 15** ⚑ decision [Phase 1] | 16 is the current stable line (16.4). Starting a new build on 15 means a migration within a year. What changes in practice: `middleware.ts` becomes `proxy.ts`, Turbopack is the default, and `revalidateTag` takes a cache-life argument. Nothing in the brief depends on 15. |
+| 1 | **Next.js 16, not 15** ✓ decided | 16 is the current stable line (16.4). Starting a new build on 15 means a migration within a year. What changes in practice: `middleware.ts` becomes `proxy.ts`, Turbopack is the default, and `revalidateTag` takes a cache-life argument. Nothing in the brief depends on 15. |
 | 2 | **The no-overlap constraint must also cover `CHECKED_IN` and `COMPLETED`** | The brief's constraint only lists `HELD` and `CONFIRMED`. Checking a guest in would drop their booking out of the constraint and free their nights for someone else. Fixed in the SQL. |
 | 3 | **Owner blocks need a database guard too** | An exclusion constraint can't span two tables, so as written, a booking could land on top of a `BlockedDate`. Writes to either table now take the same per-unit lock and check the other table first. I tested this against a race (§5). |
 | 4 | **Expired holds are released in the booking transaction itself, not only by cron** | The constraint can't reference `now()`, so a hold that has expired but hasn't been swept yet still blocks its dates. The hold service releases stale overlapping holds in the same transaction, just before inserting the new one. The every-minute cron becomes housekeeping, and correctness doesn't depend on it running. |
-| 5 | **Phone OTP: use WhatsApp, not SMS** ⚑ decision [Phase 5] | Transactional SMS in India requires DLT registration with TRAI: business documents, registered sender IDs and templates, often 1–3 weeks. WhatsApp Cloud API *authentication templates* need no DLT and you're setting up WhatsApp anyway. Supabase's "Send SMS hook" can route its phone OTPs to our endpoint, which sends them through WhatsApp. Email OTP stays the primary login. |
+| 5 | **Phone OTP: use WhatsApp, not SMS** ✓ decided, built in Phase 1 | Transactional SMS in India requires DLT registration with TRAI: business documents, registered sender IDs and templates, often 1–3 weeks. WhatsApp Cloud API *authentication templates* need no DLT and you're setting up WhatsApp anyway. Supabase's "Send SMS hook" can route its phone OTPs to our endpoint, which sends them through WhatsApp. Email OTP stays the primary login. |
 | 6 | **Aadhaar: accept masked Aadhaar only** | The Aadhaar Act restricts storing full Aadhaar numbers. The upload screen will ask for the masked version (first 8 digits hidden), and admins see a reminder. Passport and visa numbers needed for Form C are encrypted in the application (AES-256-GCM) before they reach the database. |
 | 7 | **Form C is collected and flagged, not submitted automatically** | FRRO has no public API. Submission happens on indianfrro.gov.in under your registered C-Form account. We collect every field the form needs, show a "Form C pending, due by [arrival + 24 h]" flag, and give you a one-screen copy view to transcribe from. You'll need to register the property on the FRRO portal once, if you haven't already. |
 | 8 | **Security deposit: decide how it works** ⚑ decision [Phase 5] | Razorpay can't hold a card authorisation for days (authorised payments auto-void after about 5 days). The options: **(a)** no deposit, but a damage clause in the house rules (most common for direct luxury stays); **(b)** collect it with the booking and refund it through the Refunds API after checkout (the guest sees a 5–7 day refund lag); **(c)** collect it at check-in, outside the site. I recommend (a) or (b). The data model supports all three. |
@@ -162,7 +162,7 @@ The full model is in [`prisma/schema.prisma`](../prisma/schema.prisma): 35 model
 - **"Needs info"** comes from `placeholderFields[]` on `Unit` and `Settings`. The seed fills these, and editing a field clears it.
 - **AuditLog is append-only.** A trigger rejects UPDATE and DELETE.
 
-**Already verified** on Postgres 16, applying the Prisma-generated schema plus `booking_integrity.sql`:
+**Verified** on Postgres 16 (now an automated suite in `tests/integration/`):
 
 | Test | Result |
 |---|---|

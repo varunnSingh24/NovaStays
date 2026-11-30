@@ -1,0 +1,101 @@
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
+
+export function cx(...parts: Array<string | false | null | undefined>) {
+  return parts.filter(Boolean).join(" ");
+}
+
+/** 1px divider. `tone="bone"` for use on bone sections. */
+export function Hairline({ tone = "ink", className }: { tone?: "ink" | "bone" | "brass"; className?: string }) {
+  const bg = tone === "brass" ? "bg-brass" : tone === "bone" ? "bg-bone-line" : "bg-ink-line";
+  return <hr aria-hidden className={cx("h-px border-0", bg, className)} />;
+}
+
+/** "01 — The Arrival" */
+export function SectionLabel({ index, children, className }: { index: number; children: ReactNode; className?: string }) {
+  return (
+    <p className={cx("label tabular flex items-baseline gap-3 text-stone", className)}>
+      <span className="text-bone">{String(index).padStart(2, "0")}</span>
+      <span aria-hidden className="inline-block h-px w-8 translate-y-[-0.3em] bg-stone/60" />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+type ButtonProps = ComponentPropsWithoutRef<"button"> & { variant?: "brass" | "line" | "quiet" };
+
+/**
+ * The brass variant is the one CTA per view. Everything else is "line" or "quiet".
+ */
+export function Button({ variant = "line", className, children, ...rest }: ButtonProps) {
+  const styles = {
+    brass:
+      "bg-brass text-ink hover:bg-bone disabled:bg-brass/40",
+    line: "border border-bone/30 text-bone hover:border-bone disabled:opacity-40",
+    quiet: "text-stone hover:text-bone underline-offset-[6px] hover:underline disabled:opacity-40",
+  }[variant];
+  return (
+    <button
+      {...rest}
+      className={cx(
+        "label inline-flex min-h-12 items-center justify-center gap-3 px-7 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-quiet)] disabled:cursor-not-allowed",
+        variant === "quiet" && "min-h-0 px-0",
+        styles,
+        className,
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+type FieldProps = ComponentPropsWithoutRef<"input"> & { label: string; hint?: string; error?: string };
+
+/** Underline-only input. Label always visible (never placeholder-as-label). */
+export function Field({ label, hint, error, id, className, ...rest }: FieldProps) {
+  const fieldId = id ?? `f-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  const describedBy = error ? `${fieldId}-err` : hint ? `${fieldId}-hint` : undefined;
+  return (
+    <div className={cx("flex flex-col gap-2", className)}>
+      <label htmlFor={fieldId} className="label text-stone">
+        {label}
+      </label>
+      <input
+        id={fieldId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        {...rest}
+        className={cx(
+          "w-full border-0 border-b bg-transparent pb-3 text-body-lg text-bone outline-none transition-colors placeholder:text-stone/50 focus:border-brass",
+          error ? "border-danger" : "border-bone/25",
+        )}
+      />
+      {error ? (
+        <p id={`${fieldId}-err`} role="alert" className="text-small text-danger">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${fieldId}-hint`} className="text-small text-stone">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Typographic wordmark until a logo is supplied (Settings → brand).
+ * Serif name, tracked grotesk descriptor. No motifs.
+ */
+export function Wordmark({ className, size = "md" }: { className?: string; size?: "sm" | "md" | "lg" }) {
+  const name = { sm: "text-2xl", md: "text-4xl", lg: "text-display-lg" }[size];
+  return (
+    <span className={cx("inline-flex items-baseline gap-3", className)} aria-label="Urban Nova Stays">
+      <span aria-hidden className={cx("display leading-none tracking-[-0.02em]", name)}>
+        Urban Nova
+      </span>
+      <span aria-hidden className="label text-stone">
+        Stays
+      </span>
+    </span>
+  );
+}

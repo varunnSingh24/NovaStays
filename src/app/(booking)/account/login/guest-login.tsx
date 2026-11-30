@@ -1,0 +1,82 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { toE164 } from "@/features/messaging/provider";
+import { supabaseBrowser } from "@/lib/supabase/browser";
+import { cx } from "@/ui/primitives";
+import { OtpForm } from "@/ui/otp-form";
+
+function safeNext(next: string | null) {
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/admin") ? next : "/account";
+}
+
+/** Guests: email code, or a WhatsApp code via the Send SMS hook (no SMS/DLT needed). */
+export function GuestLogin() {
+  const params = useSearchParams();
+  const [method, setMethod] = useState<"email" | "whatsapp">("email");
+  // Full page load after sign-in so the server renders with the new session.
+  const done = () => window.location.assign(safeNext(params.get("next")));
+
+  return (
+    <div className="flex flex-col gap-10">
+      <div role="tablist" aria-label="Sign-in method" className="flex gap-8 border-b border-ink-line">
+        {(["email", "whatsapp"] as const).map((m) => (
+          <button
+            key={m}
+            role="tab"
+            type="button"
+            aria-selected={method === m}
+            onClick={() => setMethod(m)}
+            className={cx(
+              "label -mb-px border-b pb-3 transition-colors",
+              method === m ? "border-brass text-bone" : "border-transparent text-stone hover:text-bone",
+            )}
+          >
+            {m === "email" ? "Email" : "WhatsApp"}
+          </button>
+        ))}
+      </div>
+
+      {method === "email" ? (
+        <OtpForm
+          key="email"
+          identifierLabel="Email"
+          identifierType="email"
+          send={async (email) => {
+            const { error } = await supabaseBrowser().auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+            return error ? (error.status === 429 ? "Too many attempts. Wait a minute and try again." : "We couldn't send a code to that address.") : null;
+          }}
+          verify={async (email, token) => {
+            const { error } = await supabaseBrowser().auth.verifyOtp({ email, token, type: "email" });
+            return error ? "That code didn't work. Check it, or request a new one." : null;
+          }}
+          onVerified={done}
+        />
+      ) : (
+        <OtpForm
+          key="whatsapp"
+          identifierLabel="WhatsApp number"
+          identifierType="tel"
+          identifierHint="Include the country code. We'll send the code on WhatsApp."
+          initialIdentifier="+91 "
+          send={async (raw) => {
+            let phone: string;
+            try {
+              phone = toE164(raw);
+            } catch {
+              return "Enter the number with its country code, e.g. +91 98765 43210.";
+            }
+            const { error } = await supabaseBrowser().auth.signInWithOtp({ phone });
+            return error ? error.message || "We couldn't send a code on WhatsApp. Try email instead." : null;
+          }}
+          verify={async (raw, token) => {
+            const { error } = await supabaseBrowser().auth.verifyOtp({ phone: toE164(raw), token, type: "sms" });
+            return error ? "That code didn't work. Check it, or request a new one." : null;
+          }}
+          onVerified={done}
+        />
+      )}
+    </div>
+  );
+}

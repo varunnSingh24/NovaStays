@@ -1,0 +1,54 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { supabaseBrowser } from "@/lib/supabase/browser";
+import { OtpForm } from "@/ui/otp-form";
+
+const notices: Record<string, string> = {
+  idle: "You were signed out after a quiet spell. Sign in again to continue.",
+  session: "Your session ended. Sign in again to continue.",
+  "signed-out": "Signed out.",
+};
+
+function safeNext(next: string | null) {
+  return next && next.startsWith("/admin") && !next.startsWith("//") ? next : "/admin";
+}
+
+export function AdminLoginForm() {
+  const params = useSearchParams();
+  const notice = params.get("error") === "not-admin"
+    ? "This account doesn't have admin access. Ask the owner to grant it."
+    : notices[params.get("reason") ?? ""];
+
+  return (
+    <div className="flex flex-col gap-10">
+      {notice ? (
+        <p role="status" className="border-l border-brass pl-4 text-small text-stone">
+          {notice}
+        </p>
+      ) : null}
+      <OtpForm
+        identifierLabel="Email"
+        identifierType="email"
+        identifierHint="We'll send a six-digit code."
+        send={async (email) => {
+          const { error } = await supabaseBrowser().auth.signInWithOtp({
+            email,
+            // Admin sign-in never creates accounts. Admins are granted with `npm run admin:grant`.
+            options: { shouldCreateUser: false },
+          });
+          if (!error) return null;
+          // Don't reveal whether the address exists.
+          return error.status === 429 ? "Too many attempts. Wait a minute and try again." : "We couldn't send a code to that address.";
+        }}
+        verify={async (email, token) => {
+          const { error } = await supabaseBrowser().auth.verifyOtp({ email, token, type: "email" });
+          return error ? "That code didn't work. Check it, or request a new one." : null;
+        }}
+        // Full page load after the session changes: fresh server render with the
+        // new cookies, nothing stale left in the client router cache.
+        onVerified={() => window.location.assign(safeNext(params.get("next")))}
+      />
+    </div>
+  );
+}
