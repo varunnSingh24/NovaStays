@@ -1,5 +1,5 @@
 import "server-only";
-import { invoicePdf } from "@/features/invoices/file";
+import { creditNotePdf, invoicePdf } from "@/features/invoices/file";
 import { markNotificationFailed, sendNotification } from "@/features/notifications/send";
 import { processRefund } from "@/features/payments/refunds";
 import { db } from "@/lib/db";
@@ -21,7 +21,8 @@ export function runBookingJobs(budgetMs = 60_000) {
       },
       PROCESS_REFUND: (job) => processRefund(field(job, "refundId")),
       ISSUE_INVOICE: async (job) => {
-        await invoicePdf(field(job, "bookingId"));
+        if (field(job, "creditNoteId")) await creditNotePdf(field(job, "creditNoteId"));
+        else await invoicePdf(field(job, "bookingId"));
       },
     },
     {

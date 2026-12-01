@@ -61,6 +61,9 @@ export function redirectFor(decision: Exclude<AdminAccessDecision, { ok: true }>
  */
 export const OWNER_ONLY_ACTIONS = [
   "rates.edit",
+  "channels.edit",
+  "reports.view",
+  "audit.view",
   "coupons.edit",
   "refunds.issue",
   "units.delete",

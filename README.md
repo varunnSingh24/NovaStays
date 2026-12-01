@@ -2,7 +2,7 @@
 
 The direct-booking website for Urban Nova Stays: 10 luxury flats and 1 studio. Guests browse the residences, check live availability, register, pay through Razorpay and get a confirmation, all on this site.
 
-**Current phase: 6 (payments and notifications) complete, waiting for review.** Phase 7, the admin's bookings, calendar and finances screens, is next. Guests can reserve, pay through Razorpay (test mode until you switch keys), get a confirmation by email and WhatsApp, download a GST invoice, and cancel for the refund their policy allows.
+**Current phase: 7 (operations admin) complete.** Guests can reserve, pay through Razorpay (test mode until you switch keys), get a confirmation by email and WhatsApp, download a GST invoice, and cancel for the refund their policy allows. You run bookings, the calendar, prices, offer codes, settings and reports from `/admin`.
 
 | Document | What's in it |
 |---|---|
@@ -156,6 +156,25 @@ ID files go straight from the guest's browser to a **private** storage bucket (n
 
 Offer codes (the `Coupon` table; an admin screen for them comes in Phase 7) are checked and priced on the server, and attempts are rate-limited so codes can't be guessed.
 
+## Running the business (/admin)
+| Screen | What you do there | Who |
+|---|---|---|
+| **Overview** | Who arrives and leaves today, the next 7 days, and anything waiting on you: Form C due, failed refunds, unpaid phone bookings, calendar clashes, messages that didn't send | Both |
+| **Bookings** | Search and filter; open a booking to check guests in and out, read their details and ID (each view is logged), copy Form C into the FRRO portal and mark it submitted, resend the confirmation, keep notes | Both |
+| | Cancel with a refund by the policy, in full, none or an agreed amount; refund a deposit or a goodwill amount; retry a failed refund | Owner |
+| **Phone or walk-in booking** | Confirmed straight away at the residence's price with GST (or an agreed nightly rate); paid now or later (record the payment when it arrives, and the invoice is issued then). The database refuses clashes exactly as online | Both |
+| **Calendar** | Every residence by month; block nights (owner stays, maintenance) and unblock them | Both |
+| | Calendar sync with Airbnb, Booking.com or Google (iCal): each residence's secret export link, and their link imported every 10 minutes. A clash is shown, never overwritten | Owner |
+| **Rates** | All residences' prices at a glance; GST slabs; cancellation policies; one season added to several residences at once | Owner |
+| **Offer codes** | Create, limit (dates, uses, per guest, residences, minimum nights or value) and turn off | Owner |
+| **Reports** | Occupancy, nights, average rate, money in and out, GST (invoices less credit notes) for any period; bookings CSV and GST register CSV for your CA | Owner |
+| **Settings** | Business name, legal name, address, GSTIN, contact details, check-in times, default policy, ID retention, alert recipients. Filling a field clears its "Needs info" flag | Owner (manager can view) |
+| **Activity** | Every admin change with before and after; can't be edited or deleted | Owner |
+
+**GST credit notes:** when a refund of an invoiced booking is processed (a cancellation, or a goodwill refund), a credit note is issued against the invoice from its own gapless series (`UNS/CN/2026-27/000001`), splitting the refund into taxable value and GST in the invoice's proportions. Deposit returns and refunds of money that was never invoiced (late or duplicate payments) don't get one. ⚑ Confirm the method with your CA.
+
+**Phone bookings paid to you directly** are refunded by you too: the refund waits on the booking until you mark it done with a reference.
+
 ## How the homepage behaves on different devices
 The page is fully readable with no JavaScript: every chapter is rendered on the server. Motion is added on top, by device:
 
@@ -172,7 +191,7 @@ A desktop that can't keep up steps down from full to lite on its own. For testin
 ## Scheduled jobs
 `vercel.json` runs:
 - `/api/cron/run-jobs` every minute: expires unpaid holds, sends due messages (reminders, thank-yous, retries), makes refunds, renders invoice PDFs, then photo-processing retries;
-- `/api/cron/reconcile` every 10 minutes: payments and refunds whose webhooks never arrived;
+- `/api/cron/reconcile` every 10 minutes: payments and refunds whose webhooks never arrived, and other channels' calendars (iCal);
 - `/api/cron/purge` daily: deletes ID files past retention, and empties Trash items older than 30 days (properties with bookings are never purged).
 
 All require `CRON_SECRET`. Every-minute cron needs Vercel Pro (decision #9; Supabase `pg_cron` calling the same URLs is the alternative). Without it, confirmations, refunds and invoices still happen immediately after the request that caused them; only scheduled messages and retries wait for the next run.

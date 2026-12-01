@@ -1,7 +1,8 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { storage } from "@/lib/storage";
-import { renderInvoicePdf } from "./pdf";
+import type { CreditNoteSnapshot } from "./credit-note-math";
+import { renderCreditNotePdf, renderInvoicePdf } from "./pdf";
 import type { InvoiceSnapshot } from "./snapshot";
 
 /** "UNS/2026-27/000123" → "UNS-2026-27-000123.pdf" */
@@ -32,4 +33,23 @@ export async function invoicePdf(bookingId: string): Promise<{ number: string; f
   });
   await db.invoice.update({ where: { id: inv.id }, data: { pdfKey: key } });
   return { number: inv.number, fileName: invoiceFileName(inv.number), bytes };
+}
+
+/** A credit note's PDF, rendered once and kept next to the invoices. */
+export async function creditNotePdf(creditNoteId: string): Promise<{ number: string; fileName: string; bytes: Buffer } | null> {
+  const cn = await db.creditNote.findUnique({ where: { id: creditNoteId } });
+  if (!cn) return null;
+  const s = storage();
+  if (cn.pdfKey) {
+    try {
+      return { number: cn.number, fileName: invoiceFileName(cn.number), bytes: await s.get("invoices", cn.pdfKey) };
+    } catch {
+      // render again
+    }
+  }
+  const bytes = Buffer.from(await renderCreditNotePdf(cn.snapshot as unknown as CreditNoteSnapshot));
+  const key = `${cn.financialYear}/${invoiceFileName(cn.number)}`;
+  await s.put("invoices", key, bytes, { contentType: "application/pdf" });
+  await db.creditNote.update({ where: { id: cn.id }, data: { pdfKey: key } });
+  return { number: cn.number, fileName: invoiceFileName(cn.number), bytes };
 }

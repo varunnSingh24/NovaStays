@@ -13,16 +13,19 @@ export const metadata: Metadata = { title: { default: "Admin", template: "%s —
 export const instant = false;
 
 const nav = [
-  { href: "/admin", label: "Overview", phase: null },
-  { href: "/admin/properties", label: "Properties", phase: null },
-  { href: "/admin/brand-photos", label: "Brand photos", phase: null },
-  { href: "/admin/trash", label: "Trash", phase: null },
-  { href: "/admin/homepage", label: "Homepage", phase: null },
-  { href: "/admin/reviews", label: "Reviews", phase: null },
-  { href: "/admin/calendar", label: "Calendar", phase: 7 },
-  { href: "/admin/bookings", label: "Bookings", phase: 7 },
-  { href: "/admin/rates", label: "Rates", phase: 7 },
-  { href: "/admin/settings", label: "Settings", phase: 7 },
+  { href: "/admin", label: "Overview" },
+  { href: "/admin/bookings", label: "Bookings" },
+  { href: "/admin/calendar", label: "Calendar" },
+  { href: "/admin/properties", label: "Properties" },
+  { href: "/admin/rates", label: "Rates" },
+  { href: "/admin/coupons", label: "Offer codes" },
+  { href: "/admin/reports", label: "Reports" },
+  { href: "/admin/homepage", label: "Homepage" },
+  { href: "/admin/reviews", label: "Reviews" },
+  { href: "/admin/brand-photos", label: "Brand photos" },
+  { href: "/admin/settings", label: "Settings" },
+  { href: "/admin/audit", label: "Activity" },
+  { href: "/admin/trash", label: "Trash" },
 ] as const;
 
 export default async function AdminPanelLayout({ children }: { children: ReactNode }) {
@@ -35,19 +38,12 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
           <Wordmark size="sm" />
         </Link>
         <nav aria-label="Admin">
-          <ul className="flex gap-6 overflow-x-auto md:flex-col md:gap-4">
+          <ul className="flex gap-6 overflow-x-auto md:flex-col md:gap-3">
             {nav.map((item) => (
               <li key={item.href} className="shrink-0">
-                {item.phase ? (
-                  <span className="label flex items-baseline gap-2 text-stone/50" aria-disabled>
-                    {item.label}
-                    <span className="tabular text-[0.625rem]">P{item.phase}</span>
-                  </span>
-                ) : (
-                  <Link href={item.href} className="label text-bone hover:text-brass">
-                    {item.label}
-                  </Link>
-                )}
+                <Link href={item.href} className="label text-bone hover:text-brass">
+                  {item.label}
+                </Link>
               </li>
             ))}
           </ul>

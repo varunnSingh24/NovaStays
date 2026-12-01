@@ -116,16 +116,23 @@ export async function settlePayment(p: RazorpayPayment): Promise<{ outcome: Sett
   );
 }
 
-async function afterConfirm(tx: Tx, bookingId: string, o: { paidPaise: number; paymentRef: string; now: Date }) {
+/**
+ * Everything that happens when a booking becomes confirmed, inside the
+ * confirming transaction. Also used for phone and walk-in bookings, which
+ * may be unpaid (no invoice until a payment is recorded) and don't alert the owner.
+ */
+export async function afterConfirm(tx: Tx, bookingId: string, o: { paidPaise: number | null; paymentRef: string | null; now: Date; notifyGuest?: boolean; notifyOwner?: boolean }) {
   const b = await tx.booking.findUniqueOrThrow({ where: { id: bookingId }, select: { id: true, guestId: true, couponId: true, checkIn: true, checkOut: true, policySnapshot: true } });
-  await issueInvoice(tx, b.id, { at: o.now, paidPaise: o.paidPaise, paymentRef: o.paymentRef });
+  if (o.paidPaise != null) {
+    await issueInvoice(tx, b.id, { at: o.now, paidPaise: o.paidPaise, paymentRef: o.paymentRef });
+    await enqueue(tx, "ISSUE_INVOICE", { bookingId: b.id }, { dedupeKey: `invoice:${b.id}` });
+  }
   if (b.couponId) {
     await tx.couponRedemption.createMany({ data: [{ couponId: b.couponId, bookingId: b.id, guestId: b.guestId }], skipDuplicates: true });
   }
-  await enqueue(tx, "ISSUE_INVOICE", { bookingId: b.id }, { dedupeKey: `invoice:${b.id}` });
-
+  if (o.notifyGuest === false) return;
   await notify(tx, b.id, "booking_confirmed");
-  await notify(tx, b.id, "owner_new_booking");
+  if (o.notifyOwner !== false) await notify(tx, b.id, "owner_new_booking");
   const policy = b.policySnapshot as unknown as BookingPolicy;
   const checkIn = b.checkIn.toISOString().slice(0, 10);
   const checkOut = b.checkOut.toISOString().slice(0, 10);

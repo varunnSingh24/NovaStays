@@ -32,8 +32,30 @@ const STATUS_STYLE: Record<string, string> = {
   HIDDEN: "border-brass/60 text-brass",
   ARCHIVED: "border-stone/30 text-stone/60",
   TRASH: "border-danger/60 text-danger",
+  HELD: "border-stone/40 text-stone",
+  CONFIRMED: "border-ok/60 text-ok",
+  CHECKED_IN: "border-brass/70 text-brass",
+  COMPLETED: "border-stone/40 text-bone",
+  EXPIRED: "border-stone/30 text-stone/70",
+  CANCELLED: "border-danger/60 text-danger",
+  REFUNDED: "border-danger/40 text-danger/90",
+  PENDING: "border-brass/60 text-brass",
+  PROCESSED: "border-ok/60 text-ok",
+  FAILED: "border-danger/60 text-danger",
+  QUEUED: "border-stone/40 text-stone",
+  SENT: "border-ok/60 text-ok",
+  SKIPPED: "border-stone/30 text-stone/70",
+  CAPTURED: "border-ok/60 text-ok",
+  CREATED: "border-stone/40 text-stone",
+  AUTHORIZED: "border-brass/60 text-brass",
+  PARTIALLY_REFUNDED: "border-danger/40 text-danger/90",
 };
-const STATUS_LABEL: Record<string, string> = { DRAFT: "Draft", PUBLISHED: "Published", HIDDEN: "Hidden", ARCHIVED: "Archived", TRASH: "In Trash" };
+const STATUS_LABEL: Record<string, string> = {
+  DRAFT: "Draft", PUBLISHED: "Published", HIDDEN: "Hidden", ARCHIVED: "Archived", TRASH: "In Trash",
+  HELD: "Held", CONFIRMED: "Confirmed", CHECKED_IN: "Checked in", COMPLETED: "Completed", EXPIRED: "Expired", CANCELLED: "Cancelled", REFUNDED: "Refunded",
+  PENDING: "Pending", PROCESSED: "Processed", FAILED: "Failed", QUEUED: "Queued", SENT: "Sent", SKIPPED: "Skipped",
+  CAPTURED: "Paid", CREATED: "Started", AUTHORIZED: "Authorised", PARTIALLY_REFUNDED: "Part refunded",
+};
 
 export function StatusBadge({ status }: { status: string }) {
   return (

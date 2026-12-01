@@ -177,3 +177,8 @@ html[data-tier="static"]::view-transition-old(*),
 html[data-tier="static"]::view-transition-new(*) { animation: none !important; }
 /* Other named residence photos on the page leaving (no partner on the new page): hide at once, don't fade over the hero. */
 ::view-transition-old(.residence-morph):only-child { animation: none; opacity: 0; }
+
+/* Admin calendar: blocked nights. */
+.hatch {
+  background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--color-stone) 45%, transparent) 0 2px, transparent 2px 7px);
+}

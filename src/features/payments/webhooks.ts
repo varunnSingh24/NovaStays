@@ -76,13 +76,14 @@ async function processEvent(evt: Event): Promise<Record<string, unknown>> {
 export async function reconcilePayments(now = new Date()) {
   const since = new Date(now.getTime() - 3 * 864e5);
   const open = await db.payment.findMany({
-    where: { status: { in: ["CREATED", "AUTHORIZED", "FAILED"] }, createdAt: { gte: since, lte: new Date(now.getTime() - 60_000) }, NOT: { razorpayOrderId: { contains: "#" } } },
+    where: { provider: "RAZORPAY", status: { in: ["CREATED", "AUTHORIZED", "FAILED"] }, createdAt: { gte: since, lte: new Date(now.getTime() - 60_000) }, NOT: { razorpayOrderId: { contains: "#" } } },
     select: { razorpayOrderId: true },
     take: 100,
   });
   const stats = { checked: open.length, settled: 0, refundsChecked: 0, errors: 0 };
   for (const o of open) {
     try {
+      if (!o.razorpayOrderId) continue;
       for (const p of await gateway().orderPayments(o.razorpayOrderId)) {
         if (p.status === "captured" || p.status === "refunded") {
           const r = await settlePayment(p);

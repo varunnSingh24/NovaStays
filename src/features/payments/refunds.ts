@@ -1,5 +1,6 @@
 import "server-only";
 import type { Prisma, RefundReason } from "@/generated/prisma/client";
+import { issueCreditNote } from "@/features/invoices/credit-note";
 import { enqueue } from "@/features/jobs/queue";
 import { notify } from "@/features/notifications/outbox";
 import { db } from "@/lib/db";
@@ -40,8 +41,13 @@ export async function createRefund(
 
 /** PROCESS_REFUND job: ask Razorpay to refund (idempotently), then record what it says. */
 export async function processRefund(refundId: string) {
-  const r = await db.refund.findUnique({ where: { id: refundId }, include: { payment: { select: { razorpayPaymentId: true } } } });
+  const r = await db.refund.findUnique({ where: { id: refundId }, include: { payment: { select: { razorpayPaymentId: true, provider: true } } } });
   if (!r || r.status !== "PENDING") return;
+  if (r.payment.provider === "OFFLINE") {
+    // Paid to you directly, so it's refunded the same way: the admin marks it done (markRefundedOffline).
+    await db.refund.update({ where: { id: r.id }, data: { error: "Paid offline: refund the guest yourself, then mark it refunded." } });
+    return;
+  }
   if (!r.payment.razorpayPaymentId) throw new Error(`Refund ${r.id}: payment has no Razorpay id yet`);
   let rf: RazorpayRefund;
   try {
@@ -83,6 +89,7 @@ export async function applyRefundStatus(refundId: string, rf: { id: string | nul
     const refunded = pay.refunds.reduce((s, x) => s + x.amountPaise, 0);
     await tx.payment.update({ where: { id: pay.id }, data: { status: refunded >= pay.amountPaise ? "REFUNDED" : "PARTIALLY_REFUNDED" } });
 
+    await issueCreditNote(tx, refundId);
     const pending = await tx.refund.count({ where: { bookingId: row.bookingId, status: "PENDING" } });
     if (!pending) await tx.booking.updateMany({ where: { id: row.bookingId, status: "CANCELLED" }, data: { status: "REFUNDED" } });
 

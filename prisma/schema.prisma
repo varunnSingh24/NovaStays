@@ -382,6 +382,7 @@ enum BlockReason {
   MAINTENANCE
   DEEP_CLEAN
   OTHER
+  ICAL // imported from another channel's calendar (Airbnb, Booking.com…)
 }
 
 /// Owner blocks. Integrity with bookings is enforced in SQL (see prisma/sql).
@@ -394,9 +395,11 @@ model BlockedDate {
   stay        Unsupported("daterange")? @default(dbgenerated("daterange(\"startDate\", \"endDate\", '[)'::text)")) // GENERATED (prisma/sql)
   reason      BlockReason @default(OTHER)
   note        String?
+  externalUid String? // iCal UID, for blocks synced from another calendar
   createdById String?
   createdAt   DateTime    @default(now())
 
+  @@unique([unitId, externalUid])
   @@index([unitId, startDate])
 }
 
@@ -404,8 +407,11 @@ model ICalFeed {
   unitId       String    @id
   unit         Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
   exportToken  String    @unique // secret in the .ics URL
-  importUrl    String? // stub for Phase 7
+  importUrl    String? // another channel's .ics export (Airbnb, Booking.com…)
+  importLabel  String? // "Airbnb"
   lastSyncedAt DateTime?
+  lastError    String?
+  lastImported Int?
 }
 
 // ═══ Guests, identity documents, consent ═══════════════════════════════════
@@ -525,11 +531,19 @@ enum PaymentStatus {
   PARTIALLY_REFUNDED
 }
 
+enum PaymentProvider {
+  RAZORPAY
+  OFFLINE // cash, bank transfer or UPI to you directly, recorded by an admin (phone and walk-in bookings)
+}
+
 model Payment {
   id                String        @id @default(cuid())
   bookingId         String
   booking           Booking       @relation(fields: [bookingId], references: [id])
-  razorpayOrderId   String        @unique
+  provider          PaymentProvider @default(RAZORPAY)
+  razorpayOrderId   String?       @unique
+  reference         String? // offline: receipt or UTR number
+  recordedById      String? // offline: the admin who recorded it
   razorpayPaymentId String?       @unique
   amountPaise       Int
   currency          String        @default("INR")
@@ -573,6 +587,7 @@ model Refund {
   status           RefundStatus @default(PENDING)
   computation      Json? // how the policy produced this amount
   error            String? // last failure from Razorpay, for the admin
+  creditNote       CreditNote?
   initiatedById    String?
   processedAt      DateTime?
   createdAt        DateTime     @default(now())
@@ -599,11 +614,31 @@ model Invoice {
   issuedAt      DateTime @default(now())
   snapshot      Json // seller, buyer, lines, tax split (CGST/SGST or IGST)
   pdfKey        String?
+  creditNotes   CreditNote[]
+
+  @@unique([financialYear, sequence])
+}
+
+/// GST credit note against an invoice, issued when a refund of taxable value is processed.
+/// Numbered in its own gapless series per financial year: UNS/CN/2026-27/000001.
+model CreditNote {
+  id            String   @id @default(cuid())
+  invoiceId     String
+  invoice       Invoice  @relation(fields: [invoiceId], references: [id])
+  refundId      String   @unique
+  refund        Refund   @relation(fields: [refundId], references: [id])
+  number        String   @unique
+  financialYear String
+  sequence      Int
+  issuedAt      DateTime @default(now())
+  snapshot      Json
+  pdfKey        String?
 
   @@unique([financialYear, sequence])
 }
 
 /// Gapless per-FY invoice counter, incremented inside the confirming transaction.
+/// Credit notes use their own rows, keyed "CN/2026-27".
 model InvoiceCounter {
   financialYear String @id
   last          Int    @default(0)

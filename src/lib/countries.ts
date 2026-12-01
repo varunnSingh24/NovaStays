@@ -21,3 +21,13 @@ export function countries() {
   out.sort((x, y) => (x.code === "IN" ? -1 : y.code === "IN" ? 1 : x.name.localeCompare(y.name)));
   return (cached = out);
 }
+
+/** "GB" → "United Kingdom" (the code itself if unknown). */
+export function countryName(code: string | null | undefined) {
+  if (!code) return "—";
+  try {
+    return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}

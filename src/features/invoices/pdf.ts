@@ -127,3 +127,61 @@ export async function renderInvoicePdf(inv: InvoiceSnapshot): Promise<Uint8Array
 
   return doc.save();
 }
+
+/** Credit note PDF: same layout family as the invoice, referencing it. */
+export async function renderCreditNotePdf(cn: import("./credit-note-math").CreditNoteSnapshot): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  doc.setTitle(`Credit note ${cn.number}`);
+  doc.setAuthor(latin1(cn.seller.name));
+  doc.setCreationDate(new Date(cn.issuedAt));
+  const regular = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const serif = await doc.embedFont(StandardFonts.TimesRoman);
+  const page = doc.addPage([A4.w, A4.h]);
+  const text = (s: string, x: number, y: number, o: { font?: PDFFont; size?: number; color?: typeof ink; align?: "left" | "right" } = {}) => {
+    const font = o.font ?? regular;
+    const size = o.size ?? 9;
+    const str = latin1(s);
+    page.drawText(str, { x: x - (o.align === "right" ? font.widthOfTextAtSize(str, size) : 0), y, size, font, color: o.color ?? ink });
+  };
+  const rule = (y: number) => page.drawLine({ start: { x: M, y }, end: { x: A4.w - M, y }, thickness: 0.5, color: line });
+  let y = A4.h - M;
+  text(cn.seller.name, M, y - 14, { font: serif, size: 20 });
+  text("CREDIT NOTE", A4.w - M, y - 6, { font: bold, size: 9, color: stone, align: "right" });
+  text(cn.number, A4.w - M, y - 20, { font: bold, size: 11, align: "right" });
+  text(`Date ${longDate(cn.issuedAt)}`, A4.w - M, y - 33, { color: stone, align: "right" });
+  y -= 56;
+  rule(y);
+  y -= 18;
+  const col2 = A4.w / 2 + 8;
+  text("FROM", M, y, { font: bold, size: 8, color: stone });
+  text("ISSUED TO", col2, y, { font: bold, size: 8, color: stone });
+  y -= 14;
+  text(cn.seller.name, M, y, { font: bold, size: 10 });
+  text(cn.buyer.name, col2, y, { font: bold, size: 10 });
+  y -= 12;
+  text(`GSTIN ${cn.seller.gstin ?? "-"}`, M, y);
+  if (cn.buyer.address[0]) text(cn.buyer.address[0], col2, y);
+  y -= 26;
+  text("AGAINST INVOICE", M, y, { font: bold, size: 8, color: stone });
+  text("REASON", col2, y, { font: bold, size: 8, color: stone });
+  y -= 14;
+  text(`${cn.invoiceNumber} of ${longDate(cn.invoiceDate)}`, M, y);
+  text(cn.reason, col2, y);
+  y -= 12;
+  text(`${cn.stay.unit} · booking ${cn.stay.code} · ${longDate(cn.stay.checkIn)} to ${longDate(cn.stay.checkOut)}`, M, y);
+  y -= 30;
+  rule(y);
+  const row = (label: string, v: string, strong = false) => {
+    y -= 16;
+    text(label, 460, y, { align: "right", font: strong ? bold : regular, size: strong ? 10 : 9 });
+    text(v, A4.w - M, y, { align: "right", font: strong ? bold : regular, size: strong ? 10 : 9 });
+  };
+  row("Taxable value reduced", inr(cn.taxablePaise));
+  row(`CGST ${cn.halfRatePercent}%`, inr(cn.cgstPaise));
+  row(`SGST ${cn.halfRatePercent}%`, inr(cn.sgstPaise));
+  row("Credit note total (INR)", inr(cn.totalPaise), true);
+  page.drawLine({ start: { x: M, y: M + 34 }, end: { x: A4.w - M, y: M + 34 }, thickness: 0.5, color: line });
+  text("Issued under section 34 of the CGST Act against the invoice above. Computer-generated; no signature required.", M, M + 20, { size: 8, color: stone });
+  return doc.save();
+}
