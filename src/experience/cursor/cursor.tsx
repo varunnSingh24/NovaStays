@@ -28,32 +28,37 @@ export function Cursor() {
 
   useEffect(() => {
     if (!on || !dot.current || !ring.current || !label.current) return;
+    // Hold the elements, not the refs: React clears refs on unmount slightly before
+    // this effect's cleanup runs, and a pointer event can land in between.
+    const dotEl = dot.current;
+    const ringEl = ring.current;
+    const labelEl = label.current;
     return withGsap(({ gsap }) => {
     const root = document.documentElement;
     root.classList.add("has-cursor");
-    const dx = gsap.quickTo(dot.current, "x", { duration: 0.08, ease: "power3" });
-    const dy = gsap.quickTo(dot.current, "y", { duration: 0.08, ease: "power3" });
-    const rx = gsap.quickTo(ring.current, "x", { duration: 0.35, ease: "power3" });
-    const ry = gsap.quickTo(ring.current, "y", { duration: 0.35, ease: "power3" });
+    const dx = gsap.quickTo(dotEl, "x", { duration: 0.08, ease: "power3" });
+    const dy = gsap.quickTo(dotEl, "y", { duration: 0.08, ease: "power3" });
+    const rx = gsap.quickTo(ringEl, "x", { duration: 0.35, ease: "power3" });
+    const ry = gsap.quickTo(ringEl, "y", { duration: 0.35, ease: "power3" });
     let mode = "";
     let shown = false;
 
     const setMode = (next: string, text: string) => {
-      if (next === mode && label.current!.textContent === text) return;
+      if (next === mode && labelEl.textContent === text) return;
       mode = next;
-      label.current!.textContent = text;
-      ring.current!.dataset.mode = next;
-      gsap.to(ring.current, { scale: next ? 2.45 : 1, duration: 0.45, ease: "expo.out" });
-      gsap.to(label.current, { autoAlpha: next ? 1 : 0, duration: 0.25 });
-      gsap.to(dot.current, { scale: next ? 0 : 1, duration: 0.25 });
+      labelEl.textContent = text;
+      ringEl.dataset.mode = next;
+      gsap.to(ringEl, { scale: next ? 2.45 : 1, duration: 0.45, ease: "expo.out" });
+      gsap.to(labelEl, { autoAlpha: next ? 1 : 0, duration: 0.25 });
+      gsap.to(dotEl, { scale: next ? 0 : 1, duration: 0.25 });
     };
 
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       if (!shown) {
         shown = true;
-        gsap.set([dot.current, ring.current], { x: e.clientX, y: e.clientY });
-        gsap.to([dot.current, ring.current], { autoAlpha: 1, duration: 0.3 });
+        gsap.set([dotEl, ringEl], { x: e.clientX, y: e.clientY });
+        gsap.to([dotEl, ringEl], { autoAlpha: 1, duration: 0.3 });
       }
       dx(e.clientX);
       dy(e.clientY);
@@ -64,23 +69,23 @@ export function Cursor() {
       const t = e.target as Element | null;
       const field = t?.closest("input, textarea, select, [contenteditable=true]");
       if (field) {
-        gsap.to([dot.current, ring.current], { autoAlpha: 0, duration: 0.15 });
+        gsap.to([dotEl, ringEl], { autoAlpha: 0, duration: 0.15 });
         return;
       }
-      if (shown) gsap.to([dot.current, ring.current], { autoAlpha: 1, duration: 0.15 });
+      if (shown) gsap.to([dotEl, ringEl], { autoAlpha: 1, duration: 0.15 });
       const el = t?.closest<HTMLElement>("[data-cursor]");
       const kind = el?.dataset.cursor ?? "";
       const text = el?.dataset.cursorLabel ?? { view: "View", drag: "Drag", book: "Book" }[kind] ?? "";
       const interactive = !kind && t?.closest("a, button, [role=button], label, summary");
       setMode(kind || (interactive ? "link" : ""), kind ? text : "");
-      if (!kind) gsap.to(ring.current, { scale: interactive ? 1.5 : 1, duration: 0.4, ease: "expo.out" });
+      if (!kind) gsap.to(ringEl, { scale: interactive ? 1.5 : 1, duration: 0.4, ease: "expo.out" });
     };
     const leave = () => {
       shown = false;
-      gsap.to([dot.current, ring.current], { autoAlpha: 0, duration: 0.2 });
+      gsap.to([dotEl, ringEl], { autoAlpha: 0, duration: 0.2 });
     };
-    const down = () => gsap.to(ring.current, { scale: "-=0.2", duration: 0.15 });
-    const up = () => gsap.to(ring.current, { scale: mode ? 2.45 : 1, duration: 0.3 });
+    const down = () => gsap.to(ringEl, { scale: "-=0.2", duration: 0.15 });
+    const up = () => gsap.to(ringEl, { scale: mode ? 2.45 : 1, duration: 0.3 });
 
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerover", over, { passive: true });

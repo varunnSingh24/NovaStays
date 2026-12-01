@@ -2,7 +2,7 @@
 
 The direct-booking website for Urban Nova Stays: 10 luxury flats and 1 studio. Guests browse the residences, check live availability, register, pay through Razorpay and get a confirmation, all on this site.
 
-**Current phase: 4 (property pages) complete, waiting for review.** Phase 5, the booking engine (holds, checkout, guest details), is next. Guests can browse every residence and see exact prices for their dates; the Reserve button switches on in Phase 5.
+**Current phase: 5 (booking engine) complete, waiting for review.** Phase 6, payments (Razorpay) and notifications, is next. Guests can reserve, and complete checkout up to the payment step.
 
 | Document | What's in it |
 |---|---|
@@ -82,6 +82,16 @@ Each residence lives at `/residences/<address>`: the photo from the homepage mor
 How a stay is priced is in [`docs/PLAN.md`](docs/PLAN.md) §6.2. Two rules to confirm with your CA: each night's GST slab comes from that night's rate (after any offer), and fees (cleaning, extra guests) use the highest slab any night of the stay uses.
 
 The exact address isn't shown on the page; guests get it once they've booked.
+
+## Reserving and checking out
+1. **Reserve** (on a residence page) holds the dates for **15 minutes** at the server's price. The database itself refuses a second hold on the same nights, even if two guests press Reserve at the same instant; the second guest is told and offered the next free dates.
+2. **Checkout** (`/checkout/<booking code>`) shows the stay, a countdown and an offer-code field. Only the browser that made the hold, or the guest once signed in, can open it.
+3. **Your details:** the guest signs in with an email or WhatsApp code, then gives their name, address, arrival time and requests, verifies their mobile by WhatsApp, and uploads ID: one government photo ID for Indian guests (masked Aadhaar, passport, driving licence, voter ID), or passport and visa for foreign nationals, who also fill in **Form C** (sent to the FRRO within 24 hours of arrival; the booking is flagged "Form C pending" for you). They must tick consent for keeping their ID (DPDP Act); it's recorded with the time and notice version.
+4. **Pay** arrives in Phase 6. Until then a hold simply expires after 15 minutes.
+
+ID files go straight from the guest's browser to a **private** storage bucket (never through the website's server), are checked for their real file type, and are **deleted automatically** after check-out plus the retention days in Settings (30 by default), or a day after a hold lapses. Passport and visa numbers are stored encrypted. Unpaid holds expire every minute (`/api/cron/run-jobs`); expired ID files are deleted daily (`/api/cron/purge`).
+
+Offer codes (the `Coupon` table; an admin screen for them comes in Phase 7) are checked and priced on the server, and attempts are rate-limited so codes can't be guessed.
 
 ## How the homepage behaves on different devices
 The page is fully readable with no JavaScript: every chapter is rendered on the server. Motion is added on top, by device:

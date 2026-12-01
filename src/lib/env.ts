@@ -28,6 +28,15 @@ const schemas = {
     ADMIN_SESSION_SECRET: z.string().min(32, "Use at least 32 random characters (openssl rand -base64 48)"),
     ADMIN_IDLE_MINUTES: z.coerce.number().int().min(5).max(240).default(30),
   }),
+  booking: z.object({
+    BOOKING_SESSION_SECRET: z.string().min(32, "Use at least 32 random characters (openssl rand -base64 48)").describe("Signs the cookie that ties a hold to the browser that made it"),
+  }),
+  pii: z.object({
+    PII_ENCRYPTION_KEY: z
+      .string()
+      .refine((v) => Buffer.from(v, "base64").length === 32, "Must be 32 random bytes, base64 (openssl rand -base64 32)")
+      .describe("AES-256-GCM key for passport and visa numbers (Form C)"),
+  }),
   otpHook: z.object({
     SUPABASE_SEND_SMS_HOOK_SECRET: z
       .string()

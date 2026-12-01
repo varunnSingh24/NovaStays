@@ -68,6 +68,13 @@ export class SupabaseStorage implements StorageDriver {
     return out;
   }
 
+  async signedUpload(bucket: Bucket, key: string, contentType: string): Promise<UploadTarget> {
+    const { data, error } = await this.bucket(bucket).createSignedUploadUrl(key, { upsert: false });
+    if (error || !data) throw new Error(`storage signedUpload ${bucket}/${key}: ${error?.message}`);
+    // The browser PUTs the file body to this URL (what supabase-js uploadToSignedUrl does).
+    return { kind: "put", url: data.signedUrl, headers: { "content-type": contentType, "x-upsert": "false", "cache-control": "max-age=0" } };
+  }
+
   async signedUrl(bucket: Bucket, key: string, expiresInSeconds: number, downloadName?: string) {
     const { data, error } = await this.bucket(bucket).createSignedUrl(key, expiresInSeconds, {
       download: downloadName ?? false,

@@ -32,7 +32,7 @@ const ok = (c, m) => { if (!c) throw new Error("FAIL: " + m); console.log("  ✓
   await card.getByRole("button", { name: "More guests" }).click();
   await p.waitForTimeout(1200);
   console.log("   card:", (await card.innerText()).replace(/\s+/g, " ").slice(0, 300));
-  ok(await card.getByRole("button", { name: "Reserve" }).isDisabled(), "Reserve waits for Phase 5");
+  ok(await card.getByRole("button", { name: "Reserve" }).isEnabled(), "Reserve is ready once the stay is priced");
   await p.screenshot({ path: out + "/r-card.png" });
   for (const [i, y] of [1800, 3600, 5600, 8000].entries()) { await p.evaluate((y) => window.scrollTo(0, y), y); await p.waitForTimeout(1300); await p.screenshot({ path: `${out}/r-scroll-${i}.png` }); }
 

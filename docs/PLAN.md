@@ -325,6 +325,8 @@ CI: GitHub Actions with a Postgres 16 service (with `btree_gist`).
 
 **Phase 4 results** (production build, Lighthouse 12.8 mobile, three runs on a local server): property page performance 85, 89, 92; accessibility, best practices and SEO 100; CLS 0. Homepage unchanged at 89–90. Pricing: 23 unit tests (every amount worked by hand), quotes and the calendar tested against the database. Decisions taken (flag any you'd change): fees take the highest GST slab of the stay; a refundable deposit, if set, is shown as its own untaxed line and included in the total; the exact address is hidden until booking.
 
+**Phase 5 results:** holds, checkout steps 1–2, guest registration, ID upload and Form C, working end to end on the local stack. Ten simultaneous Reserves for the same nights produce exactly one hold (integration test). Unit tests 117, integration tests 65, browser suites for checkout, property pages, admin and the homepage all pass. Lighthouse mobile on checkout: performance 87, best practices 100, accessibility 96 before the one contrast fix (the dimmed Pay step, since removed); SEO is low on purpose, as checkout is `noindex`. Decisions taken (flag any you'd change): a hold is tied to the browser by a signed cookie until the guest signs in; offer codes re-price at current rates; ID files from holds that never became bookings are deleted after one day; phone numbers are verified with a WhatsApp code through Supabase's phone-change flow.
+
 ---
 
 ## 13. What I need from you

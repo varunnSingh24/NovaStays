@@ -9,6 +9,9 @@ export class MemoryStorage implements StorageDriver {
   async uploadTarget(bucket: Bucket, key: string): Promise<UploadTarget> {
     return { kind: "put", url: `memory://${bucket}/${key}`, headers: {} };
   }
+  async signedUpload(bucket: Bucket, key: string, contentType: string): Promise<UploadTarget> {
+    return { kind: "put", url: `memory://${bucket}/${key}?signed-upload`, headers: { "content-type": contentType } };
+  }
   async put(bucket: Bucket, key: string, body: Buffer, opts: { contentType: string; cacheControl?: string }) {
     this.objects.set(this.k(bucket, key), { body: Buffer.from(body), ...opts });
   }

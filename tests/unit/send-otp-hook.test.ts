@@ -37,6 +37,13 @@ describe("Supabase Send SMS hook → WhatsApp", () => {
     expect(limit).toHaveBeenCalledWith("otp:phone:+919876543210");
   });
 
+  it("verifying a new phone at checkout: sends to user.new_phone (user.phone is empty)", async () => {
+    const change = { user: { id: "u2", phone: "", new_phone: "919812345678" }, sms: { otp: "100200", sms_type: "phone_change" } };
+    const { result, sendOtp } = run(signed(change));
+    expect(await result).toEqual({ status: 200, body: {} });
+    expect(sendOtp).toHaveBeenCalledWith("+919812345678", "100200");
+  });
+
   it("rejects a forged request and sends nothing", async () => {
     const forged = signed(payload, Buffer.from("not-the-real-secret-at-all-123456").toString("base64"));
     const { result, sendOtp } = run(forged);

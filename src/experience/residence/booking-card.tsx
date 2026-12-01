@@ -9,6 +9,7 @@ import { formatINR } from "@/lib/money";
 import { GuestStepper, RangeCalendar, type Range } from "@/ui/range-calendar";
 import { Button, cx } from "@/ui/primitives";
 import { useExperience } from "../core/experience";
+import { ReserveButton } from "./reserve-button";
 
 type Calendar = {
   unavailable: { from: ISODate; to: ISODate }[];
@@ -143,7 +144,7 @@ export function BookingCard(props: Props) {
 }
 
 function CardBody({
-  fromNightlyPaise, contact, range, setRange, guests, setGuests, maxGuests, taken, minFor, calReady, calError, loading, quote,
+  slug, fromNightlyPaise, range, setRange, guests, setGuests, maxGuests, taken, minFor, calReady, calError, loading, quote,
 }: Props & {
   range: Range;
   setRange: (r: Range) => void;
@@ -243,31 +244,7 @@ function CardBody({
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-3">
-        <Button variant="brass" type="button" disabled aria-describedby={`${id}-soon`} data-cursor="book">
-          Reserve
-        </Button>
-        <p id={`${id}-soon`} className="text-small text-stone">
-          Online reservations open shortly.
-          {contact.whatsapp || contact.email ? (
-            <>
-              {" "}Until then, write to us{" "}
-              {contact.whatsapp ? (
-                <a className="text-bone underline underline-offset-4 hover:text-brass" href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} rel="noopener" target="_blank">
-                  on WhatsApp
-                </a>
-              ) : null}
-              {contact.whatsapp && contact.email ? " or " : null}
-              {contact.email ? (
-                <a className="text-bone underline underline-offset-4 hover:text-brass" href={`mailto:${contact.email}`}>
-                  by email
-                </a>
-              ) : null}
-              .
-            </>
-          ) : null}
-        </p>
-      </div>
+      <ReserveButton slug={slug} range={range} guests={guests} priced={Boolean(quote?.ok)} onPick={setRange} />
     </div>
   );
 }

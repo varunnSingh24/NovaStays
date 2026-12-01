@@ -28,7 +28,7 @@ type Row = Prisma.UnitGetPayload<{ include: typeof include }>;
 export type RefundRule = { minHoursBeforeCheckIn: number; refundPercent: number };
 
 /** Business-wide defaults a property falls back on (times, cancellation policy). */
-async function siteDefaults() {
+export async function siteDefaults() {
   const s = await db.settings.findUnique({
     where: { id: 1 },
     select: { defaultCheckInTime: true, defaultCheckOutTime: true, placeholderFields: true, defaultCancellationId: true },
@@ -118,3 +118,24 @@ export async function getOtherResidences(excludeId: string) {
   return units.map((u) => ({ id: u.id, slug: u.slug, name: u.name, number: u.number, type: u.type, maxGuests: u.maxGuests, fromNightlyPaise: u.ratePlan?.baseNightlyPaise ?? 0, cover: u.photos[0] ?? null }));
 }
 export type OtherResidence = Awaited<ReturnType<typeof getOtherResidences>>[number];
+
+/**
+ * The cancellation policy and check-in time a booking is held to, frozen into
+ * Booking.policySnapshot at hold time (later policy edits don't change it).
+ */
+export async function bookingPolicy(unitId: string) {
+  const [u, defaults] = await Promise.all([
+    db.unit.findUniqueOrThrow({ where: { id: unitId }, select: { checkInTime: true, checkOutTime: true, cancellationPolicy: { select: { name: true, summary: true, rules: true, refundsFees: true } }} }),
+    siteDefaults(),
+  ]);
+  const policy = u.cancellationPolicy ?? defaults.cancellation;
+  return {
+    name: (policy && "name" in policy ? policy.name : null) ?? "Default",
+    summary: policy?.summary ?? null,
+    rules: ((policy?.rules as RefundRule[] | undefined) ?? []).slice().sort((a, b) => b.minHoursBeforeCheckIn - a.minHoursBeforeCheckIn),
+    refundsFees: policy?.refundsFees ?? true,
+    checkInTime: u.checkInTime ?? defaults.checkIn ?? "14:00",
+    checkOutTime: u.checkOutTime ?? defaults.checkOut ?? "11:00",
+  };
+}
+export type BookingPolicy = Awaited<ReturnType<typeof bookingPolicy>>;

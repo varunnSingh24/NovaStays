@@ -13,8 +13,10 @@ import { toE164 } from "@/features/messaging/provider";
  */
 
 const payloadSchema = z.object({
-  user: z.object({ id: z.string(), phone: z.string().min(8) }),
-  sms: z.object({ otp: z.string().regex(/^\d{4,10}$/) }),
+  // Signing in with a phone: user.phone. Adding or changing a phone (checkout's
+  // "Verify your mobile"): user.phone may be empty and the number is in new_phone.
+  user: z.object({ id: z.string(), phone: z.string().optional().default(""), new_phone: z.string().optional() }),
+  sms: z.object({ otp: z.string().regex(/^\d{4,10}$/), sms_type: z.string().optional() }),
 });
 
 export type HookResult = { status: number; body: Record<string, unknown> };
@@ -42,9 +44,11 @@ export async function handleSendSmsHook(input: {
   const parsed = payloadSchema.safeParse(verified);
   if (!parsed.success) return hookError(400, "Unexpected hook payload");
 
+  const { user, sms } = parsed.data;
+  const target = sms.sms_type === "phone_change" ? user.new_phone || user.phone : user.phone || user.new_phone;
   let phone: string;
   try {
-    phone = toE164(parsed.data.user.phone);
+    phone = toE164(target ?? "");
   } catch {
     return hookError(400, "That doesn't look like a valid phone number.");
   }

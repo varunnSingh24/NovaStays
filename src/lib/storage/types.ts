@@ -34,6 +34,12 @@ export interface StorageDriver {
   remove(bucket: Bucket, keys: string[]): Promise<void>;
   /** Keys under a prefix (used to clean up old variant versions). */
   list(bucket: Bucket, prefix: string): Promise<string[]>;
+  /**
+   * A one-time signed upload for exactly this key (no session needed): guests
+   * upload ID documents straight to the private bucket with it. Valid ~2 hours,
+   * can't overwrite an existing object.
+   */
+  signedUpload(bucket: Bucket, key: string, contentType: string): Promise<UploadTarget>;
   /** Short-lived URL for a private object (download original, view ID document). */
   signedUrl(bucket: Bucket, key: string, expiresInSeconds: number, downloadName?: string): Promise<string>;
 }
