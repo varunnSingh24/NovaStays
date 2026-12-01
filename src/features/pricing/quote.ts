@@ -62,7 +62,8 @@ export type CouponInput = {
 };
 
 export type LineKind = "NIGHTS" | "EXTRA_GUESTS" | "CLEANING" | "DISCOUNT" | "CGST" | "SGST" | "DEPOSIT";
-export type LineItem = { kind: LineKind; label: string; qty: number; unitPaise: number; totalPaise: number };
+/** Tax lines carry their GST rate (rateBps) so refunds and invoices can split tax by component. */
+export type LineItem = { kind: LineKind; label: string; qty: number; unitPaise: number; totalPaise: number; rateBps?: number };
 export type Night = { date: ISODate; ratePaise: number; weekend: boolean; season: string | null; discountPaise: number; slabBps: number };
 
 export type Quote = {
@@ -247,8 +248,8 @@ export function quote(input: { from: ISODate; to: ISODate; guests: number; rates
     const half = roundHalfUp((value * bps) / 2 / 10_000);
     cgstPaise += half;
     sgstPaise += half;
-    lines.push({ kind: "CGST", label: `CGST ${pct(bps / 2)}`, qty: 1, unitPaise: half, totalPaise: half });
-    lines.push({ kind: "SGST", label: `SGST ${pct(bps / 2)}`, qty: 1, unitPaise: half, totalPaise: half });
+    lines.push({ kind: "CGST", label: `CGST ${pct(bps / 2)}`, qty: 1, unitPaise: half, totalPaise: half, rateBps: bps / 2 });
+    lines.push({ kind: "SGST", label: `SGST ${pct(bps / 2)}`, qty: 1, unitPaise: half, totalPaise: half, rateBps: bps / 2 });
   }
 
   const depositPaise = r.depositPaise;

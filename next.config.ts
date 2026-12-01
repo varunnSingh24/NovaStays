@@ -1,10 +1,45 @@
 import type { NextConfig } from "next";
 
 /**
- * Baseline security headers. A nonce-based CSP lands in Phase 6, when the
- * Razorpay and Turnstile origins are known and testable.
+ * Content Security Policy. Not nonce-based on purpose: nonces force every
+ * page to render per request, which would give up the static shells (Cache
+ * Components / partial prerendering) the LCP budget depends on (see
+ * node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md).
+ * Scripts are limited to this origin plus Razorpay Checkout and Turnstile;
+ * inline scripts are Next's own bootstrap. Everything else is locked down:
+ * no plugins, no <base> hijacking, no framing of this site, forms post here only.
  */
+const isDev = process.env.NODE_ENV !== "production";
+const origin = (u: string | undefined) => {
+  try {
+    return u ? new URL(u).origin : null;
+  } catch {
+    return null;
+  }
+};
+const supabase = origin(process.env.NEXT_PUBLIC_SUPABASE_URL);
+// The local stand-in gateway in development; Razorpay's own script otherwise.
+const checkoutScript = origin(process.env.NEXT_PUBLIC_RAZORPAY_CHECKOUT_URL);
+const join = (...xs: (string | null | false)[]) => xs.filter(Boolean).join(" ");
+const csp = [
+  "default-src 'self'",
+  `script-src ${join("'self'", "'unsafe-inline'", isDev && "'unsafe-eval'", "https://checkout.razorpay.com", "https://challenges.cloudflare.com", checkoutScript)}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src ${join("'self'", "data:", "blob:", supabase, "https://*.razorpay.com")}`,
+  "font-src 'self' data:",
+  `connect-src ${join("'self'", isDev && "ws:", supabase, "https://*.razorpay.com", "https://challenges.cloudflare.com", checkoutScript)}`,
+  `media-src ${join("'self'", "blob:", supabase)}`,
+  "frame-src https://api.razorpay.com https://checkout.razorpay.com https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ? ["upgrade-insecure-requests"] : []),
+].join("; ");
+
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

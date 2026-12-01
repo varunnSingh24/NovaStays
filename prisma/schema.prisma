@@ -554,6 +554,8 @@ enum RefundStatus {
 enum RefundReason {
   GUEST_CANCELLATION
   LATE_PAYMENT_CONFLICT // paid after hold expired and dates were taken
+  DUPLICATE_PAYMENT // a second payment for a booking that was already paid
+  AMOUNT_MISMATCH // paid an old order after the price changed (e.g. offer code added)
   ADMIN_MANUAL
   DEPOSIT_RETURN
 }
@@ -570,6 +572,7 @@ model Refund {
   reason           RefundReason
   status           RefundStatus @default(PENDING)
   computation      Json? // how the policy produced this amount
+  error            String? // last failure from Razorpay, for the admin
   initiatedById    String?
   processedAt      DateTime?
   createdAt        DateTime     @default(now())

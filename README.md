@@ -2,7 +2,7 @@
 
 The direct-booking website for Urban Nova Stays: 10 luxury flats and 1 studio. Guests browse the residences, check live availability, register, pay through Razorpay and get a confirmation, all on this site.
 
-**Current phase: 5 (booking engine) complete, waiting for review.** Phase 6, payments (Razorpay) and notifications, is next. Guests can reserve, and complete checkout up to the payment step.
+**Current phase: 6 (payments and notifications) complete, waiting for review.** Phase 7, the admin's bookings, calendar and finances screens, is next. Guests can reserve, pay through Razorpay (test mode until you switch keys), get a confirmation by email and WhatsApp, download a GST invoice, and cancel for the refund their policy allows.
 
 | Document | What's in it |
 |---|---|
@@ -87,7 +87,70 @@ The exact address isn't shown on the page; guests get it once they've booked.
 1. **Reserve** (on a residence page) holds the dates for **15 minutes** at the server's price. The database itself refuses a second hold on the same nights, even if two guests press Reserve at the same instant; the second guest is told and offered the next free dates.
 2. **Checkout** (`/checkout/<booking code>`) shows the stay, a countdown and an offer-code field. Only the browser that made the hold, or the guest once signed in, can open it.
 3. **Your details:** the guest signs in with an email or WhatsApp code, then gives their name, address, arrival time and requests, verifies their mobile by WhatsApp, and uploads ID: one government photo ID for Indian guests (masked Aadhaar, passport, driving licence, voter ID), or passport and visa for foreign nationals, who also fill in **Form C** (sent to the FRRO within 24 hours of arrival; the booking is flagged "Form C pending" for you). They must tick consent for keeping their ID (DPDP Act); it's recorded with the time and notice version.
-4. **Pay** arrives in Phase 6. Until then a hold simply expires after 15 minutes.
+4. **Pay** opens Razorpay Checkout (UPI, cards, netbanking, wallets) for the booking's server-side total. Razorpay's window closes itself when the hold does. The booking is confirmed only once the server has checked Razorpay's signature and asked Razorpay itself that the money was captured; Razorpay's webhook confirms it too, if the guest's browser closes first. Either way it's confirmed exactly once.
+
+On confirmation, in one database transaction: the booking is CONFIRMED, its GST invoice gets the next number for the financial year (`UNS/2026-27/000001`, no gaps), the offer code is marked used, and the guest's and your messages are queued, with the 48-hour reminder and the thank-you scheduled.
+
+**When things go wrong**
+- **Payment fails:** the guest is told and can try again; you get one alert per booking, not one per attempt.
+- **Payment arrives after the hold ended** (slow UPI, for example): if the dates are still free, the booking is confirmed anyway. If someone else took them meanwhile, the guest is refunded in full automatically and told why.
+- **Paid twice, or paid an old amount** (an offer code added after the payment window opened): the extra payment is refunded in full automatically.
+- **A webhook never arrives:** `/api/cron/reconcile` asks Razorpay about recent unpaid orders and pending refunds every 10 minutes.
+
+## Cancelling and refunds
+Guests cancel from **Your stays** (`/account`), which also lists their bookings, refunds and invoice downloads. Before they confirm, the page shows exactly what they'll get back under the policy frozen into their booking:
+
+- the policy's percentage (by hours before the check-in **time**, India time) of the stay: nights and extra guests, less any offer, with their GST;
+- the cleaning fee and its GST in full, if the policy refunds fees;
+- the deposit, in full;
+- never more than was paid.
+
+The dates go back on sale the moment they cancel. The refund is made through Razorpay with an idempotency key (a retry can never refund twice); when Razorpay reports it processed, the booking becomes REFUNDED and the guest is told. A refund Razorpay refuses is kept as FAILED for you to see (an admin screen for this comes in Phase 7).
+
+## Messages
+Every message is queued in the database with the change it describes (if the booking doesn't commit, nothing is sent), sent by the job runner, retried with backoff, and never sent twice. Scheduled ones (reminder, thank-you) are skipped if the booking was cancelled in the meantime.
+
+| Message | Email | WhatsApp | To |
+|---|---|---|---|
+| Booking confirmed, with price breakdown | ✓ | ✓ | Guest |
+| Arrival reminder, 48 h before check-in | ✓ | ✓ | Guest |
+| Thank you, 6 pm on check-out day | ✓ | ✓ | Guest |
+| Booking cancelled, with the refund | ✓ | ✓ | Guest |
+| Refund sent | ✓ | ✓ | Guest |
+| Late payment refunded | ✓ | ✓ | Guest |
+| New booking · Cancellation · Payment failed | ✓ | ✓ | You (Settings → notifications) |
+
+WhatsApp goes only to a number the guest verified with a WhatsApp code. Emails are React Email templates in the site's palette, with a plain-text version; contact details appear only once they're filled in (no "Needs info" placeholder ever reaches a guest).
+
+### WhatsApp templates
+Create these in WhatsApp Manager (category **Utility**, language **English (en)**), with exactly these names and body variables, then wait for Meta's approval. Wording is yours; keep the variables in this order.
+
+| Template | Body variables |
+|---|---|
+| `booking_confirmed` | {{1}} first name, {{2}} residence, {{3}} check-in date, {{4}} check-out date, {{5}} booking code. URL button: `https://<your-domain>/account/bookings/{{1}}` (booking code) |
+| `arrival_reminder_48h` | {{1}} first name, {{2}} residence, {{3}} check-in day, {{4}} check-in time |
+| `post_stay_thanks` | {{1}} first name, {{2}} residence |
+| `booking_cancelled` | {{1}} first name, {{2}} booking code, {{3}} refund amount |
+| `refund_issued` | {{1}} first name, {{2}} amount, {{3}} booking code |
+| `payment_issue_late_refund` | {{1}} first name, {{2}} residence, {{3}} amount, {{4}} booking code |
+| `owner_new_booking` | {{1}} booking code, {{2}} residence, {{3}} dates, {{4}} guest name, {{5}} amount paid |
+| `owner_cancellation` | {{1}} booking code, {{2}} residence, {{3}} dates, {{4}} refund |
+| `owner_payment_failed` | {{1}} booking code, {{2}} residence, {{3}} reason |
+| `otp_authentication` | Category **Authentication**, with a "Copy code" button (Phase 1) |
+
+To switch WhatsApp provider (Gupshup, Twilio, Interakt…), add one class implementing `MessagingProvider` in `src/features/messaging/` and set `MESSAGING_PROVIDER`. Email works the same way (`src/features/notifications/email.ts`, `EMAIL_PROVIDER`).
+
+## Invoices
+A GST tax invoice is issued the moment a booking is confirmed and never edited afterwards: seller and guest details, SAC 996311, taxable value, CGST and SGST (accommodation is always taxed where the property is, so never IGST), and the deposit shown separately as held, not invoiced. The PDF is kept in a private bucket and downloaded from the guest's account (or by an admin); nobody else can fetch it. Seller facts still marked "Needs info" when an invoice is issued (GSTIN, address) print as "—" and are listed in its footer, so **fill in Settings before going live**. Cancellations don't yet issue a credit note; that's in the Phase 7 admin work.
+
+## Going live with Razorpay
+1. Razorpay Dashboard → **Account & Settings → API keys**: generate **test** keys first. Put them in `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` (server only).
+2. **Payment capture: automatic** (Account & Settings → Payment capture), so authorised payments are captured without a manual step.
+3. **Webhooks → Add new webhook**: URL `https://<your-domain>/api/webhooks/razorpay`, a secret of your choosing (also in `RAZORPAY_WEBHOOK_SECRET`), events `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`, `refund.failed`.
+4. Make a test booking with Razorpay's test UPI ID or test card, cancel it, and check the refund and both emails arrive.
+5. When KYC is approved, generate **live** keys, create the same webhook in live mode, swap the three values, redeploy.
+
+Leave `RAZORPAY_API_BASE` and `NEXT_PUBLIC_RAZORPAY_CHECKOUT_URL` unset in production: they exist only to point development at the local stand-in gateway.
 
 ID files go straight from the guest's browser to a **private** storage bucket (never through the website's server), are checked for their real file type, and are **deleted automatically** after check-out plus the retention days in Settings (30 by default), or a day after a hold lapses. Passport and visa numbers are stored encrypted. Unpaid holds expire every minute (`/api/cron/run-jobs`); expired ID files are deleted daily (`/api/cron/purge`).
 
@@ -107,7 +170,12 @@ A desktop that can't keep up steps down from full to lite on its own. For testin
 **Roles:** the OWNER can do everything. A MANAGER can edit properties and upload photos, but can't change prices, delete, or touch settings. The server enforces this, not just the buttons.
 
 ## Scheduled jobs
-`vercel.json` runs `/api/cron/run-jobs` every minute (photo-processing retries) and `/api/cron/purge` daily (empties Trash items older than 30 days; properties with bookings are never purged). Both require `CRON_SECRET`. Every-minute cron needs Vercel Pro. On Hobby, photos still process immediately after upload, and only retries wait.
+`vercel.json` runs:
+- `/api/cron/run-jobs` every minute: expires unpaid holds, sends due messages (reminders, thank-yous, retries), makes refunds, renders invoice PDFs, then photo-processing retries;
+- `/api/cron/reconcile` every 10 minutes: payments and refunds whose webhooks never arrived;
+- `/api/cron/purge` daily: deletes ID files past retention, and empties Trash items older than 30 days (properties with bookings are never purged).
+
+All require `CRON_SECRET`. Every-minute cron needs Vercel Pro (decision #9; Supabase `pg_cron` calling the same URLs is the alternative). Without it, confirmations, refunds and invoices still happen immediately after the request that caused them; only scheduled messages and retries wait for the next run.
 
 ## Rules this codebase keeps
 - **The database makes double-booking impossible**, not the app code. See `prisma/migrations/*_booking_integrity`. The integration tests attack it with concurrent transactions.
@@ -116,4 +184,6 @@ A desktop that can't keep up steps down from full to lite on its own. For testin
 - **No invented business facts.** Anything unknown is a placeholder flagged "Needs info" in the admin.
 - **Every admin page, Server Function and API route checks the role on the server.** The proxy only handles redirects.
 - **Every admin change writes an audit-log entry** in the same transaction as the change.
+- **Prices and amounts are never taken from the browser.** Payments are confirmed only after checking Razorpay's signature *and* asking Razorpay; webhooks are verified against the raw body before anything is parsed, and stored so a redelivery is ignored.
+- **No database transaction waits on Razorpay, email or WhatsApp.** They're queued in the transaction and called after it commits.
 - **Photo files never pass through our servers on upload**, and every published image is re-encoded from pixels, so no camera metadata (GPS) can leak.

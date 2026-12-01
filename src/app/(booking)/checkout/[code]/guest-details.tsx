@@ -60,7 +60,7 @@ export function GuestDetails({ c, countries }: { c: Checkout; countries: Country
           </ul>
         </div>
       ) : (
-        <p className="border-l border-ok pl-4 text-small text-bone" role="status">Everything&rsquo;s in. You can pay once payment is connected.</p>
+        <p className="border-l border-ok pl-4 text-small text-bone" role="status">Everything&rsquo;s in. You can pay now.</p>
       )}
       <DetailsForm c={c} countries={countries} />
       {c.guest.phone && !c.guest.phoneVerified ? <PhoneVerify code={c.code} phone={c.guest.phone} /> : null}

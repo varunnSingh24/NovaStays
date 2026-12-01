@@ -4,8 +4,9 @@
  *   photos      public   processed AVIF/WebP variants, cached forever (versioned keys)
  *   originals   private  uploaded originals, kept so variants can be regenerated
  *   guest-docs  private  ID documents (Phase 5)
+ *   invoices    private  GST invoice PDFs (Phase 6), served only through an owner check
  */
-export type Bucket = "photos" | "originals" | "guest-docs";
+export type Bucket = "photos" | "originals" | "guest-docs" | "invoices";
 
 /**
  * Where the browser should send a file. File bodies never pass through our

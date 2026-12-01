@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { myBookings, type MyBooking } from "@/features/account/bookings";
 import { signOutGuest } from "@/features/auth/actions";
 import { requireGuest } from "@/features/auth/guards";
+import { formatDate } from "@/lib/dates";
+import { formatINR } from "@/lib/money";
+import { NovaImage } from "@/ui/nova-image";
 import { Button, Hairline, SectionLabel, Wordmark } from "@/ui/primitives";
+import { statusLabel } from "./status";
 
 export const metadata: Metadata = { title: "Your stays", robots: { index: false } };
 export const instant = false;
 
 export default async function AccountPage() {
   const guest = await requireGuest();
+  const { upcoming, past } = await myBookings(guest.id);
+  const none = !upcoming.length && !past.length;
 
   return (
     <main className="grid-12 min-h-dvh content-start gap-y-16 py-[var(--spacing-margin)]">
@@ -22,15 +29,59 @@ export default async function AccountPage() {
           </Button>
         </form>
       </header>
-      <section className="col-span-12 flex flex-col gap-8 md:col-span-8 md:col-start-2">
+      <section className="col-span-12 flex flex-col gap-8 md:col-span-10 md:col-start-2">
         <SectionLabel index={1}>Your stays</SectionLabel>
-        <h1 className="display text-display-lg">Nothing booked yet.</h1>
-        <Hairline />
-        <p className="text-stone">
-          Signed in as <span className="text-bone">{guest.email ?? guest.phone}</span>. Bookings, invoices and
-          cancellations will appear here.
-        </p>
+        <h1 className="display text-display-lg">{none ? "Nothing booked yet." : upcoming.length ? "Coming up" : "Your stays"}</h1>
+        {none ? (
+          <>
+            <Hairline />
+            <p className="text-stone">
+              Signed in as <span className="text-bone">{guest.email ?? guest.phone}</span>. When you book, your stays, invoices and cancellations are here.{" "}
+              <Link href="/stay" className="text-bone underline decoration-brass underline-offset-4">
+                See the residences
+              </Link>
+              .
+            </p>
+          </>
+        ) : (
+          <>
+            {upcoming.length ? <List items={upcoming} /> : null}
+            {past.length ? (
+              <>
+                <h2 className="label mt-8 text-stone">{upcoming.length ? "Earlier" : "Past and cancelled"}</h2>
+                <List items={past} />
+              </>
+            ) : null}
+            <p className="text-small text-stone">Signed in as {guest.email ?? guest.phone}.</p>
+          </>
+        )}
       </section>
     </main>
+  );
+}
+
+function List({ items }: { items: MyBooking[] }) {
+  return (
+    <ul className="flex flex-col divide-y divide-ink-line border-y border-ink-line">
+      {items.map((b) => (
+        <li key={b.code}>
+          <Link href={b.status === "HELD" ? `/checkout/${b.code}` : `/account/bookings/${b.code}`} className="group grid grid-cols-[96px_1fr] items-center gap-6 py-5 sm:grid-cols-[144px_1fr_auto]">
+            <div className="aspect-[4/3] overflow-hidden bg-ink-soft" style={{ backgroundColor: b.unit.cover?.dominantColor ?? undefined }}>
+              {b.unit.cover ? <NovaImage photo={b.unit.cover} sizes="144px" className="h-full w-full" /> : null}
+            </div>
+            <div className="flex flex-col gap-1">
+              <p className="display text-2xl group-hover:text-brass">{b.unit.name}</p>
+              <p className="text-stone">
+                {formatDate(b.checkIn, "long")} → {formatDate(b.checkOut, "long")} · {b.guests} guest{b.guests === 1 ? "" : "s"}
+              </p>
+              <p className="label tabular text-stone">
+                {b.code} · {statusLabel(b.status)}
+              </p>
+            </div>
+            <p className="tabular hidden text-right sm:block">{formatINR(b.totalPaise)}</p>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

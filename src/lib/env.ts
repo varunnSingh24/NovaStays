@@ -53,6 +53,21 @@ const schemas = {
       WHATSAPP_OTP_TEMPLATE_LANG: z.string().default("en"),
     }),
   ]),
+  razorpay: z.object({
+    RAZORPAY_KEY_ID: z.string().regex(/^rzp_(test|live)_[A-Za-z0-9]+$/, "Copy the Key Id from Razorpay Dashboard → Account & Settings → API keys"),
+    RAZORPAY_KEY_SECRET: z.string().min(16).describe("Server only"),
+    RAZORPAY_WEBHOOK_SECRET: z.string().min(12).describe("The secret you typed when adding the webhook in the Razorpay Dashboard"),
+    // Only for the local stand-in gateway (e2e/local-stack/fake-razorpay.mjs). Leave unset in production.
+    RAZORPAY_API_BASE: url.default("https://api.razorpay.com"),
+  }),
+  email: z.discriminatedUnion("EMAIL_PROVIDER", [
+    z.object({ EMAIL_PROVIDER: z.literal("console"), EMAIL_FROM: z.string().default("Urban Nova Stays <stay@localhost>"), EMAIL_REPLY_TO: z.string().optional() }),
+    z.object({ EMAIL_PROVIDER: z.literal("mailpit"), EMAIL_FROM: z.string().min(3), EMAIL_REPLY_TO: z.string().optional(), MAILPIT_URL: url.default("http://localhost:8025") }),
+    z.object({ EMAIL_PROVIDER: z.literal("resend"), EMAIL_FROM: z.string().min(3).describe('"Urban Nova Stays <stay@yourdomain>" on a domain verified in Resend'), EMAIL_REPLY_TO: z.string().optional(), RESEND_API_KEY: z.string().regex(/^re_/, "Resend API keys start with re_") }),
+  ]),
+  site: z.object({
+    NEXT_PUBLIC_SITE_URL: url.default("http://localhost:3000").describe("Absolute links in emails and WhatsApp messages"),
+  }),
 } as const;
 
 type Schemas = typeof schemas;
@@ -61,7 +76,10 @@ const cache = new Map<Group, unknown>();
 
 export function env<G extends Group>(group: G): z.infer<Schemas[G]> {
   if (cache.has(group)) return cache.get(group) as z.infer<Schemas[G]>;
-  const source = group === "messaging" ? { MESSAGING_PROVIDER: "console", ...process.env } : process.env;
+  const source =
+    group === "messaging" ? { MESSAGING_PROVIDER: "console", ...process.env }
+    : group === "email" ? { EMAIL_PROVIDER: "console", ...process.env }
+    : process.env;
   const parsed = schemas[group].safeParse(source);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  • ${i.path.join(".")}: ${i.message}`).join("\n");

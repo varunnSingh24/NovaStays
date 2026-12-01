@@ -29,6 +29,9 @@ export async function loadCheckout(code: string) {
       documents: { where: { purgedAt: null }, select: { id: true, kind: true, mimeType: true, sizeBytes: true, createdAt: true }, orderBy: { createdAt: "asc" } },
       consents: { where: { withdrawnAt: null }, select: { purpose: true, grantedAt: true } },
       formC: { select: { surname: true, givenName: true } },
+      payments: { orderBy: { createdAt: "desc" }, select: { status: true, clientVerifiedAt: true, failureReason: true } },
+      refunds: { select: { reason: true, status: true, amountPaise: true } },
+      invoice: { select: { number: true } },
     },
   });
   if (!b) return null;
@@ -83,6 +86,13 @@ export async function loadCheckout(code: string) {
       country: b.guest.country,
       nationality: b.guest.nationality,
     },
+    /** Paid but not confirmed yet (webhook on its way): the page waits for it. */
+    paymentPending:
+      (b.status === "HELD" || b.status === "EXPIRED") &&
+      !b.refunds.length &&
+      b.payments.some((p) => p.status === "AUTHORIZED" || (p.clientVerifiedAt && p.status !== "FAILED")),
+    lateRefund: b.refunds.find((r) => r.reason === "LATE_PAYMENT_CONFLICT") ?? null,
+    invoiceNumber: b.invoice?.number ?? null,
     /** Who is signed in right now (may not own this booking yet: it's claimed when they save their details). */
     session: user ? { id: user.id, email: user.email, phone: user.phone } : null,
   };

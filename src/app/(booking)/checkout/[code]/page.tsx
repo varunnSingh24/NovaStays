@@ -3,14 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadCheckout, type Checkout } from "@/features/booking/checkout";
 import { detailsComplete } from "@/features/booking/details";
+import { checkoutScriptUrl } from "@/features/payments/gateway";
 import { countries } from "@/lib/countries";
 import { formatDate, nightsBetween } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { NovaImage } from "@/ui/nova-image";
 import { Hairline, Wordmark, cx } from "@/ui/primitives";
 import { CouponForm } from "./coupon-form";
+import { Confirming } from "./confirming";
 import { Countdown } from "./countdown";
 import { GuestDetails } from "./guest-details";
+import { PayButton } from "./pay-button";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false, follow: false } };
 // Live per-visitor data (hold cookie, session): rendered on request.
@@ -34,6 +37,9 @@ function View({ c }: { c: Checkout }) {
   const nights = nightsBetween(c.checkIn, c.checkOut);
   const again = `/residences/${c.unit.slug}?from=${c.checkIn}&to=${c.checkOut}&guests=${c.guests}`;
   const ready = detailsComplete(c);
+  const booked = c.status === "CONFIRMED" || c.status === "CHECKED_IN" || c.status === "COMPLETED";
+  const lapsed = !c.live && !c.paymentPending && !c.lateRefund && (c.status === "HELD" || c.status === "EXPIRED");
+  const heading = booked ? "You're booked" : c.paymentPending ? "Confirming your payment" : c.lateRefund ? "Your payment is being refunded" : c.live ? "Your stay" : lapsed ? "This hold has ended" : "Your booking";
 
   return (
     <main className="min-h-dvh pb-24">
@@ -47,7 +53,7 @@ function View({ c }: { c: Checkout }) {
       </header>
 
       <div className="grid-12 gap-y-12 pt-12">
-        <h1 className="display col-span-12 text-display-lg">{c.live ? "Your stay" : c.status === "HELD" || c.status === "EXPIRED" ? "This hold has ended" : "Your booking"}</h1>
+        <h1 className="display col-span-12 text-display-lg">{heading}</h1>
 
         {/* Summary: right on desktop, first on phones. */}
         <aside aria-label="Summary" className="col-span-12 lg:order-2 lg:col-span-4 lg:col-start-9">
@@ -66,7 +72,7 @@ function View({ c }: { c: Checkout }) {
                 {nights} night{nights === 1 ? "" : "s"} · {c.guests} guest{c.guests === 1 ? "" : "s"}
               </p>
             </div>
-            {c.live && c.holdExpiresAt ? <Countdown until={c.holdExpiresAt} /> : null}
+            {c.live && c.holdExpiresAt && !c.paymentPending ? <Countdown until={c.holdExpiresAt} /> : null}
             <Hairline />
             <dl className="flex flex-col gap-2 text-small">
               {c.lines.map((l, i) => (
@@ -90,7 +96,65 @@ function View({ c }: { c: Checkout }) {
         </aside>
 
         <div className="col-span-12 flex flex-col gap-12 lg:order-1 lg:col-span-7">
-          {!c.live && (c.status === "HELD" || c.status === "EXPIRED") ? (
+          {booked ? (
+            <section className="flex flex-col gap-6 border border-ink-line p-6" aria-labelledby="done">
+              <h2 id="done" className="display text-3xl">
+                {c.unit.name} is yours, {formatDate(c.checkIn, "long")} to {formatDate(c.checkOut, "long")}.
+              </h2>
+              <p className="text-stone">
+                A confirmation is on its way{c.guest.email ? <> to <span className="text-bone">{c.guest.email}</span></> : null}
+                {c.guest.phoneVerified ? " and by WhatsApp" : ""}. Your booking code is <span className="tabular text-bone">{c.code}</span>.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <Link href={`/account/bookings/${c.code}`} className="label bg-brass px-7 py-4 text-ink hover:bg-bone">
+                  View your booking
+                </Link>
+                {c.invoiceNumber ? (
+                  <a href={`/account/bookings/${c.code}/invoice`} className="label border border-ink-line px-7 py-4 hover:border-bone" download>
+                    Download invoice
+                  </a>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
+
+          {c.paymentPending ? (
+            <section className="flex flex-col gap-4 border border-ink-line p-6" aria-labelledby="pending">
+              <h2 id="pending" className="display text-3xl">
+                Payment received
+              </h2>
+              <Confirming />
+            </section>
+          ) : null}
+
+          {c.lateRefund ? (
+            <section className="flex flex-col gap-6 border border-ink-line p-6" aria-labelledby="late">
+              <h2 id="late" className="display text-3xl">
+                Your payment arrived after the dates were taken
+              </h2>
+              <p className="text-stone">
+                Your 15-minute hold had ended, and someone else booked these dates before the payment reached us. We&rsquo;re refunding the full{" "}
+                <span className="tabular text-bone">{formatINR(c.lateRefund.amountPaise)}</span> to the account you paid from
+                {c.lateRefund.status === "PROCESSED" ? "; it has left us" : ""}. Banks usually take 5–7 working days to show it.
+              </p>
+              <Link href={`/residences/${c.unit.slug}`} className="label self-start bg-brass px-7 py-4 text-ink hover:bg-bone">
+                Look at other dates
+              </Link>
+            </section>
+          ) : null}
+
+          {c.status === "CANCELLED" || c.status === "REFUNDED" ? (
+            <section className="flex flex-col gap-4 border border-ink-line p-6" aria-labelledby="cancelled">
+              <h2 id="cancelled" className="display text-3xl">
+                This booking was cancelled
+              </h2>
+              <Link href={`/account/bookings/${c.code}`} className="label self-start border border-ink-line px-7 py-4 hover:border-bone">
+                See the refund
+              </Link>
+            </section>
+          ) : null}
+
+          {lapsed ? (
             <section className="flex flex-col gap-6 border border-ink-line p-6" aria-labelledby="ended">
               <h2 id="ended" className="display text-3xl">
                 Your 15 minutes ran out
@@ -102,7 +166,7 @@ function View({ c }: { c: Checkout }) {
             </section>
           ) : null}
 
-          {c.live ? (
+          {c.live && !c.paymentPending ? (
             <>
               <section aria-labelledby="step-details" className="flex flex-col gap-8">
                 <h2 id="step-details" className="label flex items-baseline gap-3 text-stone">
@@ -116,17 +180,14 @@ function View({ c }: { c: Checkout }) {
                 <h2 id="step-pay" className="label flex items-baseline gap-3 text-stone">
                   <span className="text-bone">2</span> Pay
                 </h2>
-                <div className="flex flex-col gap-3 border border-ink-line p-6">
+                <div className="flex flex-col gap-4 border border-ink-line p-6">
                   <p className="display text-3xl tabular">{formatINR(c.totalPaise)}</p>
                   <p className="text-stone">
                     {ready
-                      ? "Your details are complete. Payment by UPI, card or netbanking isn't connected yet; your dates stay held until the timer runs out."
-                      : "Complete your details first. You'll pay by UPI, card or netbanking."}
+                      ? "Your details are complete. Paying confirms the booking straight away; your dates stay held until the timer runs out."
+                      : "Complete your details first."}
                   </p>
-                  <button type="button" disabled className="label self-start bg-brass/40 px-7 py-4 text-ink" aria-describedby="pay-note">
-                    Pay {formatINR(c.totalPaise)}
-                  </button>
-                  <p id="pay-note" className="text-small text-stone">Payment isn&rsquo;t connected yet.</p>
+                  <PayButton code={c.code} amountLabel={formatINR(c.totalPaise)} scriptUrl={checkoutScriptUrl()} disabled={!ready} />
                 </div>
               </section>
             </>

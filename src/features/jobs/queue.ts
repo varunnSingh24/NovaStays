@@ -32,13 +32,16 @@ export async function enqueue(
   return rows[0]?.id ?? null;
 }
 
-export async function claim(db: PrismaClient, workerId: string, limit = 1): Promise<ClaimedJob[]> {
+export async function claim(db: PrismaClient, workerId: string, limit = 1, types?: JobType[]): Promise<ClaimedJob[]> {
+  // Each runner only takes the job types it has handlers for (photos and bookings run separately).
+  const only = types?.length ? types : null;
   return db.$queryRaw<ClaimedJob[]>`
     UPDATE "Job" SET status = 'RUNNING', "lockedAt" = now(), "lockedBy" = ${workerId}, attempts = attempts + 1
     WHERE id IN (
       SELECT id FROM "Job"
-      WHERE (status = 'QUEUED' AND "runAt" <= now())
-         OR (status = 'RUNNING' AND "lockedAt" < now() - make_interval(secs => ${STALE_AFTER_SECONDS}))
+      WHERE ((status = 'QUEUED' AND "runAt" <= now())
+         OR (status = 'RUNNING' AND "lockedAt" < now() - make_interval(secs => ${STALE_AFTER_SECONDS})))
+        AND (${only}::text[] IS NULL OR type::text = ANY(${only}::text[]))
       ORDER BY "runAt"
       LIMIT ${limit}
       FOR UPDATE SKIP LOCKED
@@ -94,7 +97,7 @@ export async function runJobs(
   const stats = { succeeded: 0, retried: 0, failed: 0 };
 
   while (Date.now() < deadline) {
-    const [job] = await claim(db, workerId, 1);
+    const [job] = await claim(db, workerId, 1, Object.keys(handlers) as JobType[]);
     if (!job) break;
     const handler = handlers[job.type];
     try {
