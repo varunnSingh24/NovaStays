@@ -182,7 +182,7 @@ function Row({ row: r, draggable }: { row: PropertyRow; draggable: boolean }) {
             style={r.cover.blurDataUrl ? { backgroundImage: `url(${r.cover.blurDataUrl})`, backgroundSize: "cover" } : undefined}
           />
         ) : (
-          <span className="label flex h-full items-center justify-center text-[0.6rem] text-stone/60">No photo</span>
+          <span className="label flex h-full items-center justify-center text-[0.6rem] text-stone">No photo</span>
         )}
       </Link>
       <div className="flex min-w-0 flex-col gap-2">

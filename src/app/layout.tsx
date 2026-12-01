@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { TIER_BOOT_SCRIPT } from "@/experience/core/boot-script";
+import { isTestSite } from "@/lib/site-mode";
 import { displaySerif, uiSans } from "./fonts";
 import "./globals.css";
 
@@ -26,6 +27,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: TIER_BOOT_SCRIPT }} />
       </head>
       <body>
+        {isTestSite() ? (
+          <p role="note" className="label fixed right-0 bottom-0 left-0 z-[200] bg-brass px-4 py-1.5 text-center text-[0.625rem] text-ink">
+            Test site · payments are in test mode · no real bookings
+          </p>
+        ) : null}
         {children}
         <div aria-hidden className="grain" />
       </body>

@@ -1,5 +1,6 @@
 import "server-only";
 import { env } from "@/lib/env";
+import { consoleProvidersAllowed } from "@/lib/site-mode";
 
 /**
  * Email delivery. Resend in production; Mailpit (a local inbox) or the
@@ -21,7 +22,7 @@ export async function sendEmail(msg: Email): Promise<EmailResult> {
   try {
     switch (cfg.EMAIL_PROVIDER) {
       case "console":
-        if (process.env.NODE_ENV === "production") return { ok: false, retryable: false, error: "console email provider in production" };
+        if (!consoleProvidersAllowed()) return { ok: false, retryable: false, error: "console email provider in production" };
         console.info(`[email:console] ${msg.subject} → ${msg.to}\n${msg.text.slice(0, 600)}`);
         return { ok: true, providerMessageId: null };
 

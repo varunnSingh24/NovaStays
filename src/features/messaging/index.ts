@@ -1,18 +1,19 @@
 import "server-only";
 import { env } from "@/lib/env";
+import { consoleProvidersAllowed } from "@/lib/site-mode";
 import { MetaCloudProvider } from "./meta-cloud";
 import type { MessagingProvider, SendResult } from "./provider";
 
-/** Development provider: prints instead of sending. Refuses to run in production. */
+/** Development and test-site provider: prints instead of sending. Refuses to run on the real site. */
 class ConsoleProvider implements MessagingProvider {
   readonly name = "console";
   async sendOtp(to: string, code: string): Promise<SendResult> {
-    if (process.env.NODE_ENV === "production") return { ok: false, retryable: false, error: "console provider in production" };
+    if (!consoleProvidersAllowed()) return { ok: false, retryable: false, error: "console provider in production" };
     console.info(`[messaging:console] OTP for ${to}: ${code}`);
     return { ok: true, providerMessageId: null };
   }
   async sendTemplate(to: string, template: string, language: string, params?: unknown): Promise<SendResult> {
-    if (process.env.NODE_ENV === "production") return { ok: false, retryable: false, error: "console provider in production" };
+    if (!consoleProvidersAllowed()) return { ok: false, retryable: false, error: "console provider in production" };
     console.info(`[messaging:console] ${template} (${language}) → ${to}`, params ?? "");
     return { ok: true, providerMessageId: null };
   }

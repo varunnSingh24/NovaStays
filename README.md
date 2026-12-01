@@ -2,18 +2,21 @@
 
 The direct-booking website for Urban Nova Stays: 10 luxury flats and 1 studio. Guests browse the residences, check live availability, register, pay through Razorpay and get a confirmation, all on this site.
 
-**Current phase: 8 (legal pages and SEO) complete.** Guests can reserve, pay through Razorpay (test mode until you switch keys), get a confirmation by email and WhatsApp, download a GST invoice, and cancel for the refund their policy allows. You run bookings, the calendar, prices, offer codes, settings and reports from `/admin`.
+**All nine build phases are complete.** Guests can reserve, pay through Razorpay (test mode until you switch keys), get a confirmation by email and WhatsApp, download a GST invoice, and cancel for the refund their policy allows. You run bookings, the calendar, prices, offer codes, settings, reports and the policy pages from `/admin`.
+
+**To put it online, follow [`docs/DEPLOY.md`](docs/DEPLOY.md):** a test site first (free plans, test payments, about 40 minutes), then the real site once your details are in, the legal pages are reviewed and Razorpay has approved your account.
 
 | Document | What's in it |
 |---|---|
 | [`docs/PLAN.md`](docs/PLAN.md) | Architecture, booking engine, photo pipeline, security, phases |
 | [`docs/MOTION_SPEC.md`](docs/MOTION_SPEC.md) | The scroll experience, chapter by chapter |
+| [`docs/DEPLOY.md`](docs/DEPLOY.md) | **Going online:** test site, the real site, the cut-over checklist, scheduled jobs, what to check when something goes wrong |
 | [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) | One-time Supabase setup, step by step |
 | [`.env.example`](.env.example) | Every environment variable, explained |
 | [`e2e/README.md`](e2e/README.md) | Browser tests against a local Supabase stand-in |
 
 ## Stack
-Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Prisma 7 on Supabase Postgres · Supabase Auth and Storage · GSAP + ScrollTrigger and Lenis (motion) · three.js via React Three Fiber (WebGL) · Zod · Vitest. Razorpay and messaging arrive in later phases (see the plan).
+Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Prisma 7 on Supabase Postgres · Supabase Auth and Storage · GSAP + ScrollTrigger and Lenis (motion) · three.js via React Three Fiber (WebGL) · Razorpay · React Email (Resend) · WhatsApp Cloud API · pdf-lib · Zod · Vitest · Playwright.
 
 ## Run it locally
 Requires Node 22+ and a Postgres database: your Supabase project, or a local Postgres 16 for development.
@@ -49,6 +52,7 @@ Open http://localhost:3000. The design system is at `/styleguide` and the admin 
 | `npm run db:seed` | Seed placeholders. Safe to re-run: it never overwrites your edits. |
 | `npm run admin:grant -- <email> <OWNER\|MANAGER\|GUEST>` | Grant or revoke admin access |
 | `npm run photos:import -- <folder> [--dry-run]` | Bulk-import photos from a folder (see below) |
+| `npm run check:env` | Before deploying: which settings are missing or risky (names only, never values) |
 
 ## Adding properties and photos
 Everything is managed in **/admin**. Nothing about properties or photos lives in code.
@@ -105,7 +109,7 @@ Guests cancel from **Your stays** (`/account`), which also lists their bookings,
 - the deposit, in full;
 - never more than was paid.
 
-The dates go back on sale the moment they cancel. The refund is made through Razorpay with an idempotency key (a retry can never refund twice); when Razorpay reports it processed, the booking becomes REFUNDED and the guest is told. A refund Razorpay refuses is kept as FAILED for you to see (an admin screen for this comes in Phase 7).
+The dates go back on sale the moment they cancel. The refund is made through Razorpay with an idempotency key (a retry can never refund twice); when Razorpay reports it processed, the booking becomes REFUNDED and the guest is told. A refund Razorpay refuses is kept as FAILED, listed on the admin Overview, and can be retried from the booking.
 
 ## Messages
 Every message is queued in the database with the change it describes (if the booking doesn't commit, nothing is sent), sent by the job runner, retried with backoff, and never sent twice. Scheduled ones (reminder, thank-you) are skipped if the booking was cancelled in the meantime.
@@ -141,7 +145,7 @@ Create these in WhatsApp Manager (category **Utility**, language **English (en)*
 To switch WhatsApp provider (Gupshup, Twilio, Interakt…), add one class implementing `MessagingProvider` in `src/features/messaging/` and set `MESSAGING_PROVIDER`. Email works the same way (`src/features/notifications/email.ts`, `EMAIL_PROVIDER`).
 
 ## Invoices
-A GST tax invoice is issued the moment a booking is confirmed and never edited afterwards: seller and guest details, SAC 996311, taxable value, CGST and SGST (accommodation is always taxed where the property is, so never IGST), and the deposit shown separately as held, not invoiced. The PDF is kept in a private bucket and downloaded from the guest's account (or by an admin); nobody else can fetch it. Seller facts still marked "Needs info" when an invoice is issued (GSTIN, address) print as "—" and are listed in its footer, so **fill in Settings before going live**. Cancellations don't yet issue a credit note; that's in the Phase 7 admin work.
+A GST tax invoice is issued the moment a booking is confirmed and never edited afterwards: seller and guest details, SAC 996311, taxable value, CGST and SGST (accommodation is always taxed where the property is, so never IGST), and the deposit shown separately as held, not invoiced. The PDF is kept in a private bucket and downloaded from the guest's account (or by an admin); nobody else can fetch it. Seller facts still marked "Needs info" when an invoice is issued (GSTIN, address) print as "—" and are listed in its footer, so **fill in Settings before going live**. When a refund of an invoiced booking is processed, a GST credit note is issued against the invoice (see Running the business).
 
 ## Going live with Razorpay
 1. Razorpay Dashboard → **Account & Settings → API keys**: generate **test** keys first. Put them in `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` (server only).
@@ -154,7 +158,7 @@ Leave `RAZORPAY_API_BASE` and `NEXT_PUBLIC_RAZORPAY_CHECKOUT_URL` unset in produ
 
 ID files go straight from the guest's browser to a **private** storage bucket (never through the website's server), are checked for their real file type, and are **deleted automatically** after check-out plus the retention days in Settings (30 by default), or a day after a hold lapses. Passport and visa numbers are stored encrypted. Unpaid holds expire every minute (`/api/cron/run-jobs`); expired ID files are deleted daily (`/api/cron/purge`).
 
-Offer codes (the `Coupon` table; an admin screen for them comes in Phase 7) are checked and priced on the server, and attempts are rate-limited so codes can't be guessed.
+Offer codes (Admin → Offer codes) are checked and priced on the server, and attempts are rate-limited so codes can't be guessed.
 
 ## Running the business (/admin)
 | Screen | What you do there | Who |
@@ -203,6 +207,21 @@ A desktop that can't keep up steps down from full to lite on its own. For testin
 - `/api/cron/purge` daily: deletes ID files past retention, and empties Trash items older than 30 days (properties with bookings are never purged).
 
 All require `CRON_SECRET`. Every-minute cron needs Vercel Pro (decision #9; Supabase `pg_cron` calling the same URLs is the alternative). Without it, confirmations, refunds and invoices still happen immediately after the request that caused them; only scheduled messages and retries wait for the next run.
+
+## Quality (measured in Phase 9)
+| Bar | Result |
+|---|---|
+| Accessibility | axe-core (WCAG 2.1 A/AA) on every page type, phone and desktop, public and admin: **no serious or critical issues**. Lighthouse accessibility 100 on every page measured. |
+| Lighthouse (mobile, production build, local server) | Homepage performance 84–89, property page 81–86, checkout 96, availability 91; best practices 100; SEO 100 where pages are meant to be indexed |
+| LCP | Observed 0.11–0.18 s. Lighthouse's simulated slow-4G estimate is 2.7 s (checkout) to 3.6–3.8 s (homepage, property page), **above the 2.5 s target**. To be confirmed on Vercel with real photos and real-user data (Vercel Speed Insights). |
+| CLS | 0 on every page measured (target < 0.05) |
+| Reduced motion | "Reduce motion" gets the complete page, still: no smooth scroll, pinning or preloader |
+| JavaScript at first load (compressed) | Homepage 169 kB (budget 170 ✓). Property page about 160 kB and checkout 139 kB (budgets 120 and 110 ✗: React 19 + Next.js alone are about 130 kB on every page). Motion code (GSAP, three.js) loads after the page is up; Razorpay's script only when a guest is about to pay |
+| Tests | Unit, integration (real Postgres: concurrency, payments, refunds, invoices, iCal) and browser suites; CI runs typecheck, lint, unit and integration tests, a schema-drift check and the build on every push |
+
+Re-run them: `E2E_BASE=http://localhost:3100 node e2e/quality.cjs <dir> [--admin]` against a production build (see `e2e/README.md`).
+
+**Known and accepted:** `npm audit` reports a high-severity advisory in `effect`, used only by the Prisma command-line tool during migrations (not in any request). The only fix offered downgrades Prisma to 6; revisit when Prisma updates the dependency.
 
 ## Rules this codebase keeps
 - **The database makes double-booking impossible**, not the app code. See `prisma/migrations/*_booking_integrity`. The integration tests attack it with concurrent transactions.

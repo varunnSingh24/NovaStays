@@ -72,7 +72,7 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       // Test sites and Vercel previews: nothing is indexed (see src/features/seo/indexing.ts).
-      ...(process.env.SITE_NOINDEX === "1" || (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : []),
+      ...(process.env.SITE_NOINDEX === "1" || process.env.TEST_SITE === "1" || (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : []),
     ];
   },
 };

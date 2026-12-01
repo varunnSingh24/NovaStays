@@ -333,6 +333,24 @@ CI: GitHub Actions with a Postgres 16 service (with `btree_gist`).
 
 **Phase 8 results:** five policy pages, editable as text with business facts filled from Settings ("(to be confirmed)" where unknown, never an invented value), drafts for your lawyer that say so and stay out of search until marked reviewed; a safe Markdown subset rendered to React elements (no HTML, links limited to this site, https, mailto and tel; tested against script and javascript: injection). JSON-LD for the business and each residence, sitemap, robots, per-residence and homepage share images in the site's serif (the display face converted from WOFF2 to TTF for the image renderer, as its OFL licence allows), Open Graph and Twitter defaults, and noindex for test sites and Vercel previews. Unit tests 165, integration 85; the browser run checks every policy page, the review switch end to end, the structured data, the sitemap, robots and share image, with no CSP violations. Decisions taken (flag any you'd change): drafts are visible to visitors (marked as drafts) rather than hidden, so you can read them in place; no review ratings in structured data; street address kept out of structured data, like the residence pages.
 
+**Phase 9 results** (production build, local server; full figures in the README's Quality section):
+- **Accessibility:** axe-core (WCAG 2.1 A/AA) on every page type, phone and desktop, public and admin: no serious or critical issues, after fixing:
+  - the weekday letters in the availability calendar (contrast);
+  - faded status badges and inactive offer codes in the admin (contrast);
+  - the "no photo" placeholder (contrast);
+  - the wordmark, whose accessible name was on an element screen readers ignore, on every page.
+- **Lighthouse mobile:** homepage 84–89, property page 81–86, checkout 96, availability 91; accessibility 100 throughout; CLS 0.
+- **LCP:** observed 0.11–0.18 s; the simulated slow-4G figure (3.6–3.8 s for the homepage and property page) is still above the 2.5 s target, unchanged since Phase 3, and needs confirming with real-user data on Vercel.
+- **JavaScript budgets:** checkout cut from 248 to 139 kB at first load by loading the Supabase client only for phone verification and keeping the validation library off the browser. The homepage (169 kB) meets its budget. The property page (about 160 kB) and checkout are over theirs (120 and 110 kB), which were set before measuring React 19 + Next.js's own baseline of about 130 kB.
+- **Added:**
+  - the test-site switch (`TEST_SITE=1`): never indexed, a banner, codes in the hosting logs;
+  - `/api/health`, which with the cron secret also reports missing settings by name and job health;
+  - `npm run check:env`;
+  - branded 404 and error pages;
+  - `docs/DEPLOY.md`: test site, the real site, the cut-over checklist, pg_cron as the alternative to Vercel Pro, troubleshooting.
+- **Unchanged:** CI was already running typecheck, lint, unit and integration tests, a schema-drift check (the hand-written Phase 6–8 migrations match the schema exactly) and the build.
+- **Accepted:** an `npm audit` advisory in a Prisma CLI dependency (not in the request path; the only fix downgrades Prisma).
+
 ---
 
 ## 13. What I need from you
@@ -344,3 +362,5 @@ CI: GitHub Actions with a Postgres 16 service (with `btree_gist`).
 **Before Phase 5–6:** decisions #5, #8 and #9. A Razorpay account (test keys are enough to build). Meta WhatsApp Business setup. Your cancellation policy, house rules and GSTIN (if registered). ID retention days.
 
 Every Section 1 business fact is currently blank. That's fine: the seed will create clearly marked placeholders, and nothing will be invented.
+
+**To launch (all code is done):** the accounts and settings in `docs/DEPLOY.md` §B, your details in Admin → Settings and Properties, GST slabs confirmed with your CA, the legal pages reviewed by your lawyer, WhatsApp templates approved by Meta, Razorpay KYC, and decisions #8 (deposit) and #9 (Vercel Pro or pg_cron).

@@ -1,5 +1,5 @@
 const { createHmac } = require("node:crypto");
-const BASE = "http://localhost:3000";
+const BASE = process.env.E2E_BASE || "http://localhost:3000";
 const ok = (c, m) => { if (!c) throw new Error("FAIL: " + m); console.log("  ✓ " + m); };
 function totp(s) { const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; let b = ""; for (const c of s.replace(/=+$/, "")) b += a.indexOf(c).toString(2).padStart(5, "0");
   const k = Buffer.from(b.match(/.{8}/g).map((x) => parseInt(x, 2))); const c = Buffer.alloc(8); c.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));

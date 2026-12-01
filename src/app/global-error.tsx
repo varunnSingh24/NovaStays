@@ -1,0 +1,18 @@
+"use client";
+
+/** Last resort, when even the root layout failed: plain HTML, inline styles, no fonts to load. */
+export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
+  return (
+    <html lang="en-IN">
+      <body style={{ margin: 0, minHeight: "100dvh", display: "grid", placeItems: "center", background: "#0e0d0b", color: "#ede8df", fontFamily: "Georgia, serif" }}>
+        <main style={{ maxWidth: 520, padding: 24 }}>
+          <h1 style={{ fontWeight: 400, fontSize: 40, margin: "0 0 16px" }}>Something went wrong on our side.</h1>
+          <p style={{ color: "#a39e93", fontFamily: "system-ui, sans-serif", lineHeight: 1.6 }}>Please try again in a moment. If you were paying, your payment is safe.</p>
+          <button type="button" onClick={() => retry()} style={{ marginTop: 16, background: "#b89b6a", color: "#0e0d0b", border: 0, padding: "14px 24px", letterSpacing: "0.14em", textTransform: "uppercase", fontSize: 12, cursor: "pointer" }}>
+            Try again
+          </button>
+        </main>
+      </body>
+    </html>
+  );
+}

@@ -90,7 +90,7 @@ export function Field({ label, hint, error, id, className, ...rest }: FieldProps
 export function Wordmark({ className, size = "md" }: { className?: string; size?: "sm" | "md" | "lg" }) {
   const name = { sm: "text-2xl", md: "text-4xl", lg: "text-display-lg" }[size];
   return (
-    <span className={cx("inline-flex items-baseline gap-3", className)} aria-label="Urban Nova Stays">
+    <span role="img" className={cx("inline-flex items-baseline gap-3", className)} aria-label="Urban Nova Stays">
       <span aria-hidden className={cx("display leading-none tracking-[-0.02em]", name)}>
         Urban Nova
       </span>

@@ -133,7 +133,7 @@ export function RangeCalendar({
               <div role="grid" aria-label={formatDate(month, "month")} className="grid grid-cols-7 gap-y-1 text-center">
                 <div role="row" className="contents">
                   {WEEKDAYS.map((w) => (
-                    <span key={w} role="columnheader" aria-label={w} className="label pb-2 text-[0.6rem] text-stone/70">
+                    <span key={w} role="columnheader" aria-label={w} className="label pb-2 text-[0.6rem] text-stone">
                       {w}
                     </span>
                   ))}

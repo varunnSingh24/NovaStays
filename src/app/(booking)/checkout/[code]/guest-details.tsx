@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition, type ReactNode } from "react";
 import { confirmPhone, finishIdUpload, removeIdDocument, saveDetails, saveFormC, startIdUpload } from "@/features/booking/actions";
 import type { Checkout } from "@/features/booking/checkout";
-import { DOC_KINDS, DOC_LABEL, DOC_MAX_BYTES, detailsMissing, missingDocuments, type DetailsInput, type DocKind, type FormCInput } from "@/features/booking/details";
-import { supabaseBrowser } from "@/lib/supabase/browser";
+import type { DetailsInput, FormCInput } from "@/features/booking/details";
+import { DOC_KINDS, DOC_LABEL, DOC_MAX_BYTES, detailsMissing, missingDocuments, type DocKind } from "@/features/booking/details-rules";
+// The Supabase client (≈ 65 kB) loads only when the guest asks for a WhatsApp code.
+const supabase = () => import("@/lib/supabase/browser").then((m) => m.supabaseBrowser());
 import { Button, cx } from "@/ui/primitives";
 
 type Country = { code: string; name: string };
@@ -191,14 +193,14 @@ function PhoneVerify({ code, phone }: { code: string; phone: string }) {
   const send = () =>
     start(async () => {
       setMsg(null);
-      const { error } = await supabaseBrowser().auth.updateUser({ phone });
+      const { error } = await (await supabase()).auth.updateUser({ phone });
       if (error) setMsg(/already|registered|exists/i.test(error.message) ? "That number is already on another account. Sign in with WhatsApp using it instead." : "We couldn't send a code to that number.");
       else setSent(true);
     });
   const verify = () =>
     start(async () => {
       setMsg(null);
-      const { error } = await supabaseBrowser().auth.verifyOtp({ phone, token: otp, type: "phone_change" });
+      const { error } = await (await supabase()).auth.verifyOtp({ phone, token: otp, type: "phone_change" });
       if (error) return setMsg("That code didn't work. Check it, or send a new one.");
       const res = await confirmPhone(code);
       if (res.ok) router.refresh();

@@ -82,3 +82,28 @@ describe("structured data", () => {
     expect(JSON.stringify(rental)).not.toMatch(/aggregateRating|review/i);
   });
 });
+
+describe("test-site switch", () => {
+  it("console providers: allowed in development and on a test site, refused on the real site", async () => {
+    const { consoleProvidersAllowed, isTestSite } = await import("@/lib/site-mode");
+    const env = { ...process.env };
+    const set = (k: string, v: string | undefined) => {
+      if (v === undefined) delete process.env[k];
+      else (process.env as Record<string, string>)[k] = v;
+    };
+    try {
+      set("NODE_ENV", "production");
+      set("TEST_SITE", undefined);
+      expect(consoleProvidersAllowed()).toBe(false);
+      expect(isTestSite()).toBe(false);
+      set("TEST_SITE", "1");
+      expect(consoleProvidersAllowed()).toBe(true);
+      expect(indexable()).toBe(false); // a test site is never indexed
+      set("NODE_ENV", "development");
+      set("TEST_SITE", undefined);
+      expect(consoleProvidersAllowed()).toBe(true);
+    } finally {
+      process.env = env;
+    }
+  });
+});

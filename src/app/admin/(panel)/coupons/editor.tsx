@@ -28,7 +28,7 @@ export function CouponEditor({ initial, units, usedLabel, readOnly = false }: { 
   const describe = c.kind === "PERCENT" ? `${c.value / 100}% off the nights${c.maxDiscountPaise ? `, up to ₹${rupees(c.maxDiscountPaise)}` : ""}` : `₹${rupees(c.value)} off`;
   if (initial.id && !open)
     return (
-      <div className={cx("flex flex-wrap items-center justify-between gap-4 border border-ink-line p-5", !c.active && "opacity-60")}>
+      <div className={cx("flex flex-wrap items-center justify-between gap-4 border p-5", c.active ? "border-ink-line" : "border-dashed border-stone/40")}>
         <div>
           <p className="display tabular text-2xl">{c.code}</p>
           <p className="text-small text-stone">

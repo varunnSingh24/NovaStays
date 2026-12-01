@@ -17,6 +17,7 @@ and **storage** (storage-api), so they need no cloud project.
    node e2e/payment.cjs <shots-dir> <dev-server-log> <fixtures-dir> [slug]
    node e2e/operations.cjs <shots-dir> [unit-name]        # needs <shots-dir>/../owner-secret.txt from admin-a.cjs
    node e2e/legal-seo.cjs <shots-dir>                     # same
+   E2E_BASE=http://localhost:3100 node e2e/quality.cjs <shots-dir> [--admin]   # axe, reduced motion, JS budgets, against `next start`
    ```
    `checkout` (Phase 5) reserves, signs in by email code, saves details, verifies the phone by WhatsApp code (read from the dev server's log, where the console messaging provider prints it), uploads an ID (the fixtures folder needs a real `test-id.jpg` and a non-image `fake.jpg`), applies an offer code, files Form C, and lets the hold expire. It resets local rate limits first.
    `residence` (Phase 4) is the guest's view of a property page: booking card and server quote, gallery, phone bottom sheet, and the Collection → hero morph.
