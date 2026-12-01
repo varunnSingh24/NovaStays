@@ -18,7 +18,8 @@
     "db:studio": "prisma studio",
     "admin:grant": "tsx scripts/grant-role.ts",
     "photos:import": "tsx --conditions=react-server scripts/bulk-import.ts",
-    "check:env": "tsx --conditions=react-server scripts/check-env.ts"
+    "check:env": "tsx --conditions=react-server scripts/check-env.ts",
+    "db:first-install": "tsx scripts/first-install.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

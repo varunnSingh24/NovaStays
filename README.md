@@ -53,6 +53,7 @@ Open http://localhost:3000. The design system is at `/styleguide` and the admin 
 | `npm run admin:grant -- <email> <OWNER\|MANAGER\|GUEST>` | Grant or revoke admin access |
 | `npm run photos:import -- <folder> [--dry-run]` | Bulk-import photos from a folder (see below) |
 | `npm run check:env` | Before deploying: which settings are missing or risky (names only, never values) |
+| `npm run db:first-install` | Load the starting placeholders on an empty database (runs on every deploy; does nothing once set up) |
 
 ## Adding properties and photos
 Everything is managed in **/admin**. Nothing about properties or photos lives in code.
@@ -201,12 +202,12 @@ A desktop that can't keep up steps down from full to lite on its own. For testin
 **Roles:** the OWNER can do everything. A MANAGER can edit properties and upload photos, but can't change prices, delete, or touch settings. The server enforces this, not just the buttons.
 
 ## Scheduled jobs
-`vercel.json` runs:
-- `/api/cron/run-jobs` every minute: expires unpaid holds, sends due messages (reminders, thank-yous, retries), makes refunds, renders invoice PDFs, then photo-processing retries;
-- `/api/cron/reconcile` every 10 minutes: payments and refunds whose webhooks never arrived, and other channels' calendars (iCal);
-- `/api/cron/purge` daily: deletes ID files past retention, and empties Trash items older than 30 days (properties with bookings are never purged).
+Three jobs, all requiring `CRON_SECRET`:
+- `/api/cron/run-jobs`: expires unpaid holds, sends due messages (reminders, thank-yous, retries), makes refunds, renders invoice PDFs, then photo-processing retries. Should run every minute on the real site.
+- `/api/cron/reconcile`: payments and refunds whose webhooks never arrived, and other channels' calendars (iCal). Every 10 minutes.
+- `/api/cron/purge`: deletes ID files past retention, and empties Trash items older than 30 days (properties with bookings are never purged). Daily.
 
-All require `CRON_SECRET`. Every-minute cron needs Vercel Pro (decision #9; Supabase `pg_cron` calling the same URLs is the alternative). Without it, confirmations, refunds and invoices still happen immediately after the request that caused them; only scheduled messages and retries wait for the next run.
+`vercel.json` runs each once a day, which every Vercel plan accepts. Run the first two more often with Supabase `pg_cron` (free) or Vercel Pro (decision #9; see `docs/DEPLOY.md`). Without that, confirmations, refunds and invoices still happen immediately after the request that caused them; only scheduled messages and retries wait.
 
 ## Quality (measured in Phase 9)
 | Bar | Result |

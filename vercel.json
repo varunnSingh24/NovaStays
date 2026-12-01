@@ -1,13 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run db:migrate && npm run db:first-install && npm run build",
   "crons": [
     {
       "path": "/api/cron/run-jobs",
-      "schedule": "* * * * *"
+      "schedule": "7 3 * * *"
     },
     {
       "path": "/api/cron/reconcile",
-      "schedule": "*/10 * * * *"
+      "schedule": "37 3 * * *"
     },
     {
       "path": "/api/cron/purge",

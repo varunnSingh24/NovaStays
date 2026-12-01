@@ -26,58 +26,86 @@ Prices change: check each pricing page.
 
 ## A. Test site
 
-### 1. Supabase (20 minutes)
-Follow [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) steps 1–7. For a test site you can skip the WhatsApp part of step 5 (see the test-site switch below).
-
-Supabase's built-in email only sends to members of your Supabase organisation, a few per hour. For other testers to sign in, either add them to the organisation, or set up Resend as Supabase's SMTP (step 4 of the setup guide).
+### 1. Supabase (15 minutes)
+1. supabase.com → **New project**. Region: **Mumbai (ap-south-1)**. Save the database password in your password manager.
+2. Follow [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) **step 4** (sign-in by emailed code: the email templates) and **step 6** (two-step verification). Everything else in that guide is covered below without a terminal: the tables are created by the first deploy, and phone sign-in is step 6 here.
 
 ### 2. Secrets
-Run each once and keep the output in a password manager:
+Five random secrets. No terminal needed: in any browser tab press F12 (or Cmd-Option-J on a Mac), open **Console**, paste this and press Enter (Chrome may first ask you to type `allow pasting`):
 
-```bash
-openssl rand -base64 48
+```js
+const r=n=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n))));console.log(`ADMIN_SESSION_SECRET=${r(48)}\nBOOKING_SESSION_SECRET=${r(48)}\nPII_ENCRYPTION_KEY=${r(32)}\nCRON_SECRET=${r(32).replace(/[^A-Za-z0-9]/g,"")}\nRATE_LIMIT_SALT=${r(24)}`)
 ```
-(`ADMIN_SESSION_SECRET`, and again for `BOOKING_SESSION_SECRET`)
 
-```bash
-openssl rand -base64 32
-```
-(`PII_ENCRYPTION_KEY`. Never change it once guests have filled in Form C: it unlocks the stored passport numbers.)
-
-```bash
-openssl rand -hex 32
-```
-(`CRON_SECRET`, and again for `RATE_LIMIT_SALT`)
+Copy the five lines into your password manager. They're made in your browser and never leave it. **Never change `PII_ENCRYPTION_KEY`** once guests have filled in Form C: it unlocks the stored passport numbers.
 
 ### 3. Vercel
-1. **Add New → Project**, import the GitHub repository. Vercel recognises Next.js.
-2. **Build Command**: `npm run db:migrate && npm run build`. Every deploy then brings the database up to date first, and a failed migration stops the deploy.
-3. **Settings → Functions → Region**: Mumbai (`bom1`), next to the database.
-4. **Settings → Environment Variables**: add the variables below.
+1. **Add New → Project**, import the GitHub repository. Vercel recognises Next.js. The build command is already set in `vercel.json`: every deploy brings the database up to date first and, on the very first deploy, loads the starting placeholders. A failed migration stops the deploy.
+2. Before pressing Deploy, open **Environment Variables** and paste this block (Vercel accepts a whole `.env` block pasted into the first field), with your values filled in:
 
-| Variable | Test site value |
+```
+DATABASE_URL=
+DIRECT_URL=
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+SUPABASE_SECRET_KEY=
+ADMIN_SESSION_SECRET=
+BOOKING_SESSION_SECRET=
+PII_ENCRYPTION_KEY=
+CRON_SECRET=
+RATE_LIMIT_SALT=
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+RAZORPAY_WEBHOOK_SECRET=
+NEXT_PUBLIC_SITE_URL=https://<your-project>.vercel.app
+TEST_SITE=1
+EMAIL_PROVIDER=console
+MESSAGING_PROVIDER=console
+```
+
+| Variable | Where it comes from |
 |---|---|
-| `DATABASE_URL`, `DIRECT_URL` | From Supabase (transaction pooler, session pooler) |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | From Supabase |
-| `SUPABASE_SEND_SMS_HOOK_SECRET` | From Supabase's Send SMS hook (`v1,whsec_…`) |
-| `ADMIN_SESSION_SECRET`, `BOOKING_SESSION_SECRET`, `PII_ENCRYPTION_KEY`, `CRON_SECRET`, `RATE_LIMIT_SALT` | The secrets from step 2 |
-| `NEXT_PUBLIC_SITE_URL` | `https://<your-project>.vercel.app` (your domain later) |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay **test** keys (`rzp_test_…`) |
-| `RAZORPAY_WEBHOOK_SECRET` | Any secret you choose (also typed into Razorpay, step 4) |
-| `TEST_SITE` | `1` |
-| `EMAIL_PROVIDER` | `console` (or `resend` with the Resend variables) |
-| `MESSAGING_PROVIDER` | `console` (or `meta` with the WhatsApp variables) |
+| `DATABASE_URL`, `DIRECT_URL` | Supabase → **Connect** (top of the project): *Transaction pooler* and *Session pooler* strings, with your database password in place of `[YOUR-PASSWORD]` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → Data API (`https://<ref>.supabase.co`) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys |
+| The five secrets | Step 2 |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay Dashboard in **Test mode** → Account & Settings → API keys (`rzp_test_…`). Test mode works before KYC. |
+| `RAZORPAY_WEBHOOK_SECRET` | Make one up (any 16+ characters); you'll type the same into Razorpay in step 5 |
+| `NEXT_PUBLIC_SITE_URL` | Your Vercel address. If Vercel gives a different one than you guessed, correct it after the first deploy and redeploy |
 
 `.env.example` explains every variable. **Never set** `RAZORPAY_API_BASE` or `NEXT_PUBLIC_RAZORPAY_CHECKOUT_URL` online: they exist only to point local development at the stand-in gateway.
 
-5. **Deploy.** Then, once, from your computer (with the same database variables in `.env.local`):
+3. **Settings → Functions → Region**: Mumbai (`bom1`), next to the database (or set it after the first deploy and redeploy).
+4. **Deploy.** The first build takes a few minutes.
 
-```bash
-npm run db:seed
+### 4. Your owner account
+1. Open `https://<your-site>/account/login` and sign in with your email. Use the same email as your Supabase account: until you connect Resend (step 7), Supabase only emails members of your Supabase organisation.
+2. Supabase → **SQL Editor**, run (with your email):
+
+```sql
+update "Profile" set role = 'OWNER', "mfaRequired" = true where email = 'you@example.com';
 ```
-```bash
-npm run admin:grant -- you@example.com OWNER
-```
+
+3. Open `https://<your-site>/admin/login`, sign in again, and scan the QR code with an authenticator app (Google Authenticator, 1Password, Authy). You're in the admin.
+
+### 5. Razorpay test mode
+1. **Account & Settings → Payment capture**: automatic.
+2. **Webhooks → Add**:
+   - URL: `https://<your-site>/api/webhooks/razorpay`
+   - Secret: your `RAZORPAY_WEBHOOK_SECRET`
+   - Events: `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`, `refund.failed`
+
+### 6. Phone verification by WhatsApp code (checkout needs it)
+1. Supabase → **Authentication → Sign In / Providers → Phone**: enable.
+2. Supabase → **Authentication → Hooks → Send SMS hook**:
+   - Type: HTTPS
+   - URL: `https://<your-site>/api/auth/send-otp-hook`
+   - **Generate secret**: put it in Vercel as `SUPABASE_SEND_SMS_HOOK_SECRET`, then redeploy.
+
+With `MESSAGING_PROVIDER=console`, the code isn't sent by WhatsApp: open Vercel → your project → **Logs**, and look for `OTP for +91…`.
+
+### 7. Optional: emails to other testers
+Supabase's built-in email reaches only your own organisation, a few an hour. To let others sign in, create a free [Resend](https://resend.com) account with your domain verified and enter it as Supabase's SMTP (`SUPABASE_SETUP.md` step 4). Booking confirmations stay in the Vercel logs while `EMAIL_PROVIDER=console`; set `EMAIL_PROVIDER=resend` with `RESEND_API_KEY` and `EMAIL_FROM` to send them.
 
 **What `TEST_SITE=1` does:**
 - The site is never indexed by search engines.
@@ -86,15 +114,12 @@ npm run admin:grant -- you@example.com OWNER
 
 Remove it on the real site; the site then refuses to run with the console providers.
 
-### 4. Razorpay test mode
-1. **Account & Settings → Payment capture**: automatic.
-2. **Webhooks → Add**:
-   - URL: `https://<your-site>/api/webhooks/razorpay`
-   - Secret: your `RAZORPAY_WEBHOOK_SECRET`
-   - Events: `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`, `refund.failed`
-3. Book with Razorpay's test card or test UPI ID (`success@razorpay`). Cancel from Your stays and watch the refund arrive.
+### 8. Try it
+1. **Admin → Properties**: publish a residence (it needs a nightly rate and a cover photo).
+2. Book it, verify your phone with the code from the logs, upload any ID image, and pay with Razorpay's test card or the test UPI ID `success@razorpay`.
+3. Cancel from **Your stays**, and watch the refund and credit note appear in the admin.
 
-### 5. Check it
+### 9. Check it
 Open:
 
 ```
@@ -121,7 +146,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://<your-site>/api/health
 - [ ] **Razorpay KYC** approved. Razorpay checks that the site shows terms, privacy, refund policy and contact details, which it now does.
 - [ ] **Cloudflare Turnstile** site and secret keys (bot check on Reserve).
 - [ ] **Supabase Pro**, with point-in-time recovery if you want restores to any minute.
-- [ ] **Vercel Pro** (the every-minute job: reminders, retries, hold expiry).
+- [ ] **Vercel Pro** (required for a commercial site) and **every-minute jobs** (see Scheduled jobs below).
 
 ### Switch
 1. Your domain in **Vercel → Settings → Domains**, and the DNS records it shows at your registrar.
@@ -165,19 +190,23 @@ It lists anything missing or risky (test keys on the real site, the local gatewa
 
 ---
 
-## Scheduled jobs without Vercel Pro (decision #9)
-Supabase can call the jobs instead. In **Database → Extensions**, turn on `pg_cron` and `pg_net`. Then run this in the SQL editor, with your domain and `CRON_SECRET` (better: keep the secret in **Vault** and read it there):
+## Scheduled jobs (decision #9)
+`vercel.json` runs each job once a day, which works on every Vercel plan (the free plan refuses deploys with anything more frequent). That's enough for a test site: confirmations, refunds and invoices happen at once anyway.
+
+For the real site, the every-minute job (reminders, retries, hold expiry) and the 10-minute one (lost webhooks, calendar sync) should run more often. Two ways:
+
+- **Supabase `pg_cron` (free, any Vercel plan).** In **Database → Extensions**, turn on `pg_cron` and `pg_net`. Then run this in the SQL editor, with your domain and `CRON_SECRET` (better: keep the secret in **Vault** and read it there):
 
 ```sql
 select cron.schedule('uns-run-jobs', '* * * * *',
   $$ select net.http_get(url := 'https://yourdomain.com/api/cron/run-jobs', headers := jsonb_build_object('Authorization', 'Bearer YOUR_CRON_SECRET'), timeout_milliseconds := 60000) $$);
 select cron.schedule('uns-reconcile', '*/10 * * * *',
   $$ select net.http_get(url := 'https://yourdomain.com/api/cron/reconcile', headers := jsonb_build_object('Authorization', 'Bearer YOUR_CRON_SECRET'), timeout_milliseconds := 60000) $$);
-select cron.schedule('uns-purge', '17 21 * * *',
-  $$ select net.http_get(url := 'https://yourdomain.com/api/cron/purge', headers := jsonb_build_object('Authorization', 'Bearer YOUR_CRON_SECRET'), timeout_milliseconds := 60000) $$);
 ```
 
-Then remove the `crons` block from `vercel.json`, so the jobs don't run twice. Either way the site stays correct: confirmations, refunds and invoices happen at once, and only reminders, retries and clean-up wait for the next run.
+The daily runs in `vercel.json` can stay: running a job twice is harmless.
+
+- **Vercel Pro.** Change the schedules in `vercel.json` to `* * * * *` (run-jobs) and `*/10 * * * *` (reconcile).
 
 ## If something goes wrong
 | Symptom | Where to look |
