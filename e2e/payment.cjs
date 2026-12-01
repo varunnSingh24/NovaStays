@@ -50,8 +50,9 @@ const plus = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().sli
 (async () => {
   psql(`delete from "RateLimitBucket" where key like 'hold:%' or key like 'pay:%' or key like 'verify:%'`);
   await fetch(`${GW}/_fake/control`, { method: "POST", body: JSON.stringify({ webhooks: "on", refunds: "pending", webhookDelayMs: 300 }) });
-  const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  // RECORD_VIDEO=<dir> records the main browser tab; SLOWMO=<ms> slows it down to watch.
+  const browser = await chromium.launch({ slowMo: Number(process.env.SLOWMO ?? 0) });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...(process.env.RECORD_VIDEO ? { recordVideo: { dir: process.env.RECORD_VIDEO, size: { width: 1280, height: 900 } } } : {}) });
   await ctx.addInitScript(() => sessionStorage.setItem("uns:preloaded", "1"));
   const p = await ctx.newPage();
   const errors = [];
