@@ -910,3 +910,16 @@ model RateLimitBucket {
   count     Int
   resetAt   DateTime
 }
+
+// ═══ Legal pages ═══════════════════════════════════════════════════════════
+
+/// Terms, privacy, cancellation, house rules, contact: editable text (a small
+/// Markdown subset) with {{tokens}} filled from Settings and live data. Seeded
+/// as drafts for your lawyer; `reviewedAt` is set when they've approved it.
+model LegalPage {
+  slug       String    @id // "terms", "privacy", "cancellation-refund", "house-rules", "contact"
+  title      String
+  body       String
+  reviewedAt DateTime?
+  updatedAt  DateTime  @updatedAt
+}

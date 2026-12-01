@@ -9,7 +9,7 @@ export async function overview() {
   const today = todayIST();
   const week = addDays(today, 7);
   const guestSel = { code: true, checkIn: true, checkOut: true, arrivalTime: true, adults: true, children: true, unit: { select: { name: true } }, guest: { select: { fullName: true, phone: true } } } as const;
-  const [arrivals, departures, inHouse, upcoming, formC, failedRefunds, pendingOffline, failedMessages, icalErrors, unpaid] = await Promise.all([
+  const [arrivals, departures, inHouse, upcoming, formC, failedRefunds, pendingOffline, failedMessages, icalErrors, unpaid, legalDrafts] = await Promise.all([
     db.booking.findMany({ where: { checkIn: day(today), status: { in: ["CONFIRMED", "CHECKED_IN"] } }, select: { ...guestSel, status: true }, orderBy: { arrivalTime: "asc" } }),
     db.booking.findMany({ where: { checkOut: day(today), status: { in: ["CHECKED_IN", "CONFIRMED"] } }, select: { ...guestSel, status: true } }),
     db.booking.count({ where: { status: "CHECKED_IN" } }),
@@ -20,6 +20,7 @@ export async function overview() {
     db.notification.count({ where: { status: "FAILED", createdAt: { gte: new Date(Date.now() - 7 * 864e5) } } }),
     db.iCalFeed.findMany({ where: { lastError: { not: null } }, select: { lastError: true, unit: { select: { name: true } } } }),
     db.booking.findMany({ where: { status: { in: ["CONFIRMED", "CHECKED_IN"] }, source: { not: "DIRECT" }, payments: { none: { status: { in: ["CAPTURED", "PARTIALLY_REFUNDED", "REFUNDED"] } } } }, select: { code: true, totalPaise: true, guest: { select: { fullName: true } } } }),
+    db.legalPage.count({ where: { reviewedAt: null } }),
   ]);
-  return { today, arrivals, departures, inHouse, upcoming, formC, failedRefunds, pendingOffline, failedMessages, icalErrors, unpaid };
+  return { today, arrivals, departures, inHouse, upcoming, formC, failedRefunds, pendingOffline, failedMessages, icalErrors, unpaid, legalDrafts };
 }

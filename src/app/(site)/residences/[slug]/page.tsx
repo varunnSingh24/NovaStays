@@ -13,6 +13,7 @@ import { PageTint, Reveal } from "@/experience/residence/reveal";
 import { NovaImage } from "@/ui/nova-image";
 import { Hairline, SectionLabel, cx } from "@/ui/primitives";
 import { RichText } from "@/ui/rich-text";
+import { businessFacts, JsonLd, residenceJsonLd } from "@/features/seo/jsonld";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -47,8 +48,13 @@ export default async function ResidencePage({ params }: Props) {
     if (to && to !== slug) permanentRedirect(`/residences/${to}`);
     notFound();
   }
-  const [others, contact] = await Promise.all([getOtherResidences(unit.id), getPublicContact()]);
-  return <Residence u={unit} preview={preview} others={others} contact={contact} />;
+  const [others, contact, business] = await Promise.all([getOtherResidences(unit.id), getPublicContact(), businessFacts()]);
+  return (
+    <>
+      {!preview && unit.status === "PUBLISHED" ? <JsonLd data={residenceJsonLd(unit, business)} /> : null}
+      <Residence u={unit} preview={preview} others={others} contact={contact} />
+    </>
+  );
 }
 
 // ── helpers ──────────────────────────────────────────────────────────────────

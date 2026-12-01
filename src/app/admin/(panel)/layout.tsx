@@ -24,6 +24,7 @@ const nav = [
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/brand-photos", label: "Brand photos" },
   { href: "/admin/settings", label: "Settings" },
+  { href: "/admin/legal", label: "Legal pages" },
   { href: "/admin/audit", label: "Activity" },
   { href: "/admin/trash", label: "Trash" },
 ] as const;

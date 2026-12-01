@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getHomepage } from "@/features/homepage/data";
+import { businessFacts, businessJsonLd, JsonLd } from "@/features/seo/jsonld";
 import { HomeView } from "./_home/home-view";
 
 export const metadata: Metadata = {
@@ -9,5 +10,11 @@ export const metadata: Metadata = {
 
 /** Fully static and cached; refreshed the moment an admin publishes a change. */
 export default async function Home() {
-  return <HomeView data={await getHomepage()} />;
+  const [data, business] = await Promise.all([getHomepage(), businessFacts()]);
+  return (
+    <>
+      <JsonLd data={businessJsonLd(business)} />
+      <HomeView data={data} />
+    </>
+  );
 }

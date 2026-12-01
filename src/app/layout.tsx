@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: "Urban Nova Stays", template: "%s — Urban Nova Stays" },
   description: "A private collection of eleven residences, booked directly.",
+  openGraph: { type: "website", siteName: "Urban Nova Stays", locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

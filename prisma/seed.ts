@@ -10,6 +10,7 @@
 import "../scripts/load-env";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
+import { LEGAL_DRAFTS } from "./legal-drafts";
 
 // ── What the brief actually states ───────────────────────────────────────────
 // 10 luxury flats + 1 studio. Everything else per unit is unknown → placeholder.
@@ -155,6 +156,11 @@ export async function seed(prisma: PrismaClient) {
         placeholderFields: SETTINGS_PLACEHOLDERS,
       },
     });
+
+    // Legal page drafts: created once, never overwritten (your lawyer's edits stay).
+    for (const page of LEGAL_DRAFTS) {
+      await tx.legalPage.upsert({ where: { slug: page.slug }, update: {}, create: page });
+    }
 
     for (const t of TAX_RULES) {
       await tx.taxRule.upsert({

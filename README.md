@@ -2,7 +2,7 @@
 
 The direct-booking website for Urban Nova Stays: 10 luxury flats and 1 studio. Guests browse the residences, check live availability, register, pay through Razorpay and get a confirmation, all on this site.
 
-**Current phase: 7 (operations admin) complete.** Guests can reserve, pay through Razorpay (test mode until you switch keys), get a confirmation by email and WhatsApp, download a GST invoice, and cancel for the refund their policy allows. You run bookings, the calendar, prices, offer codes, settings and reports from `/admin`.
+**Current phase: 8 (legal pages and SEO) complete.** Guests can reserve, pay through Razorpay (test mode until you switch keys), get a confirmation by email and WhatsApp, download a GST invoice, and cancel for the refund their policy allows. You run bookings, the calendar, prices, offer codes, settings and reports from `/admin`.
 
 | Document | What's in it |
 |---|---|
@@ -174,6 +174,14 @@ Offer codes (the `Coupon` table; an admin screen for them comes in Phase 7) are 
 **GST credit notes:** when a refund of an invoiced booking is processed (a cancellation, or a goodwill refund), a credit note is issued against the invoice from its own gapless series (`UNS/CN/2026-27/000001`), splitting the refund into taxable value and GST in the invoice's proportions. Deposit returns and refunds of money that was never invoiced (late or duplicate payments) don't get one. ⚑ Confirm the method with your CA.
 
 **Phone bookings paid to you directly** are refunded by you too: the refund waits on the booking until you mark it done with a reference.
+
+## Policy pages and search engines
+- **Terms, Privacy, Cancellation & refunds, House rules, Contact** (`/terms`, `/privacy`, `/cancellation-refund`, `/house-rules`, `/contact`) are editable in **Admin → Legal pages**. They start as drafts describing how this site actually works (holds, payments, refunds, ID retention under the DPDP Act, the services it uses); business details are filled in from Settings, and anything not yet there reads "(to be confirmed)". **They are not legal advice: have a lawyer review them**, then mark each one reviewed. Until then a page says it's a draft and is hidden from search engines. Editing a reviewed page puts it back to draft.
+- The cancellation page lists the real policies your residences use, as tables; the house-rules page lists each residence's own rules.
+- **Structured data** (schema.org): the business as a LodgingBusiness, each residence as a VacationRental with its accommodation details and breadcrumbs. Only facts you've filled in, the city rather than the street address, and no review ratings (Google doesn't allow a business to mark up its own reviews).
+- **Sitemap** (`/sitemap.xml`): home, availability, published residences, reviewed policy pages. **robots.txt** keeps admin, accounts, checkout and the API out.
+- **Share images:** each residence gets a 1200×630 card (its cover photo, name and tagline) for links on WhatsApp and social media; the homepage gets one too.
+- **Test sites and Vercel previews are never indexed:** set `SITE_NOINDEX=1` on a test site; previews are detected automatically.
 
 ## How the homepage behaves on different devices
 The page is fully readable with no JavaScript: every chapter is rendered on the server. Motion is added on top, by device:

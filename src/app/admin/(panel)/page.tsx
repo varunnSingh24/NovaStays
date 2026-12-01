@@ -55,6 +55,7 @@ export default async function AdminOverview() {
     ...o.pendingOffline.map((r) => ({ href: `/admin/bookings/${r.booking.code}`, text: `Refund ${formatINR(r.amountPaise)} to the guest of ${r.booking.code} yourself, then mark it done` })),
     ...o.unpaid.map((b) => ({ href: `/admin/bookings/${b.code}`, text: `${b.guest.fullName || b.code} hasn't paid ${formatINR(b.totalPaise)} yet` })),
     ...o.icalErrors.map((f) => ({ href: "/admin/calendar", text: `${f.unit.name} calendar sync: ${f.lastError}` })),
+    ...(o.legalDrafts ? [{ href: "/admin/legal", text: `${o.legalDrafts} legal page${o.legalDrafts === 1 ? " is a draft" : "s are drafts"}: have your lawyer review ${o.legalDrafts === 1 ? "it" : "them"} before opening` }] : []),
     ...(o.failedMessages ? [{ href: "/admin/bookings", text: `${o.failedMessages} message${o.failedMessages === 1 ? "" : "s"} couldn't be sent this week (see the booking)` }] : []),
   ];
 
