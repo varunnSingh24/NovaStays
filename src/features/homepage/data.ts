@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import type { RoomInfo } from "@/features/floorplans/svg";
 import { db } from "@/lib/db";
+import { glance } from "./glance";
 import { publicLines, publicText, readContent, type ChapterContent, type ChapterKey } from "./schema";
 
 /**
@@ -42,7 +43,7 @@ async function load({ preview }: Visible) {
       orderBy: [{ sortOrder: "asc" }, { number: "asc" }],
       select: {
         id: true, number: true, slug: true, name: true, type: true, tagline: true, maxGuests: true, bedrooms: true, view: true, specs: true,
-        lat: true, lng: true, status: true,
+        lat: true, lng: true, status: true, checkInTime: true,
         ratePlan: { select: { baseNightlyPaise: true } },
         photos: { where: { status: "READY", deletedAt: null }, orderBy: [{ isCover: "desc" }, { sortOrder: "asc" }], select: { ...homePhotoSelect, isCover: true } },
       },
@@ -77,7 +78,7 @@ function build(raw: Awaited<ReturnType<typeof load>>, { preview }: Visible) {
     const cover = u.photos.find((p) => p.isCover) ?? u.photos[0] ?? null;
     return {
       id: u.id, number: u.number, slug: u.slug, name: u.name, type: u.type, tagline: u.tagline, maxGuests: u.maxGuests,
-      bedrooms: u.bedrooms, view: u.view, status: u.status,
+      bedrooms: u.bedrooms, view: u.view, status: u.status, checkInTime: u.checkInTime,
       fromNightlyPaise: u.ratePlan?.baseNightlyPaise ?? 0,
       cover: cover ? stripCover(cover) : null,
       lat: u.lat == null ? null : Number(u.lat),
@@ -136,6 +137,11 @@ function build(raw: Awaited<ReturnType<typeof load>>, { preview }: Visible) {
       lines: manifesto,
       background: slot("MANIFESTO", "background")[0] ?? listed.find((u) => u.cover)?.cover ?? null,
     },
+    glance: {
+      enabled: enabled("AT_A_GLANCE") && listed.length > 0,
+      title: publicText(content("AT_A_GLANCE").title, preview) ?? "At a glance",
+      ...glance(listed, raw.settings?.defaultCheckInTime ?? null),
+    },
     collection: {
       enabled: enabled("COLLECTION") && listed.length > 0,
       title: publicText(collection.title, preview) ?? "The Collection",
@@ -150,7 +156,8 @@ function build(raw: Awaited<ReturnType<typeof load>>, { preview }: Visible) {
       moments: dayMoments,
     },
     details: {
-      enabled: enabled("DETAILS") && detailPhotos.length > 0,
+      // Photos alone (no intro, no numbers) read as unfinished, so the chapter waits for words.
+      enabled: enabled("DETAILS") && detailPhotos.length > 0 && Boolean(publicText(details.intro, preview) || facts.length),
       title: publicText(details.title, preview) ?? "The Details",
       intro: publicText(details.intro, preview),
       photos: detailPhotos,

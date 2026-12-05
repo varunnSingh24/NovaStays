@@ -1,5 +1,6 @@
 import type { HomeData } from "@/features/homepage/data";
 import { Arrival } from "@/experience/chapters/arrival";
+import { AtAGlance } from "@/experience/chapters/at-a-glance";
 import { BookingDirect } from "@/experience/chapters/booking-direct";
 import { Collection } from "@/experience/chapters/collection";
 import { CollectionSoon } from "@/experience/chapters/collection-soon";
@@ -26,6 +27,17 @@ export function HomeView({ data }: { data: HomeData }) {
       {data.preloader.enabled && !data.preview ? <Preloader hero={data.arrival.hero} fragments={data.preloader.fragments} /> : null}
       <Arrival headline={data.arrival.headline} kicker={data.arrival.kicker} hero={data.arrival.hero} preview={data.preview} />
       {data.manifesto.enabled ? <Manifesto index={next()} lines={data.manifesto.lines} background={data.manifesto.background} /> : null}
+      {data.glance.enabled ? (
+        <AtAGlance
+          index={next()}
+          title={data.glance.title}
+          residences={data.glance.residences}
+          maxGuests={data.glance.maxGuests}
+          fromNightlyPaise={data.glance.fromNightlyPaise}
+          checkIn={data.glance.checkIn}
+          names={data.glance.names}
+        />
+      ) : null}
       {data.collection.enabled ? <Collection index={next()} title={data.collection.title} intro={data.collection.intro} units={data.collection.units} /> : null}
       {data.collection.comingSoon ? <CollectionSoon index={next()} title={data.collection.title} count={data.collection.comingSoon} contactable={Boolean(data.footer.phone || data.footer.whatsapp || data.footer.email)} /> : null}
       {data.day.enabled ? <Day index={next()} title={data.day.title} moments={data.day.moments} /> : null}

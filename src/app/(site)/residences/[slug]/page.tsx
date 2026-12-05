@@ -14,6 +14,7 @@ import { NovaImage } from "@/ui/nova-image";
 import { Hairline, SectionLabel, cx } from "@/ui/primitives";
 import { RichText } from "@/ui/rich-text";
 import { businessFacts, JsonLd, residenceJsonLd } from "@/features/seo/jsonld";
+import { clock } from "@/lib/dates";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -58,13 +59,6 @@ export default async function ResidencePage({ params }: Props) {
 }
 
 // ── helpers ──────────────────────────────────────────────────────────────────
-
-/** "14:00" → "2 pm", "11:30" → "11:30 am". */
-function clock(t: string | null) {
-  if (!t) return null;
-  const [h, m] = t.split(":").map(Number);
-  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
-}
 
 const span = (h: number) => (h % 24 === 0 && h >= 72 ? `${h / 24} days` : `${h} hours`);
 

@@ -71,11 +71,13 @@ Everything is managed in **/admin**. Nothing about properties or photos lives in
   It's safe to run again: photos already imported are skipped.
 
 ## Editing the homepage
-**/admin/homepage** lists every chapter, 00 to 09 and the footer.
+**/admin/homepage** lists every chapter, 00 to 10 and the footer.
 
 - **Copy and photos are drafts.** Typing saves a draft (about a second later); choosing photos for a chapter's slots does too. **Open preview ↗** shows the homepage with every draft in place. **Publish** makes them all live at once; **Discard drafts** throws them away.
 - **Shown / Hidden** turns a chapter on or off on the live page straight away. So does the **featured residence** for the floor-plan chapter (only residences with a floor plan are offered).
 - **Placeholder copy** like `[Noon line]` is marked "Needs info" and never appears on the live page; it shows, marked, in the preview. A chapter with nothing real to say stays hidden.
+- **At a glance** (after the manifesto) has nothing to write: its numbers are counted from your published residences and Settings (how many residences, the most guests one sleeps, the lowest nightly rate before GST, check-in time) and they count up as the band scrolls in, with the residence names drifting past below. Check-in is left out when residences have different times. Only its title is editable.
+- **The Details** waits for words: its close-up photos appear only once the chapter has an intro or at least one number, so photos never stand there unexplained.
 - **Photos** can come from any residence or the Brand library. An empty slot falls back sensibly (the editor says how), and photos from an unpublished residence never appear publicly.
 - **Reviews** live under **/admin/reviews**: real guests' words only, entered by you with where they came from, and you confirm each one is genuine. Guest Words stays hidden until at least one review is published (and the chapter is switched on).
 
@@ -217,7 +219,7 @@ Three jobs, all requiring `CRON_SECRET`:
 | LCP | Observed 0.11–0.18 s. Lighthouse's simulated slow-4G estimate is 2.7 s (checkout), 3.4 s (homepage, was 3.8–3.9 s) and 3.6–3.8 s (property page), **above the 2.5 s target**. On the homepage most of that is the first-visit intro, which covers the hero for up to 1.2 s on phones; on a throttled phone (slow 4G, 4× slower CPU) the intro now lifts at about 3.6 s (was 4.8 s). To be confirmed on Vercel with real photos and real-user data (Vercel Speed Insights). |
 | CLS | 0 on every page measured (target < 0.05) |
 | Reduced motion | "Reduce motion" gets the complete page, still: no smooth scroll, pinning or preloader |
-| JavaScript before the page is up (compressed) | Homepage 171 kB (budget 170: the extra 1 kB is the error-alert listener, kept on purpose). Property page 160 kB and checkout 150 kB (budgets 120 and 110 ✗: React 19 + Next.js alone are about 130 kB on every page). Motion code (GSAP, three.js) loads after the page is up, so a phone's homepage loads about 218 kB in all (was 276 kB). Phones never download smooth scrolling (Lenis) or the custom cursor, the booking dock animates with the browser's own engine (no animation library), and Razorpay's script loads only when a guest is about to pay |
+| JavaScript before the page is up (compressed) | Homepage 169 kB (budget 170). Property page 160 kB and checkout 150 kB (budgets 120 and 110 ✗: React 19 + Next.js alone are about 130 kB on every page). Motion code (GSAP, three.js) loads after the page is up, so a phone's homepage loads about 218 kB in all (was 276 kB). Phones never download smooth scrolling (Lenis) or the custom cursor, the booking dock animates with the browser's own engine (no animation library), and Razorpay's script loads only when a guest is about to pay |
 | Fonts | 75 kB for all three families (was 159 kB): each file is cut down to the characters the site uses; see `src/styles/urban-nova-theme.css` |
 | Tests | Unit, integration (real Postgres: concurrency, payments, refunds, invoices, iCal) and browser suites; CI runs typecheck, lint, unit and integration tests, a schema-drift check and the build on every push |
 

@@ -47,3 +47,10 @@ export function parseStay(from: unknown, to: unknown, today = todayIST()): { fro
   if (nights < 1 || nights > 365 || from < today) return null;
   return { from, to, nights };
 }
+
+/** "14:00" → "2 pm", "11:30" → "11:30 am". */
+export function clock(t: string | null | undefined) {
+  if (!t) return null;
+  const [h, m] = t.split(":").map(Number);
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
+}

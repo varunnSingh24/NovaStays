@@ -88,6 +88,16 @@ The static tier uses opacity 0 → 1 over 200 ms.
 | **Lite** | Same word scrub (cheap), with the background blur pre-baked into a still. |
 | **Static** | All words at full opacity, still background. |
 
+## 02½ — At a glance (added December 2026)
+
+| | |
+|---|---|
+| **Layout** | A band between hairlines: section label in the left three columns, up to five figures across the other nine (two a row on phones, an odd last one takes the full row). Each figure has a small label line above (empty if unused) so they share a baseline. Below, the residence names in display serif, drifting right to left. |
+| **Full / Lite** | As the figures reach 82% of the viewport: hairlines draw left to right, figures rise 32 px and fade in (stagger 0.09 s), and the numbers count up from 0 (1.4 s; rupee amounts 1.8 s, ticking in round hundreds, landing on the exact figure). The names drift one copy's width every 60 s (CSS, two copies, no seam), pausing on hover. |
+| **Static** | Final numbers, one copy of the names, no movement. Screen readers always get the final figures; the counting digits and the drifting names are hidden from them. |
+
+Numbered 03 when the manifesto is shown, so the chapters below move up one.
+
 ## 03 — The Collection (pinned, signature, ~400 vh)
 
 | | |

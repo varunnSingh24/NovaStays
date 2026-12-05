@@ -100,6 +100,16 @@ export function ChapterCopy({ chapter, value, errors, onChange }: { chapter: Cha
         </div>
       );
     }
+    case "AT_A_GLANCE":
+      return (
+        <div className="flex flex-col gap-6">
+          {text("title", "Title (read by screen readers; the band itself shows only the numbers)", { max: 120 })}
+          <p className="text-small text-muted">
+            The numbers are counted, not typed: published residences, the most guests any one sleeps, the lowest nightly rate
+            (before GST) under Rates, and check-in time from Settings (left out if residences have different times).
+          </p>
+        </div>
+      );
     case "COLLECTION":
       return (
         <div className="flex flex-col gap-6">

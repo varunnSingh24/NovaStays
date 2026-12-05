@@ -1,6 +1,7 @@
 /**
  * Phase 3 pure logic: device tiers, homepage content rules, stay dates.
  */
+import { glance } from "@/features/homepage/glance";
 import { describe, expect, it } from "vitest";
 import { decideTier, type TierSignals } from "@/experience/core/tier";
 import { doorRect } from "@/experience/core/door";
@@ -129,5 +130,27 @@ describe("stay dates (IST)", () => {
     expect(parseStay("2027-01-15", "2027-01-12", today)).toBeNull(); // backwards
     expect(parseStay("12/01/2027", "2027-01-15", today)).toBeNull();
     expect(parseStay(undefined, "2027-01-15", today)).toBeNull();
+  });
+});
+
+describe("At a glance", () => {
+  const u = (name: string, maxGuests: number, fromNightlyPaise: number, checkInTime: string | null = null) => ({ name, maxGuests, fromNightlyPaise, checkInTime });
+
+  it("counts from the residences: how many, most guests, lowest real rate", () => {
+    const g = glance([u("Sage", 4, 1900000), u("Studio", 2, 1150000), u("Unpriced", 6, 0)], "14:00");
+    expect(g).toEqual({ residences: 3, maxGuests: 6, fromNightlyPaise: 1150000, checkIn: "14:00", names: ["Sage", "Studio", "Unpriced"] });
+  });
+
+  it("leaves check-in out when residences differ, and the rate out when none is set", () => {
+    const g = glance([u("A", 2, 0, "15:00"), u("B", 2, 0)], "14:00");
+    expect(g.checkIn).toBeNull();
+    expect(g.fromNightlyPaise).toBeNull();
+    expect(glance([u("A", 2, 0, "14:00"), u("B", 2, 0)], "14:00").checkIn).toBe("14:00");
+  });
+
+  it("has a title by default and in the schema", () => {
+    expect(DEFAULT_CONTENT.AT_A_GLANCE.title).toBe("At a glance");
+    expect(readContent("AT_A_GLANCE", null).title).toBe("At a glance");
+    expect(chapterSchemas.AT_A_GLANCE.safeParse({ title: "x".repeat(500) }).success).toBe(false);
   });
 });

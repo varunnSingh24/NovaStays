@@ -117,6 +117,8 @@ const CHAPTERS: { key: Prisma.HomeChapterCreateInput["key"]; content: Prisma.Inp
   { key: "PRELOADER", content: { placeholder: true } },
   { key: "ARRIVAL", content: { placeholder: true, headline: ["Not a rental.", "A residence."] } },
   { key: "MANIFESTO", content: { placeholder: true, lines: ["[Manifesto line one]", "[Manifesto line two]", "[Manifesto line three]"] } },
+  // Numbers only, all from residences and Settings: nothing to write, so on by default.
+  { key: "AT_A_GLANCE", content: { title: "At a glance" } },
   { key: "COLLECTION", content: { placeholder: true, title: "The Collection" } },
   {
     key: "DAY",

@@ -8,7 +8,7 @@
 import { z } from "zod";
 
 export const CHAPTERS = [
-  "PRELOADER", "ARRIVAL", "MANIFESTO", "COLLECTION", "DAY", "DETAILS", "FLOOR_PLAN", "NEIGHBOURHOOD", "GUEST_WORDS", "RESERVE", "FOOTER",
+  "PRELOADER", "ARRIVAL", "MANIFESTO", "AT_A_GLANCE", "COLLECTION", "DAY", "DETAILS", "FLOOR_PLAN", "NEIGHBOURHOOD", "GUEST_WORDS", "RESERVE", "FOOTER",
 ] as const;
 export type ChapterKey = (typeof CHAPTERS)[number];
 
@@ -16,13 +16,14 @@ export const CHAPTER_META: Record<ChapterKey, { number: string; title: string; a
   PRELOADER: { number: "00", title: "Preloader", about: "Wordmark and photo fragments on a first visit." },
   ARRIVAL: { number: "01", title: "The Arrival", about: "The opening: a doorway into one photograph." },
   MANIFESTO: { number: "02", title: "Manifesto", about: "Three lines that say who you are." },
-  COLLECTION: { number: "03", title: "The Collection", about: "Every published residence, in your order." },
-  DAY: { number: "04", title: "A Day at Urban Nova", about: "Dawn to night in four photographs." },
-  DETAILS: { number: "05", title: "The Details", about: "Close-ups and the numbers behind them." },
-  FLOOR_PLAN: { number: "06", title: "Floor plan to space", about: "One residence's plan, drawn then built." },
-  NEIGHBOURHOOD: { number: "07", title: "The Neighbourhood", about: "What's near, and how far." },
-  GUEST_WORDS: { number: "08", title: "Guest Words", about: "Real reviews only. Hidden until you add some." },
-  RESERVE: { number: "09", title: "Reserve", about: "The invitation to check dates." },
+  AT_A_GLANCE: { number: "03", title: "At a glance", about: "How many residences, how many guests, the lowest nightly rate and check-in time, counted from your residences and Settings." },
+  COLLECTION: { number: "04", title: "The Collection", about: "Every published residence, in your order." },
+  DAY: { number: "05", title: "A Day at Urban Nova", about: "Dawn to night in four photographs." },
+  DETAILS: { number: "06", title: "The Details", about: "Close-ups and the numbers behind them. Shown once it has an intro or a number, so the photos never stand without words." },
+  FLOOR_PLAN: { number: "07", title: "Floor plan to space", about: "One residence's plan, drawn then built." },
+  NEIGHBOURHOOD: { number: "08", title: "The Neighbourhood", about: "What's near, and how far." },
+  GUEST_WORDS: { number: "09", title: "Guest Words", about: "Real reviews only. Hidden until you add some." },
+  RESERVE: { number: "10", title: "Reserve", about: "The invitation to check dates." },
   FOOTER: { number: "—", title: "Footer", about: "Wordmark, contact and policies." },
 };
 
@@ -36,6 +37,7 @@ export const chapterSchemas = {
   PRELOADER: z.object({}),
   ARRIVAL: z.object({ headline: z.array(line).min(1).max(3), kicker: line.optional() }),
   MANIFESTO: z.object({ lines: z.array(z.string().trim().max(160)).max(4) }),
+  AT_A_GLANCE: z.object({ title: line }),
   COLLECTION: z.object({ title: line, intro: para.optional() }),
   DAY: z.object({
     title: line,
@@ -60,6 +62,7 @@ export const DEFAULT_CONTENT: { [K in ChapterKey]: ChapterContent<K> } = {
   PRELOADER: {},
   ARRIVAL: { headline: ["Urban Nova"] },
   MANIFESTO: { lines: [] },
+  AT_A_GLANCE: { title: "At a glance" },
   COLLECTION: { title: "The Collection" },
   DAY: {
     title: "A Day at Urban Nova",
