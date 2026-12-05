@@ -118,7 +118,8 @@ export function Day({ index, title, moments }: { index: number; title: string; m
         <div data-grade aria-hidden className="pointer-events-none absolute inset-0 opacity-45 mix-blend-soft-light still:hidden [[data-webgl=on]_&]:hidden" />
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-base/75 via-base/10 to-base/40 still:hidden" />
 
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between py-[var(--spacing-margin)] still:hidden">
+        {/* Bottom padding keeps the captions clear of the "Check availability" pill. */}
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between pt-[var(--spacing-margin)] pb-[calc(var(--spacing-margin)+4.5rem)] still:hidden">
           <div className="grid-12 items-start gap-y-4">
             <SectionLabel index={index} className="col-span-8">
               <span id="day-title">{title}</span>
