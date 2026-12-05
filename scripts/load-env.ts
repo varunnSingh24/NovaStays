@@ -4,4 +4,7 @@
  */
 import { config } from "dotenv";
 
+import { applyEnvAliases } from "../src/lib/env-aliases";
+
 config({ path: [".env.local", ".env"], quiet: true });
+applyEnvAliases();

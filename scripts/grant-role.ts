@@ -12,6 +12,7 @@ import "./load-env";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { pgConnectionString } from "../src/lib/env-aliases";
 
 const ROLES = ["OWNER", "MANAGER", "GUEST"] as const;
 type GrantRole = (typeof ROLES)[number];
@@ -41,7 +42,7 @@ async function main() {
   if (!url || !secret || !dbUrl) throw new Error("Needs NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY and DATABASE_URL in .env.local / .env");
 
   const supabase = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
-  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: dbUrl }) });
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: pgConnectionString(dbUrl) }) });
 
   try {
     const { user, created } = await findOrCreateUser(supabase, email);

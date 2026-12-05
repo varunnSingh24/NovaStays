@@ -2,6 +2,7 @@ import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 import { env } from "./env";
+import { pgConnectionString } from "./env-aliases";
 
 /**
  * One Prisma client per server instance (reused across hot reloads in dev).
@@ -12,7 +13,7 @@ import { env } from "./env";
  */
 function createClient() {
   const adapter = new PrismaPg({
-    connectionString: env("database").DATABASE_URL,
+    connectionString: pgConnectionString(env("database").DATABASE_URL),
     max: Number(process.env.DATABASE_POOL_MAX ?? 5),
   });
   return new PrismaClient({ adapter, log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"] });

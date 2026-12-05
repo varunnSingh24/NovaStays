@@ -41,7 +41,9 @@ Copy the five lines into your password manager. They're made in your browser and
 
 ### 3. Vercel
 1. **Add New → Project**, import the GitHub repository. Vercel recognises Next.js. The build command is already set in `vercel.json`: every deploy brings the database up to date first and, on the very first deploy, loads the starting placeholders. A failed migration stops the deploy.
-2. Before pressing Deploy, open **Environment Variables** and paste this block (Vercel accepts a whole `.env` block pasted into the first field), with your values filled in:
+2. **Easiest: connect Supabase to Vercel** (Vercel → your project → **Storage** or **Integrations** → Supabase → connect your project). That adds the database and Supabase variables for you, under the integration's own names (`POSTGRES_URL`, `POSTGRES_URL_NON_POOLING`, `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`…), which the site reads automatically (`src/lib/env-aliases.ts`). Then you only add the lines below that the integration doesn't: the five secrets, `NEXT_PUBLIC_SITE_URL`, `TEST_SITE`, `EMAIL_PROVIDER`, `MESSAGING_PROVIDER` and, later, Razorpay's. If a deploy then fails with "Can't reach database server", also add `DIRECT_URL` with the **Session pooler** string from Supabase's **Connect** button.
+
+   **Or set everything yourself:** open **Environment Variables** and paste this block (Vercel accepts a whole `.env` block pasted into the first field), with your values filled in:
 
 ```
 DATABASE_URL=

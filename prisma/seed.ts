@@ -11,6 +11,7 @@ import "../scripts/load-env";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { LEGAL_DRAFTS } from "./legal-drafts";
+import { pgConnectionString } from "../src/lib/env-aliases";
 
 // ── What the brief actually states ───────────────────────────────────────────
 // 10 luxury flats + 1 studio. Everything else per unit is unknown → placeholder.
@@ -232,7 +233,7 @@ export async function seed(prisma: PrismaClient) {
 async function main() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
-  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: pgConnectionString(url) }) });
   try {
     const counts = await seed(prisma);
     console.log(`Seeded: ${counts.units} units, ${counts.amenities} amenities, ${counts.chapters} homepage chapters.`);

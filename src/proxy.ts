@@ -1,6 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_SEEN_COOKIE, checkSeen, signSeen } from "@/features/auth/idle";
+import { applyEnvAliases } from "@/lib/env-aliases";
+
+applyEnvAliases();
 
 /**
  * Runs before /admin and /account routes:

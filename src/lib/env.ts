@@ -1,5 +1,9 @@
 import "server-only";
 import { z } from "zod";
+import { applyEnvAliases } from "./env-aliases";
+
+// At runtime too: on Vercel, server functions see the integration's names, not what the build mapped.
+applyEnvAliases();
 
 /**
  * Server environment, validated with Zod.

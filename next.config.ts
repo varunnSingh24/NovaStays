@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import { applyEnvAliases } from "./src/lib/env-aliases";
+
+// Vercel's Supabase integration names → the site's names (build time, so browser code gets them too).
+applyEnvAliases();
 
 /**
  * Content Security Policy. Not nonce-based on purpose: nonces force every
@@ -48,6 +52,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Inlined into browser code, from whichever name was set (see src/lib/env-aliases.ts).
+  env: {
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
+  },
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

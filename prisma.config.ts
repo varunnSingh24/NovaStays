@@ -1,7 +1,10 @@
 import { config } from "dotenv";
 import { defineConfig } from "prisma/config";
 
+import { applyEnvAliases } from "./src/lib/env-aliases";
+
 config({ path: [".env.local", ".env"], quiet: true }); // same precedence as Next.js
+applyEnvAliases(); // Vercel's Supabase integration names, if that's what's set
 
 /**
  * The CLI (migrate, studio) uses the DIRECT connection: Supabase's session

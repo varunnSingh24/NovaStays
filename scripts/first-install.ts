@@ -9,12 +9,13 @@
 import "./load-env";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { pgConnectionString } from "../src/lib/env-aliases";
 import { seed } from "../prisma/seed";
 
 async function main() {
   const url = process.env.DIRECT_URL || process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
-  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: pgConnectionString(url) }) });
   try {
     if (await prisma.settings.findUnique({ where: { id: 1 }, select: { id: true } })) {
       console.log("first-install: already set up, nothing to do.");
