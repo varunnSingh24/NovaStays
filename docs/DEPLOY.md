@@ -37,6 +37,14 @@ Five random secrets. No terminal needed: in any browser tab press F12 (or Cmd-Op
 const r=n=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n))));console.log(`ADMIN_SESSION_SECRET=${r(48)}\nBOOKING_SESSION_SECRET=${r(48)}\nPII_ENCRYPTION_KEY=${r(32)}\nCRON_SECRET=${r(32).replace(/[^A-Za-z0-9]/g,"")}\nRATE_LIMIT_SALT=${r(24)}`)
 ```
 
+**On a Mac, Terminal is easier** (Cmd-Space, "Terminal"), and gives the same five lines:
+
+```bash
+echo "ADMIN_SESSION_SECRET=$(openssl rand -base64 48)"; echo "BOOKING_SESSION_SECRET=$(openssl rand -base64 48)"; echo "PII_ENCRYPTION_KEY=$(openssl rand -base64 32)"; echo "CRON_SECRET=$(openssl rand -hex 32)"; echo "RATE_LIMIT_SALT=$(openssl rand -hex 24)"
+```
+
+(Safari only shows its console after Settings → Advanced → "Show features for web developers"; then Cmd-Option-C.)
+
 Copy the five lines into your password manager. They're made in your browser and never leave it. **Never change `PII_ENCRYPTION_KEY`** once guests have filled in Form C: it unlocks the stored passport numbers.
 
 ### 3. Vercel
