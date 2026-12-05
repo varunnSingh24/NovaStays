@@ -69,7 +69,7 @@ async function Results({ searchParams }: Props) {
                   <h2 className="display text-4xl">{u.name}</h2>
                   <p className="label tabular shrink-0 text-muted">From {formatINR(u.ratePlan!.baseNightlyPaise)} / night</p>
                 </div>
-                <p className="label text-muted/80">{[UNIT_TYPE_LABEL[u.type], `Up to ${u.maxGuests}`, u.view].filter(Boolean).join(" · ")}</p>
+                <p className="label text-muted">{[UNIT_TYPE_LABEL[u.type], `Up to ${u.maxGuests}`, u.view].filter(Boolean).join(" · ")}</p>
               </TransitionLink>
             </li>
           ))}

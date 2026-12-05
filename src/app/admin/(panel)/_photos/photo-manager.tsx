@@ -339,7 +339,7 @@ function Group({ category, ids, brand, children }: { category: Category; ids: st
       <SortableContext items={ids} strategy={rectSortingStrategy}>
         <ul ref={setNodeRef} className={cx("grid min-h-28 grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5", isOver && "outline outline-1 outline-accent/50")}>
           {children}
-          {ids.length === 0 ? <li className="col-span-full flex items-center text-small text-muted/70">Drag photos here</li> : null}
+          {ids.length === 0 ? <li className="col-span-full flex items-center text-small text-muted">Drag photos here</li> : null}
         </ul>
       </SortableContext>
     </section>

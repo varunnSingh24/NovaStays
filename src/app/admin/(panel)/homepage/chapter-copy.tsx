@@ -134,7 +134,7 @@ function LineList({
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="label mb-2 text-muted">{label}</legend>
-      {hint ? <p className="text-small text-muted/80">{hint}</p> : null}
+      {hint ? <p className="text-small text-muted">{hint}</p> : null}
       {lines.map((l, i) => (
         <div key={i} className="flex items-end gap-4">
           <TextInput id={`${id}-${i}`} label={`Line ${i + 1}`} value={l} maxLength={maxLength} className="flex-1"

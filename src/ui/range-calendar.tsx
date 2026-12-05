@@ -164,7 +164,7 @@ export function RangeCalendar({
                             onFocus={() => setHover(d)}
                             className={cx(
                               "tabular relative h-10 w-full text-small transition-colors",
-                              off ? "cursor-not-allowed text-muted/30 line-through decoration-muted/30" : "text-text hover:bg-accent-deep/10",
+                              off ? "cursor-not-allowed text-muted/40 line-through decoration-muted/40" : "text-text hover:bg-accent-deep/10",
                               inRange(d) && "bg-accent/15",
                               sel && "bg-accent text-base-raised hover:bg-accent-deep",
                               d === today && !sel && "underline decoration-accent underline-offset-4",

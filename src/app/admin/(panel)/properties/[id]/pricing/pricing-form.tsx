@@ -68,7 +68,7 @@ export function PricingForm({ unitId, initial, readOnly }: { unitId: string; ini
                 );
               })}
             </div>
-            <p className="text-small text-muted/80">The night of the day, e.g. Fri = Friday night.</p>
+            <p className="text-small text-muted">The night of the day, e.g. Fri = Friday night.</p>
           </fieldset>
           <NumberInput label="Minimum nights" min={1} value={p.minNights} error={errors.minNights} onValue={(n) => set("minNights", Math.max(1, Math.round(n ?? 1)))} />
           <NumberInput label="Maximum nights" min={1} value={p.maxNights} error={errors.maxNights} hint="Empty for no limit." onValue={(n) => set("maxNights", n == null ? null : Math.round(n))} />

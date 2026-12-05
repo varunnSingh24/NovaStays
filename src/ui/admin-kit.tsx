@@ -30,7 +30,7 @@ const STATUS_STYLE: Record<string, string> = {
   DRAFT: "border-muted/40 text-muted",
   PUBLISHED: "border-ok/60 text-ok",
   HIDDEN: "border-accent/60 text-accent",
-  ARCHIVED: "border-muted/30 text-muted/60",
+  ARCHIVED: "border-muted/30 text-muted",
   TRASH: "border-danger/60 text-danger",
   HELD: "border-muted/40 text-muted",
   CONFIRMED: "border-ok/60 text-ok",
@@ -82,7 +82,7 @@ function Frame({ id, label, hint, error, className, children }: Labelled & { id:
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-small text-muted/80">
+        <p id={`${id}-hint`} className="text-small text-muted">
           {hint}
         </p>
       ) : null}

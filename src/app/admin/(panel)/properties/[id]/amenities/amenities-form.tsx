@@ -56,7 +56,7 @@ export function AmenitiesForm({ unitId, initial, master: initialMaster }: { unit
                   <label key={a.id} className="flex cursor-pointer items-center gap-3 text-text">
                     <input type="checkbox" checked={on} onChange={() => toggle(a.id)} className="size-4 accent-[var(--uns-accent)]" />
                     <span className={cx(!on && "text-muted")}>{a.name}</span>
-                    {a.isCustom ? <span className="label text-[0.6rem] text-muted/70">custom</span> : null}
+                    {a.isCustom ? <span className="label text-[0.6rem] text-muted">custom</span> : null}
                   </label>
                 );
               })}

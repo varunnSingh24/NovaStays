@@ -49,7 +49,11 @@ async function load({ preview }: Visible) {
     }),
     db.settings.findUnique({ where: { id: 1 } }),
     db.review.findMany({ where: { published: true }, orderBy: { sortOrder: "asc" }, select: { id: true, quote: true, authorName: true, authorCity: true, stayedOn: true } }),
-    db.place.findMany({ where: { unitId: null }, orderBy: [{ travelMinutes: "asc" }] }),
+    // Site-wide places, plus each listed residence's own (added in its Location tab).
+    db.place.findMany({
+      where: { OR: [{ unitId: null }, { unit: { deletedAt: null, status: preview ? { in: ["PUBLISHED", "HIDDEN", "DRAFT"] } : "PUBLISHED" } }] },
+      orderBy: [{ travelMinutes: "asc" }, { sortOrder: "asc" }],
+    }),
     db.unit.count({ where: { deletedAt: null, status: { not: "ARCHIVED" } } }),
   ]);
   return { chapters, slots, units, settings, reviews, places, residenceCount };
@@ -111,6 +115,10 @@ function build(raw: Awaited<ReturnType<typeof load>>, { preview }: Visible) {
   const reserve = content("RESERVE");
   const neighbourhood = content("NEIGHBOURHOOD");
   const centre = listed.find((u) => u.lat != null && u.lng != null);
+  // Travel times are measured from one point, so show one set: the site-wide places
+  // if there are any, otherwise those of the residence the map is centred on.
+  const siteWide = raw.places.filter((p) => p.unitId === null);
+  const nearby = siteWide.length ? siteWide : raw.places.filter((p) => centre && p.unitId === centre.id);
 
   return {
     preview,
@@ -153,11 +161,11 @@ function build(raw: Awaited<ReturnType<typeof load>>, { preview }: Visible) {
     floorPlanTitle: publicText(content("FLOOR_PLAN").title, preview) ?? "Floor plan to space",
     floorPlanIntro: publicText(content("FLOOR_PLAN").intro, preview),
     neighbourhood: {
-      enabled: enabled("NEIGHBOURHOOD") && raw.places.length > 0 && Boolean(centre),
+      enabled: enabled("NEIGHBOURHOOD") && nearby.length > 0 && Boolean(centre),
       title: publicText(neighbourhood.title, preview) ?? "The Neighbourhood",
       intro: publicText(neighbourhood.intro, preview),
       centre: centre ? { lat: centre.lat!, lng: centre.lng! } : null,
-      places: raw.places.map((p) => ({ id: p.id, name: p.name, category: p.category, lat: Number(p.lat), lng: Number(p.lng), minutes: p.travelMinutes, mode: p.travelMode })),
+      places: nearby.map((p) => ({ id: p.id, name: p.name, category: p.category, lat: Number(p.lat), lng: Number(p.lng), minutes: p.travelMinutes, mode: p.travelMode })),
     },
     guestWords: {
       // Never generated: hidden entirely until real reviews are published.
