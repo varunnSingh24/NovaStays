@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { displayPhone, phoneFromInput } from "@/features/messaging/provider";
+import { EMAIL_SENT_NOTE, LINK_NOTICES, signInLinkTo } from "@/features/auth/sign-in-link";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { cx } from "@/ui/primitives";
 import { OtpForm } from "@/ui/otp-form";
@@ -17,9 +18,15 @@ export function GuestLogin() {
   const [method, setMethod] = useState<"email" | "whatsapp">("email");
   // Full page load after sign-in so the server renders with the new session.
   const done = () => window.location.assign(safeNext(params.get("next")));
+  const notice = LINK_NOTICES[params.get("reason") ?? ""];
 
   return (
     <div className="flex flex-col gap-10">
+      {notice ? (
+        <p role="status" className="border-l border-accent pl-4 text-small text-muted">
+          {notice}
+        </p>
+      ) : null}
       <div role="tablist" aria-label="Sign-in method" className="flex gap-8 border-b border-base-line">
         {(["email", "whatsapp"] as const).map((m) => (
           <button
@@ -43,8 +50,12 @@ export function GuestLogin() {
           key="email"
           identifierLabel="Email"
           identifierType="email"
+          sentNote={EMAIL_SENT_NOTE}
           send={async (email) => {
-            const { error } = await supabaseBrowser().auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+            const { error } = await supabaseBrowser().auth.signInWithOtp({
+              email,
+              options: { shouldCreateUser: true, emailRedirectTo: signInLinkTo(safeNext(params.get("next"))) },
+            });
             return error ? (error.status === 429 ? "Too many attempts. Wait a minute and try again." : "We couldn't send a code to that address.") : null;
           }}
           verify={async (email, token) => {

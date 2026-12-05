@@ -29,7 +29,7 @@ Prices change: check each pricing page.
 
 ### 1. Supabase (15 minutes)
 1. supabase.com → **New project**. Region: **Mumbai (ap-south-1)**. Save the database password in your password manager.
-2. Follow [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) **step 4** (sign-in by emailed code: the email templates) and **step 6** (two-step verification). Everything else in that guide is covered below without a terminal: the tables are created by the first deploy, and phone sign-in is step 6 here.
+2. Follow [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) **step 4** (email sign-in: the Site URL and Redirect URLs now; your own sender and the code templates when you have one) and **step 6** (two-step verification). Everything else in that guide is covered below without a terminal: the tables are created by the first deploy, and phone sign-in is step 6 here.
 
 ### 2. Secrets
 Five random secrets. No terminal needed: in any browser tab press F12 (or Cmd-Option-J on a Mac), open **Console**, paste this and press Enter (Chrome may first ask you to type `allow pasting`):
@@ -90,14 +90,15 @@ MESSAGING_PROVIDER=console
 4. **Deploy.** The first build takes a few minutes.
 
 ### 4. Your owner account
-1. Open `https://<your-site>/account/login` and sign in with your email. Use the same email as your Supabase account: until you connect Resend (step 7), Supabase only emails members of your Supabase organisation.
-2. Supabase → **SQL Editor**, run (with your email):
+1. Supabase → **Authentication → URL Configuration**: set **Site URL** to `https://<your-site>` and add `https://<your-site>/auth/callback` under **Redirect URLs**.
+2. Open `https://<your-site>/account/login` and sign in with your email: type the code, or open the link in the email in the same browser. Use the same email as your Supabase account: until you connect your own sender (step 7), Supabase only emails members of your Supabase organisation.
+3. Supabase → **SQL Editor**, run (with your email):
 
 ```sql
 update "Profile" set role = 'OWNER', "mfaRequired" = true where email = 'you@example.com';
 ```
 
-3. Open `https://<your-site>/admin/login`, sign in again, and scan the QR code with an authenticator app (Google Authenticator, 1Password, Authy). You're in the admin.
+4. Open `https://<your-site>/admin/login`, sign in again, and scan the QR code with an authenticator app (Google Authenticator, 1Password, Authy). You're in the admin.
 
 ### 5. Razorpay test mode
 1. **Account & Settings → Payment capture**: automatic.
@@ -174,7 +175,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://<your-site>/api/health
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | from Cloudflare |
 
 3. In Supabase:
-   - **Authentication → URL Configuration**: Site URL set to your domain.
+   - **Authentication → URL Configuration**: Site URL set to your domain, and `https://yourdomain.com/auth/callback` added to Redirect URLs.
    - **Hooks → Send SMS**: URL set to `https://yourdomain.com/api/auth/send-otp-hook`.
 4. Redeploy. `NEXT_PUBLIC_` values are fixed when the site builds, so a redeploy is needed.
 5. From your computer, with the production variables pulled (`vercel env pull .env.production.local`):

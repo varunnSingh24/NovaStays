@@ -22,15 +22,17 @@ npm run db:seed
 ```
 This applies three migrations: the tables, the booking-integrity rules, and the storage buckets and policies. It then seeds the 11 placeholder residences.
 
-## 4. Email sign-in codes
+## 4. Email sign-in (code or link)
 1. **Authentication → Sign In / Providers → Email**: enabled, **Confirm email** on.
-2. **Authentication → Emails → SMTP settings**: turn on custom SMTP using Resend (`smtp.resend.com`, port 465, user `resend`, password = your Resend API key). Supabase's built-in mailer only sends a few emails an hour.
-3. **Authentication → Emails → Templates**: in both **Magic link** and **Confirm signup**, replace the body with a code, because the site asks for the code, not a link:
+2. **Authentication → URL Configuration**: **Site URL** = your site (`https://<your-domain>`). Under **Redirect URLs** add `https://<your-domain>/auth/callback` (and `http://localhost:3000/**` for development). This is where the link in a sign-in email comes back to.
+3. That's enough to sign in. With Supabase's own mailer, the email has a **link**: open it in the same browser you asked from and you're signed in. It only reaches members of your Supabase organisation, a few emails an hour.
+4. **To email guests**, connect your own sender: **Authentication → Emails → SMTP settings** (Supabase only lets you edit the templates once this is on). With your own domain, use Resend: host `smtp.resend.com`, port 465, user `resend`, password = your Resend API key, sender `login@<your-domain>`. Without a domain, a Gmail address works too: host `smtp.gmail.com`, port 465, your address as user and sender, and a Google app password.
+5. **Authentication → Emails → Templates**: in both **Magic link or OTP** and **Confirm sign up**, put a code in the email as well, so people on a phone can type it in another browser:
    ```html
    <p>Your Urban Nova Stays code is <strong>{{ .Token }}</strong></p>
+   <p>Or <a href="{{ .ConfirmationURL }}">sign in with this link</a> in the browser you asked from.</p>
    <p>It expires in 10 minutes. If you didn't ask for it, ignore this email.</p>
    ```
-4. **Authentication → URL Configuration**: Site URL = your domain. Add `http://localhost:3000/**` to redirect URLs for development.
 
 ## 5. Phone sign-in over WhatsApp (no SMS/DLT needed)
 1. **Authentication → Sign In / Providers → Phone**: enable it. You don't need an SMS provider, because the hook replaces it.

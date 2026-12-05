@@ -10,6 +10,7 @@ applyEnvAliases();
  *   1. Refreshes the Supabase session cookie (keeps sign-ins alive).
  *   2. Sends visitors with no session to the right login page.
  *   3. Enforces the admin idle timeout.
+ *   4. Forwards a sign-in link that landed on the home page to /auth/callback.
  *
  * This is a convenience layer, NOT the security boundary. Every admin page,
  * Server Function and route handler calls requireAdmin() itself, because a
@@ -20,6 +21,14 @@ const PUBLIC_ADMIN_PATHS = ["/admin/login"];
 const PUBLIC_ACCOUNT_PATHS = ["/account/login"];
 
 export async function proxy(request: NextRequest) {
+  // A sign-in link that Supabase sent to the Site URL (when /auth/callback isn't
+  // in its Redirect URLs) arrives as /?code=…: finish signing in there.
+  if (request.nextUrl.pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const to = new URL("/auth/callback", request.url);
+    to.searchParams.set("code", request.nextUrl.searchParams.get("code")!);
+    return NextResponse.redirect(to);
+  }
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) {
@@ -92,5 +101,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/account/:path*"],
+  matcher: ["/admin/:path*", "/account/:path*", { source: "/", has: [{ type: "query", key: "code" }] }],
 };
