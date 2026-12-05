@@ -7,9 +7,10 @@ import { photoSrc } from "@/features/photos/keys";
 import { UNIT_TYPE_LABEL } from "@/features/units/labels";
 import { formatINR } from "@/lib/money";
 import { NovaImage } from "@/ui/nova-image";
-import { SectionLabel, cx } from "@/ui/primitives";
+import { Rise, SectionLabel, cx } from "@/ui/primitives";
 import { useWebGLScene } from "../canvas/registry";
 import { useExperience } from "../core/experience";
+import { entrances } from "../core/entrances";
 import { sectionTint, useChapterMotion } from "../core/use-motion";
 import { useMorphTo } from "../transitions/morph";
 
@@ -159,10 +160,23 @@ export function Collection({ index, title, intro, units }: { index: number; titl
           scrub: true,
           onUpdate: (self) => (state.current.progress = self.progress),
         });
-        gsap.from("[data-ribbon-panel] > *", { autoAlpha: 0, y: 24, stagger: 0.08, duration: 1.2, scrollTrigger: { trigger: "[data-pin]", start: "top 70%" } });
+        gsap.from("[data-ribbon-panel] > *", { opacity: 0, y: 24, stagger: 0.08, duration: 1.2, scrollTrigger: { trigger: "[data-pin]", start: "top 70%" } });
+        entrances(gsap);
         return;
       }
-      if (mode !== "track") return;
+      if (mode === "flow") {
+        // Phones: each photo opens upward in turn as the strip comes in, settling from a slight zoom.
+        const media = gsap.utils.toArray<HTMLElement>("[data-card-media]");
+        const at = { trigger: track.current, start: "top 85%", once: true };
+        gsap.fromTo(media, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, stagger: 0.12, ease: "expo.out", clearProps: "clipPath", scrollTrigger: at });
+        // The wrapper, not the <img>: the image has its own hover transition.
+        gsap.from(media.map((m) => m.firstElementChild).filter(Boolean), { scale: 1.18, duration: 1.8, stagger: 0.12, ease: "expo.out", scrollTrigger: at });
+        gsap.from("[data-card-text]", { opacity: 0, y: 16, duration: 1, stagger: 0.12, delay: 0.3, ease: "expo.out", scrollTrigger: at });
+      }
+      if (mode !== "track") {
+        entrances(gsap);
+        return;
+      }
       const cards = gsap.utils.toArray<HTMLElement>("[data-card]");
       const distance = () => Math.max(0, track.current!.scrollWidth - window.innerWidth + window.innerWidth * 0.08);
       const tween = gsap.to(track.current, {
@@ -176,7 +190,8 @@ export function Collection({ index, title, intro, units }: { index: number; titl
           scrollTrigger: { trigger: card, containerAnimation: tween, start: "left right", end: "right left", scrub: true },
         });
       });
-      gsap.from(cards, { autoAlpha: 0, y: 60, duration: 1.4, stagger: 0.08, scrollTrigger: { trigger: "[data-pin]", start: "top 70%" } });
+      gsap.from(cards, { opacity: 0, y: 60, duration: 1.4, stagger: 0.08, scrollTrigger: { trigger: "[data-pin]", start: "top 70%" } });
+      entrances(gsap);
     },
     [mode],
   );
@@ -217,9 +232,9 @@ export function Collection({ index, title, intro, units }: { index: number; titl
         The Collection
       </SectionLabel>
       <h2 id="collection-title" className="display col-span-12 text-display-xl md:col-span-7">
-        {title}
+        <Rise>{title}</Rise>
       </h2>
-      {intro ? <p className="prose-body col-span-12 self-end text-muted md:col-span-4 md:col-start-9">{intro}</p> : null}
+      {intro ? <p data-fade="0.15" className="prose-body col-span-12 self-end text-muted md:col-span-4 md:col-start-9">{intro}</p> : null}
     </header>
   );
 
@@ -323,7 +338,7 @@ export function Collection({ index, title, intro, units }: { index: number; titl
                     </ViewTransition>
                   ) : null}
                 </div>
-                <div className="flex items-baseline justify-between gap-4">
+                <div data-card-text className="flex items-baseline justify-between gap-4">
                   <div className="flex items-baseline gap-4">
                     <span className="label tabular text-muted">{String(u.number).padStart(2, "0")}</span>
                     <h3 className="display text-3xl md:text-4xl">{u.name}</h3>

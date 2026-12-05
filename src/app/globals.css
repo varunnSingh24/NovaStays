@@ -269,3 +269,65 @@ html[data-tier="static"]::view-transition-new(*) { animation: none !important; }
   .glance-track { animation: none !important; }
   .glance-dup { display: none !important; }
 }
+
+/*
+ * Homepage reading progress: a hairline in the accent colour across the top
+ * that fills as you scroll. Driven by the browser's own scroll timeline (no
+ * script); where that isn't supported, or without motion, it isn't shown.
+ */
+.scroll-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  [data-tier="full"] .scroll-progress,
+  [data-tier="lite"] .scroll-progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 35;
+    height: 2px;
+    background: var(--uns-accent);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    pointer-events: none;
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes scroll-progress { to { transform: scaleX(1); } }
+
+/* The Arrival's "Scroll" cue: a short line with a drop of light running down it. */
+.scrollcue-line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 2.75rem;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--uns-muted) 35%, transparent);
+}
+.scrollcue-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--uns-text);
+  transform: translateY(-100%);
+}
+[data-tier="full"] .scrollcue-line::after,
+[data-tier="lite"] .scrollcue-line::after { animation: scrollcue 2.6s var(--ease-quiet) infinite; }
+@keyframes scrollcue {
+  0% { transform: translateY(-100%); }
+  55% { transform: translateY(0); }
+  100% { transform: translateY(100%); }
+}
+
+/* Text links that underline from the left on hover or keyboard focus. */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.5s var(--ease-quiet), color 0.3s var(--ease-quiet);
+}
+.link-draw:hover,
+.link-draw:focus-visible { background-size: 100% 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress, .scrollcue-line::after { animation: none !important; }
+  .scroll-progress { display: none !important; }
+}

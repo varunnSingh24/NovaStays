@@ -2,7 +2,8 @@
 
 import { useRef } from "react";
 import type { Homepage } from "@/features/homepage/data";
-import { SectionLabel } from "@/ui/primitives";
+import { Rise, SectionLabel } from "@/ui/primitives";
+import { entrances } from "../core/entrances";
 import { useChapterMotion } from "../core/use-motion";
 import { placeAround } from "../map-math";
 
@@ -32,16 +33,17 @@ export function Neighbourhood({ index, data }: { index: number; data: Data }) {
     gsap.utils.toArray<SVGGElement>("[data-pin]").forEach((pin, i) => {
       tl.from(pin.querySelector("[data-route]"), { attr: { "stroke-dashoffset": 1 }, duration: 0.6 }, i * 0.4)
         .from(pin.querySelector("[data-dot]"), { scale: 0, transformOrigin: "50% 50%", duration: 0.3, ease: "back.out(3)" }, i * 0.4 + 0.4)
-        .from(pin.querySelector("[data-tag]"), { autoAlpha: 0, x: -4, duration: 0.3 }, i * 0.4 + 0.5);
+        .from(pin.querySelector("[data-tag]"), { opacity: 0, x: -4, duration: 0.3 }, i * 0.4 + 0.5);
     });
+    entrances(gsap);
   });
 
   return (
     <section ref={root} id="neighbourhood" aria-labelledby="nb-title" className="grid-12 gap-y-12 py-[var(--spacing-section)]">
       <div className="col-span-12 flex flex-col gap-6 md:col-span-4">
         <SectionLabel index={index}>The Neighbourhood</SectionLabel>
-        <h2 id="nb-title" className="display text-display-lg">{data.title}</h2>
-        {data.intro ? <p className="prose-body text-muted">{data.intro}</p> : null}
+        <h2 id="nb-title" className="display text-display-lg"><Rise>{data.title}</Rise></h2>
+        {data.intro ? <p data-fade="0.15" className="prose-body text-muted">{data.intro}</p> : null}
         <ol className="mt-4 flex flex-col border-t border-base-line">
           {data.places.map((p) => (
             <li key={p.id} className="flex items-baseline justify-between gap-4 border-b border-base-line py-3">

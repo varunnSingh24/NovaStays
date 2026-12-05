@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { clock } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { SectionLabel } from "@/ui/primitives";
+import { entrances } from "../core/entrances";
 import { useChapterMotion } from "../core/use-motion";
 
 type Stat = {
@@ -58,7 +59,7 @@ export function AtAGlance({
 
   useChapterMotion(root, ({ gsap }) => {
     const trigger = { trigger: "[data-stats]", start: "top 82%" };
-    gsap.from("[data-stat]", { autoAlpha: 0, y: 32, duration: 1.1, stagger: 0.09, ease: "expo.out", scrollTrigger: trigger });
+    gsap.from("[data-stat]", { opacity: 0, y: 32, duration: 1.1, stagger: 0.09, ease: "expo.out", scrollTrigger: trigger });
     gsap.from("[data-stat-rule]", { scaleX: 0, transformOrigin: "0 50%", duration: 1.4, stagger: 0.09, ease: "expo.inOut", scrollTrigger: trigger });
 
     const counters = gsap.utils.toArray<HTMLElement>("[data-count]");
@@ -80,6 +81,7 @@ export function AtAGlance({
         },
       });
     }
+    entrances(gsap);
     // Whatever happens to the tweens, leave the real numbers showing.
     return () => counters.forEach((el) => (el.textContent = format(Number(el.dataset.count), el.dataset.format as "int" | "inr")));
   });

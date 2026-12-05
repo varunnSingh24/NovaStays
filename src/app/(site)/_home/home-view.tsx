@@ -24,6 +24,8 @@ export function HomeView({ data }: { data: HomeData }) {
   const next = () => ++n;
   return (
     <main>
+      {/* How far down the page you are: a hairline across the top (CSS only, motion tiers). */}
+      <div aria-hidden className="scroll-progress" />
       {data.preloader.enabled && !data.preview ? <Preloader hero={data.arrival.hero} fragments={data.preloader.fragments} /> : null}
       <Arrival headline={data.arrival.headline} kicker={data.arrival.kicker} hero={data.arrival.hero} preview={data.preview} />
       {data.manifesto.enabled ? <Manifesto index={next()} lines={data.manifesto.lines} background={data.manifesto.background} /> : null}

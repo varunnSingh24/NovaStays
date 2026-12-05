@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { SectionLabel, cx } from "@/ui/primitives";
+import { entrances } from "../core/entrances";
 import { useChapterMotion } from "../core/use-motion";
 
 const WORDS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
@@ -19,6 +20,7 @@ export function CollectionSoon({ index, title, count, contactable }: { index: nu
   useChapterMotion(root, ({ gsap }) => {
     gsap.from("[data-line] > span", { yPercent: 105, duration: 1.3, stagger: 0.08, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 70%" } });
     gsap.from("[data-frame]", { autoAlpha: 0, scale: 0.96, duration: 1.6, stagger: 0.12, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 70%" } });
+    entrances(gsap);
   });
 
   return (

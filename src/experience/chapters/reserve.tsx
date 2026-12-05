@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/dates";
 import { NovaImage } from "@/ui/nova-image";
 import { Button, SectionLabel, cx } from "@/ui/primitives";
 import { GuestStepper, RangeCalendar, type Range } from "@/ui/range-calendar";
+import { entrances } from "../core/entrances";
 import { useChapterMotion } from "../core/use-motion";
 
 const WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -39,10 +40,11 @@ export function Reserve({ index, line, background, maxGuests }: { index: number;
 
   useChapterMotion(root, ({ gsap }) => {
     gsap.from("[data-word]", {
-      yPercent: 100, autoAlpha: 0, duration: 1.2, stagger: 0.035, ease: "expo.out",
+      yPercent: 100, opacity: 0, duration: 1.2, stagger: 0.035, ease: "expo.out",
       scrollTrigger: { trigger: "[data-sentence]", start: "top 80%" },
     });
     gsap.fromTo("[data-bg] img", { scale: 1.08 }, { scale: 1, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom bottom", scrub: true } });
+    entrances(gsap);
   });
 
   const word = (text: string, key: string) => (

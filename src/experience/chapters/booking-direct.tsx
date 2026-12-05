@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { SectionLabel } from "@/ui/primitives";
+import { entrances } from "../core/entrances";
 import { useChapterMotion } from "../core/use-motion";
 
 /**
@@ -14,8 +15,9 @@ export function BookingDirect({ index, holdMinutes }: { index: number; holdMinut
 
   useChapterMotion(root, ({ gsap }) => {
     gsap.from("[data-title] > span > span", { yPercent: 105, duration: 1.3, stagger: 0.08, ease: "expo.out", scrollTrigger: { trigger: "[data-title]", start: "top 80%" } });
-    gsap.from("[data-step]", { autoAlpha: 0, y: 40, duration: 1.1, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: "[data-steps]", start: "top 80%" } });
+    gsap.from("[data-step]", { opacity: 0, y: 40, duration: 1.1, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: "[data-steps]", start: "top 80%" } });
     gsap.from("[data-rule]", { scaleX: 0, transformOrigin: "0 50%", duration: 1.4, stagger: 0.1, ease: "expo.inOut", scrollTrigger: { trigger: "[data-steps]", start: "top 80%" } });
+    entrances(gsap);
   });
 
   const steps = [

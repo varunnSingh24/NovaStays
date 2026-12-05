@@ -22,6 +22,9 @@ export function SiteFooter({ data }: { data: Homepage["footer"] }) {
       yPercent: 105, duration: 1.3, stagger: 0.05, ease: "expo.out",
       scrollTrigger: { trigger: "[data-wordmark]", start: "top 92%" },
     });
+    // The three columns fade up one after another.
+    gsap.from("[data-col]", { opacity: 0, y: 28, duration: 1.1, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: "[data-cols]", start: "top 88%", once: true } });
+    gsap.from("[data-cols] > hr", { scaleX: 0, transformOrigin: "0 50%", duration: 1.4, ease: "expo.inOut", scrollTrigger: { trigger: "[data-cols]", start: "top 90%", once: true } });
   });
 
   const wa = data.whatsapp?.replace(/[^\d]/g, "");
@@ -29,30 +32,30 @@ export function SiteFooter({ data }: { data: Homepage["footer"] }) {
 
   return (
     <footer ref={root} className="flex flex-col gap-16 overflow-hidden pt-[var(--spacing-section)]">
-      <div className="grid-12 gap-y-10">
+      <div data-cols className="grid-12 gap-y-10">
         <Hairline className="col-span-12" />
-        <div className="col-span-12 flex flex-col gap-3 md:col-span-4">
+        <div data-col className="col-span-12 flex flex-col gap-3 md:col-span-4">
           <p className="label text-muted">Stay</p>
-          <Link href="/stay" className="text-text hover:text-accent">Check availability</Link>
-          <Link href="/#collection" className="text-text hover:text-accent">The residences</Link>
-          <Link href="/account" className="text-text hover:text-accent">Your stays</Link>
+          <Link href="/stay" className="link-draw self-start text-text hover:text-accent">Check availability</Link>
+          <Link href="/#collection" className="link-draw self-start text-text hover:text-accent">The residences</Link>
+          <Link href="/account" className="link-draw self-start text-text hover:text-accent">Your stays</Link>
         </div>
         {/* Only once there's something to show: no empty "Contact" heading while Settings still need info. */}
         {data.address || data.phone || wa || data.email ? (
-        <address className="col-span-12 flex flex-col gap-3 not-italic md:col-span-4">
+        <address data-col className="col-span-12 flex flex-col gap-3 not-italic md:col-span-4">
           <p className="label text-muted">Contact</p>
           {data.address ? <p className="text-muted">{data.address}</p> : null}
-          {data.phone ? <a href={`tel:${data.phone.replace(/\s/g, "")}`} className="tabular text-text hover:text-accent">{data.phone}</a> : null}
-          {wa ? <a href={`https://wa.me/${wa}`} className="text-text hover:text-accent" rel="noreferrer" target="_blank">WhatsApp</a> : null}
-          {data.email ? <a href={`mailto:${data.email}`} className="text-text hover:text-accent">{data.email}</a> : null}
+          {data.phone ? <a href={`tel:${data.phone.replace(/\s/g, "")}`} className="link-draw tabular self-start text-text hover:text-accent">{data.phone}</a> : null}
+          {wa ? <a href={`https://wa.me/${wa}`} className="link-draw self-start text-text hover:text-accent" rel="noreferrer" target="_blank">WhatsApp</a> : null}
+          {data.email ? <a href={`mailto:${data.email}`} className="link-draw self-start text-text hover:text-accent">{data.email}</a> : null}
         </address>
         ) : (
           <div aria-hidden className="hidden md:col-span-4 md:block" />
         )}
-        <div className="col-span-12 flex flex-col gap-3 md:col-span-4">
+        <div data-col className="col-span-12 flex flex-col gap-3 md:col-span-4">
           <p className="label text-muted">Policies</p>
           {[["Terms", "/terms"], ["Privacy", "/privacy"], ["Cancellation & refunds", "/cancellation-refund"], ["House rules", "/house-rules"]].map(([l, h]) => (
-            <Link key={h} href={h} className="text-text hover:text-accent">{l}</Link>
+            <Link key={h} href={h} className="link-draw self-start text-text hover:text-accent">{l}</Link>
           ))}
           {social.length ? (
             <p className="mt-2 flex gap-5">

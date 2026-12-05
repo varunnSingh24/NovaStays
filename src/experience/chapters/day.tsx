@@ -7,6 +7,7 @@ import { NovaImage } from "@/ui/nova-image";
 import { SectionLabel } from "@/ui/primitives";
 import { useWebGLScene } from "../canvas/registry";
 import { theme } from "@/styles/theme.generated";
+import { entrances } from "../core/entrances";
 import { mix, useChapterMotion } from "../core/use-motion";
 
 type Moment = Homepage["day"]["moments"][number];
@@ -99,6 +100,7 @@ export function Day({ index, title, moments }: { index: number; title: string; m
     }
     const end = minutes(moments[n - 1].time);
     tl.to(clock, { m: end < t0 ? end + 1440 : end, duration: n - 1 + 0.6, onUpdate: setClock }, 0);
+    entrances(gsap);
   });
 
   return (

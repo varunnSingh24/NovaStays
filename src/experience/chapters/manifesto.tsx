@@ -4,6 +4,7 @@ import { useRef } from "react";
 import type { HomePhoto } from "@/features/homepage/data";
 import { photoSrc } from "@/features/photos/keys";
 import { SectionLabel } from "@/ui/primitives";
+import { entrances } from "../core/entrances";
 import { useChapterMotion } from "../core/use-motion";
 
 /**
@@ -24,6 +25,7 @@ export function Manifesto({ index, lines, background }: { index: number; lines: 
       scrollTrigger: { trigger: "[data-text]", start: "top 78%", end: "bottom 42%", scrub: true },
     });
     gsap.fromTo("[data-bg]", { yPercent: -8 }, { yPercent: 8, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
+    entrances(gsap);
   });
 
   return (

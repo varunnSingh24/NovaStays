@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import type { Homepage } from "@/features/homepage/data";
 import { SectionLabel } from "@/ui/primitives";
+import { entrances } from "../core/entrances";
 import { useChapterMotion } from "../core/use-motion";
 
 /**
@@ -41,6 +42,7 @@ export function GuestWords({ index, title, reviews }: { index: number; title: st
     root.current!.addEventListener("pointerleave", resume);
     root.current!.addEventListener("focusin", () => (target = 0));
     root.current!.addEventListener("focusout", resume);
+    entrances(gsap);
     return () => {
       gsap.ticker.remove(tick);
       st.kill();

@@ -3,7 +3,8 @@
 import { useRef } from "react";
 import type { Homepage } from "@/features/homepage/data";
 import { NovaImage } from "@/ui/nova-image";
-import { SectionLabel, cx } from "@/ui/primitives";
+import { Rise, SectionLabel, cx } from "@/ui/primitives";
+import { entrances } from "../core/entrances";
 import { sectionTint, useChapterMotion } from "../core/use-motion";
 
 type Data = Homepage["details"];
@@ -45,6 +46,7 @@ export function Details({ index, data }: { index: number; data: Data }) {
         onUpdate: () => (n.textContent = obj.v.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })),
       });
     });
+    entrances(gsap);
   });
 
   return (
@@ -53,9 +55,9 @@ export function Details({ index, data }: { index: number; data: Data }) {
         <div className="flex flex-col gap-8 md:sticky md:top-[18svh]">
           <SectionLabel index={index}>The Details</SectionLabel>
           <h2 id="details-title" className="display text-display-lg">
-            {data.title}
+            <Rise>{data.title}</Rise>
           </h2>
-          {data.intro ? <p className="prose-body text-muted">{data.intro}</p> : null}
+          {data.intro ? <p data-fade="0.15" className="prose-body text-muted">{data.intro}</p> : null}
           {data.facts.length ? (
             <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-base-line pt-8">
               {data.facts.map((f) => (

@@ -10,15 +10,28 @@ export function Hairline({ tone = "base", className }: { tone?: "base" | "text" 
   return <hr aria-hidden className={cx("h-px border-0", bg, className)} />;
 }
 
-/** "01 — The Arrival" */
-/** "02 —— The Collection". Pass as="h2" when it's the section's title. */
+/**
+ * "02 —— The Collection". Pass as="h2" when it's the section's title.
+ * The data-sl marks let homepage chapters animate it in (core/entrances).
+ */
 export function SectionLabel({ index, children, className, as: Tag = "p", id }: { index: number; children: ReactNode; className?: string; as?: "p" | "h2"; id?: string }) {
   return (
-    <Tag id={id} className={cx("label tabular flex items-baseline gap-3 text-muted", className)}>
-      <span className="text-text">{String(index).padStart(2, "0")}</span>
-      <span aria-hidden className="inline-block h-px w-8 translate-y-[-0.3em] bg-muted/60" />
-      <span>{children}</span>
+    <Tag id={id} data-sl className={cx("label tabular flex items-baseline gap-3 text-muted", className)}>
+      <span data-sl-n className="inline-block text-text">{String(index).padStart(2, "0")}</span>
+      <span aria-hidden data-sl-rule className="inline-block h-px w-8 translate-y-[-0.3em] bg-muted/60" />
+      <span data-sl-t className="inline-block">{children}</span>
     </Tag>
+  );
+}
+
+/** A title that rises from behind a mask as it scrolls in (core/entrances). Plain text without motion. */
+export function Rise({ children }: { children: ReactNode }) {
+  return (
+    <span className="block overflow-hidden pb-[0.08em]">
+      <span data-rise className="block">
+        {children}
+      </span>
+    </span>
   );
 }
 

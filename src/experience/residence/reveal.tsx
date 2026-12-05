@@ -24,7 +24,7 @@ export function Reveal({ children, className }: { children: ReactNode; className
       if (img) gsap.fromTo(img, { scale: 1.15 }, { scale: 1, duration: 2, ease: "expo.out", scrollTrigger: at(el) });
     });
     gsap.utils.toArray<HTMLElement>("[data-reveal=rise]").forEach((el) =>
-      gsap.from(el, { y: 40, autoAlpha: 0, duration: 1.2, ease: "expo.out", scrollTrigger: at(el) }),
+      gsap.from(el, { y: 40, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: at(el) }),
     );
   });
   return (

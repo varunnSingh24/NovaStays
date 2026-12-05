@@ -107,8 +107,9 @@ export function Arrival({ headline, kicker, hero, preview }: { headline: string[
           </h1>
         </div>
 
-        <p data-scrollcue aria-hidden className="label absolute right-[var(--spacing-margin)] bottom-[max(2.5rem,8svh)] z-10 hidden text-muted md:block">
+        <p data-scrollcue aria-hidden className="label absolute right-[var(--spacing-margin)] bottom-[max(2.5rem,8svh)] z-10 hidden flex-col items-center gap-3 text-muted md:flex">
           Scroll
+          <span className="scrollcue-line" />
         </p>
       </div>
     </section>

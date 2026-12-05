@@ -47,6 +47,20 @@ The tier can step **down** at runtime if frame time misses budget (P90 > 22 ms o
 
 The static tier uses opacity 0 → 1 over 200 ms.
 
+### Chapter entrances (added December 2026)
+Shared by every homepage chapter (`src/experience/core/entrances.ts`), so nothing between the big set pieces simply appears. Each plays once, as it reaches about 88% of the viewport:
+- **Section label:** the number lifts (0.9 s), its hairline draws left to right (1.1 s, `expo.inOut`), then the name slides in from the left (1 s).
+- **Titles** (`<Rise>`): rise from behind a mask, 1.3 s, `expo.out`.
+- **Intro lines** (`data-fade`): fade up 24 px, 1.1 s, a beat after the title.
+- **Collection on phones:** each photo opens upward in turn (clip-path, stagger 0.12 s) while it settles from 1.18× zoom; names and prices follow.
+- **Footer:** the hairline draws, then the three columns fade up one after another. Text links underline from the left on hover or keyboard focus.
+
+Text and links are faded with `opacity`, never `visibility`: screen readers and the keyboard reach them before the entrance has played.
+
+### Reading progress and scroll cue
+- A 2 px accent hairline across the top of the homepage fills as you scroll. It's the browser's own scroll timeline (`animation-timeline: scroll()`), so no script; where unsupported, and in the static tier, it isn't shown.
+- Under the Arrival's "Scroll" label, a drop of light runs down a short line every 2.6 s (CSS, motion tiers only).
+
 ### Booking dock
 - Appears once the hero has scrolled out (`ScrollTrigger` on 01 end). A pill labelled `Check availability` sits bottom-centre, 1 px brass hairline on ink at 80% with a backdrop blur of 0. (No glass: the brief rules it out.)
 - On tap, Motion `layoutId` morphs the pill into a panel with a range calendar + guest stepper + `See residences`. The search goes to `/stay?from&to&guests`.

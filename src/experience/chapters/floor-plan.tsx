@@ -4,9 +4,10 @@ import { useMemo, useRef, useState } from "react";
 import type { getFeaturedFloorPlan } from "@/features/homepage/data";
 import { Dialog } from "@/ui/dialog";
 import { NovaImage } from "@/ui/nova-image";
-import { SectionLabel } from "@/ui/primitives";
+import { Rise, SectionLabel } from "@/ui/primitives";
 import { TransitionLink } from "../transitions/curtain";
 import { useWebGLScene } from "../canvas/registry";
+import { entrances } from "../core/entrances";
 import { useChapterMotion } from "../core/use-motion";
 
 type Plan = NonNullable<Awaited<ReturnType<typeof getFeaturedFloorPlan>>>;
@@ -62,6 +63,7 @@ export function FloorPlan({ index, title, intro, plan }: { index: number; title:
         .from("[data-room-label]", { autoAlpha: 0, y: 10, stagger: 0.05, duration: 0.3 }, "-=0.3")
         .from("[data-hotspot]", { scale: 0, autoAlpha: 0, stagger: 0.06, duration: 0.3, ease: "back.out(2)" }, "-=0.1");
     }
+    entrances(gsap);
   });
 
   return (
@@ -69,8 +71,8 @@ export function FloorPlan({ index, title, intro, plan }: { index: number; title:
       <div data-stage className="grid-12 min-h-[100svh] content-center gap-y-10 py-[var(--spacing-section)] motion:py-[8svh]">
         <div className="col-span-12 flex flex-col gap-6 md:col-span-4">
           <SectionLabel index={index}>Floor plan</SectionLabel>
-          <h2 id="fp-title" className="display text-display-lg">{title}</h2>
-          {intro ? <p className="prose-body text-muted">{intro}</p> : null}
+          <h2 id="fp-title" className="display text-display-lg"><Rise>{title}</Rise></h2>
+          {intro ? <p data-fade="0.15" className="prose-body text-muted">{intro}</p> : null}
           <TransitionLink href={`/residences/${plan.unitSlug}`} label={plan.unitName} className="label self-start text-accent hover:text-text" data-cursor="view">
             {plan.unitName} →
           </TransitionLink>
