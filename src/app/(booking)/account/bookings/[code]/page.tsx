@@ -100,7 +100,7 @@ function View({ b }: { b: MyBookingDetail }) {
               <h2 id="arrival" className="label text-muted">
                 Arrival
               </h2>
-              <dl className="grid grid-cols-[8rem_1fr] gap-x-6 gap-y-3">
+              <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-6 gap-y-3 [overflow-wrap:anywhere]">
                 <dt className="text-muted">Check-in</dt>
                 <dd>From {clock(b.policy.checkInTime)}, {formatDate(b.checkIn, "weekday-long")}</dd>
                 <dt className="text-muted">Check-out</dt>

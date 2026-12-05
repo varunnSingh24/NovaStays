@@ -17,7 +17,10 @@ const SHOTS = process.argv[2];
   console.log("Properties list");
   await page.goto(BASE + "/admin/properties", { waitUntil: "networkidle" });
   const names = async () => page.locator("ol > li a.display").allInnerTexts();
-  ok((await names()).length === 11, "11 properties listed");
+  // Every property that isn't in Trash (the count comes from the database, so added test properties don't break it).
+  const { execFileSync } = require("node:child_process");
+  const live = Number(execFileSync("psql", [process.env.E2E_DB ?? "postgresql://postgres@localhost:55432/nova_dev", "-XAtc", `select count(*) from "Unit" where "deletedAt" is null`]).toString());
+  ok((await names()).length === live, `${live} properties listed`);
   await page.screenshot({ path: SHOTS + "/properties.png", fullPage: true });
 
   // Keyboard reorder (dnd-kit): focus the 3rd handle, lift, move up twice, drop.

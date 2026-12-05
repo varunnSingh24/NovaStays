@@ -11,6 +11,17 @@ import { addDays, isISODate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { bookingCode } from "./codes";
 import { isOverlap } from "./hold";
+import { phoneFromInput } from "@/features/messaging/provider";
+/** Accepts local Indian formats (98765 43210) as well as full international numbers. */
+const phoneInput = (v: string) => {
+  if (!v.trim()) return "";
+  try {
+    return phoneFromInput(v);
+  } catch {
+    return v.trim();
+  }
+};
+
 
 /**
  * Phone, walk-in and other bookings taken by an admin. They go straight to
@@ -29,7 +40,7 @@ export const manualSchema = z
     source: z.enum(["PHONE", "WALK_IN", "OTHER_MANUAL"]),
     fullName: z.string().trim().min(2, "The guest's name"),
     email: z.email().trim().toLowerCase().optional().or(z.literal("").transform(() => undefined)),
-    phone: z.string().trim().regex(/^\+[1-9]\d{7,14}$/, "International format, e.g. +919876543210").optional().or(z.literal("").transform(() => undefined)),
+    phone: z.string().optional().transform((v) => (v?.trim() ? phoneInput(v) : undefined)).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, "International format, e.g. +919876543210").optional()),
     nationality: z.string().length(2).default("IN"),
     agreedNightlyPaise: z.coerce.number().int().min(0).optional().nullable(),
     ignoreMinNights: z.boolean().default(false),

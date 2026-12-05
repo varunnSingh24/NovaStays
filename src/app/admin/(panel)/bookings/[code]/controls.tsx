@@ -227,7 +227,7 @@ export function FormCNumbers({ code }: { code: string }) {
   const { pending, act } = useAct();
   if (shown)
     return (
-      <dl className="grid grid-cols-[10rem_1fr] gap-2">
+      <dl className="grid grid-cols-[10rem_minmax(0,1fr)] gap-2 [overflow-wrap:anywhere]">
         <dt className="text-muted">Passport number</dt>
         <dd className="tabular select-all">{shown.passport}</dd>
         <dt className="text-muted">Visa number</dt>

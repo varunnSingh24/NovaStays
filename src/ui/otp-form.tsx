@@ -20,6 +20,7 @@ export function OtpForm({
   send,
   verify,
   onVerified,
+  display = (v) => v,
 }: {
   identifierLabel: string;
   identifierType: "email" | "tel";
@@ -28,6 +29,8 @@ export function OtpForm({
   send: (identifier: string) => Promise<string | null>; // returns error message or null
   verify: (identifier: string, code: string) => Promise<string | null>;
   onVerified: () => void;
+  /** How to show the address the code went to (e.g. a phone number tidied up). */
+  display?: (identifier: string) => string;
 }) {
   const [step, setStep] = useState<"identify" | "code">("identify");
   const [identifier, setIdentifier] = useState(initialIdentifier);
@@ -85,7 +88,7 @@ export function OtpForm({
   return (
     <form action={onVerify} className="flex flex-col gap-10" noValidate>
       <p className="text-muted">
-        We sent a code to <span className="text-text">{identifier}</span>.
+        We sent a code to <span className="text-text">{display(identifier)}</span>.
       </p>
       <Field
         name="code"

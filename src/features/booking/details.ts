@@ -9,6 +9,17 @@
  * of arrival). ID processing needs explicit consent (DPDP Act).
  */
 import { z } from "zod";
+import { phoneFromInput } from "@/features/messaging/provider";
+/** Accepts local Indian formats (98765 43210) as well as full international numbers. */
+const phoneInput = (v: string) => {
+  if (!v.trim()) return "";
+  try {
+    return phoneFromInput(v);
+  } catch {
+    return v.trim();
+  }
+};
+
 
 export * from "./details-rules";
 
@@ -18,7 +29,7 @@ const optional = (max: number) => z.string().trim().max(max).transform((v) => v 
 export const detailsSchema = z.object({
   fullName: text(120),
   email: z.email("Enter a valid email").max(160),
-  phone: z.string().trim().regex(/^\+[1-9]\d{7,14}$/, "Include the country code, e.g. +91 98765 43210"),
+  phone: z.string().transform(phoneInput).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, "Include the country code, e.g. +91 98765 43210")),
   addressLine: text(240),
   city: text(80),
   state: optional(80),

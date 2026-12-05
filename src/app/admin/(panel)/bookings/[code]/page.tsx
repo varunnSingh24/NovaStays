@@ -86,7 +86,7 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
       <div className="grid gap-12 lg:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-12">
           <Section id="guest" title="Guest">
-            <dl className="grid grid-cols-[9rem_1fr] gap-x-6 gap-y-2">
+            <dl className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-6 gap-y-2 [overflow-wrap:anywhere]">
               <dt className="text-muted">Email</dt>
               <dd>{g.email ? <a href={`mailto:${g.email}`} className="hover:text-accent">{g.email}</a> : "—"}</dd>
               <dt className="text-muted">Mobile</dt>
@@ -137,7 +137,7 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
                 <p className="text-accent">Submit on indianfrro.gov.in within 24 hours of arrival{b.formCDue ? `: by ${dt(b.formCDue)}` : ""}.</p>
               )}
               {b.formC ? (
-                <dl className="grid grid-cols-[12rem_1fr] gap-x-6 gap-y-2 text-small">
+                <dl className="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)] gap-x-6 gap-y-2 text-small [overflow-wrap:anywhere]">
                   {(
                     [
                       ["Surname", b.formC.surname],

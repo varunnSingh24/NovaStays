@@ -47,8 +47,9 @@ describe("form validation", () => {
     expect(r.state).toBeNull();
     expect(r.specialRequests).toBeNull();
   });
-  it("needs E.164 phones and explicit consent", () => {
-    expect(detailsSchema.safeParse({ ...good, phone: "98765 43210" }).success).toBe(false);
+  it("stores phones as E.164 (local Indian formats accepted) and needs explicit consent", () => {
+    expect(detailsSchema.parse({ ...good, phone: "98765 43210" }).phone).toBe("+919876543210");
+    expect(detailsSchema.safeParse({ ...good, phone: "12345" }).success).toBe(false);
     expect(detailsSchema.safeParse({ ...good, idConsent: false }).success).toBe(false);
   });
   it("Form C: passport number shape and dates", () => {

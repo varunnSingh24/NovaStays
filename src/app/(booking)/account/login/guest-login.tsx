@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { toE164 } from "@/features/messaging/provider";
+import { displayPhone, phoneFromInput } from "@/features/messaging/provider";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { cx } from "@/ui/primitives";
 import { OtpForm } from "@/ui/otp-form";
@@ -63,7 +63,7 @@ export function GuestLogin() {
           send={async (raw) => {
             let phone: string;
             try {
-              phone = toE164(raw);
+              phone = phoneFromInput(raw);
             } catch {
               return "Enter the number with its country code, e.g. +91 98765 43210.";
             }
@@ -71,10 +71,17 @@ export function GuestLogin() {
             return error ? error.message || "We couldn't send a code on WhatsApp. Try email instead." : null;
           }}
           verify={async (raw, token) => {
-            const { error } = await supabaseBrowser().auth.verifyOtp({ phone: toE164(raw), token, type: "sms" });
+            const { error } = await supabaseBrowser().auth.verifyOtp({ phone: phoneFromInput(raw), token, type: "sms" });
             return error ? "That code didn't work. Check it, or request a new one." : null;
           }}
           onVerified={done}
+          display={(raw) => {
+            try {
+              return displayPhone(phoneFromInput(raw));
+            } catch {
+              return raw;
+            }
+          }}
         />
       )}
     </div>

@@ -197,6 +197,7 @@ describe("rounding and limits", () => {
     expect(quote({ ...base, from: "2027-01-04", to: "2027-01-10", rates: plan({ maxNights: 5 }) })).toMatchObject({ ok: false, reason: "MAX_NIGHTS", maxNights: 5 });
     expect(quote({ ...base, from: "2027-01-05", to: "2027-01-05", rates: plan() })).toMatchObject({ ok: false, reason: "INVALID_DATES" });
     expect(quote({ ...base, from: "2027-01-05", to: "2027-01-04", rates: plan() })).toMatchObject({ ok: false, reason: "INVALID_DATES" });
+    expect(quote({ ...base, from: "2027-01-05", to: "2028-02-05", rates: plan() })).toMatchObject({ ok: false, reason: "MAX_NIGHTS", maxNights: 365 });
     expect(quote({ ...base, from: "2027-01-04", to: "2027-01-05", rates: plan({ baseNightlyPaise: 0 }) })).toMatchObject({ ok: false, reason: "NO_RATE" });
     expect(quote({ ...base, taxes: [], from: "2027-01-04", to: "2027-01-05", rates: plan() })).toMatchObject({ ok: false, reason: "NO_TAX_RULE" });
   });

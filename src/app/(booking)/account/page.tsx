@@ -4,6 +4,7 @@ import { myBookings, type MyBooking } from "@/features/account/bookings";
 import { signOutGuest } from "@/features/auth/actions";
 import { requireGuest } from "@/features/auth/guards";
 import { formatDate } from "@/lib/dates";
+import { displayPhone } from "@/features/messaging/provider";
 import { formatINR } from "@/lib/money";
 import { NovaImage } from "@/ui/nova-image";
 import { Button, Hairline, SectionLabel, Wordmark } from "@/ui/primitives";
@@ -36,7 +37,7 @@ export default async function AccountPage() {
           <>
             <Hairline />
             <p className="text-muted">
-              Signed in as <span className="text-text">{guest.email ?? guest.phone}</span>. When you book, your stays, invoices and cancellations are here.{" "}
+              Signed in as <span className="text-text">{guest.email ?? (guest.phone ? displayPhone(guest.phone) : null)}</span>. When you book, your stays, invoices and cancellations are here.{" "}
               <Link href="/stay" className="text-text underline decoration-accent underline-offset-4">
                 See the residences
               </Link>
@@ -52,7 +53,7 @@ export default async function AccountPage() {
                 <List items={past} />
               </>
             ) : null}
-            <p className="text-small text-muted">Signed in as {guest.email ?? guest.phone}.</p>
+            <p className="text-small text-muted">Signed in as {guest.email ?? (guest.phone ? displayPhone(guest.phone) : null)}.</p>
           </>
         )}
       </section>

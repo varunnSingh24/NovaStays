@@ -1,12 +1,30 @@
 import { describe, expect, it, vi } from "vitest";
 import { MetaCloudProvider } from "@/features/messaging/meta-cloud";
-import { toE164 } from "@/features/messaging/provider";
+import { displayPhone, phoneFromInput, toE164 } from "@/features/messaging/provider";
 
 describe("toE164", () => {
   it("normalises common Indian and international formats", () => {
     expect(toE164("+91 98765-43210")).toBe("+919876543210");
     expect(toE164("919876543210")).toBe("+919876543210");
     expect(toE164("+44 (0)20 7946 0958".replace("(0)", ""))).toBe("+442079460958");
+  });
+  it("reads Indian mobiles typed without +91 as Indian, not as another country's code", () => {
+    expect(phoneFromInput("98765 43210")).toBe("+919876543210");
+    expect(phoneFromInput("098765-43210")).toBe("+919876543210");
+    expect(phoneFromInput("+91 098765 43210")).toBe("+919876543210");
+    expect(phoneFromInput("0091 98765 43210")).toBe("+919876543210");
+    expect(phoneFromInput("0044 20 7946 0958")).toBe("+442079460958");
+    expect(phoneFromInput("+1 415 555 0132")).toBe("+14155550132");
+    expect(phoneFromInput("+65 9123 4567")).toBe("+6591234567");
+  });
+  it("keeps numbers that already carry a country code as they are", () => {
+    // Supabase stores numbers without the +: a Singapore mobile must not become Indian.
+    expect(toE164("6591234567")).toBe("+6591234567");
+    expect(toE164("919876543210")).toBe("+919876543210");
+  });
+  it("shows numbers readably", () => {
+    expect(displayPhone("919876543210")).toBe("+91 98765 43210");
+    expect(displayPhone("+442079460958")).toBe("+442079460958");
   });
   it("rejects things that aren't phone numbers", () => {
     for (const bad of ["", "12345", "+0123456789", "hello"]) expect(() => toE164(bad)).toThrow();

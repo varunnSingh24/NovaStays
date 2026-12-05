@@ -166,7 +166,8 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 export function quote(input: { from: ISODate; to: ISODate; guests: number; rates: RatesInput; taxes: TaxSlab[]; coupon?: CouponInput | null }): Quote | QuoteError {
   const { from, to, guests, rates: r, taxes } = input;
   const nights = nightsBetween(from, to);
-  if (!(nights >= 1) || nights > 365) return { ok: false, reason: "INVALID_DATES", message: "Choose a check-out date after check-in." };
+  if (!(nights >= 1)) return { ok: false, reason: "INVALID_DATES", message: "Choose a check-out date after check-in." };
+  if (nights > 365) return { ok: false, reason: "MAX_NIGHTS", message: "Stays booked online are up to 365 nights. For longer, please contact us.", maxNights: 365 };
   if (!Number.isInteger(guests) || guests < 1 || guests > r.maxGuests)
     return { ok: false, reason: "TOO_MANY_GUESTS", message: `This residence sleeps up to ${plural(r.maxGuests, "guest")}.` };
   const minNights = minNightsFor(from, to, r);
