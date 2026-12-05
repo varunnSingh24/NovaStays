@@ -19,6 +19,7 @@ Do the test site first. It becomes the real site later by changing settings, not
 | [Resend](https://resend.com) | Emails (confirmations, sign-in codes) | Free up to a few thousand a month |
 | Meta WhatsApp Business | WhatsApp codes and messages | Pay per conversation; templates need Meta's approval |
 | A domain | Your address on the web | Any registrar |
+| [Sentry](https://sentry.io) (optional) | Emails you when something breaks on the site | Free plan is enough to start |
 
 Prices change: check each pricing page.
 
@@ -188,6 +189,7 @@ It lists anything missing or risky (test keys on the real site, the local gatewa
 - [ ] Make a real booking for one night at a small price you set for the test, pay with your own card or UPI, then cancel it. Check the confirmation and refund emails, the WhatsApp messages, the invoice and its credit note.
 - [ ] **Google Search Console**: add the domain and submit `https://yourdomain.com/sitemap.xml`.
 - [ ] An uptime monitor (UptimeRobot, Better Stack or similar) on `https://yourdomain.com/api/health`.
+- [ ] **Error alerts**: Sentry set up (see Error alerts below), with the alert filtered to the `production` environment.
 - [ ] If a residence is on Airbnb or Booking.com: **Admin → Calendar → Other channels**. Give them this site's link, and paste theirs.
 
 ### Every day
@@ -218,11 +220,48 @@ The daily runs in `vercel.json` can stay: running a job twice is harmless.
 
 - **Vercel Pro.** Change the schedules in `vercel.json` to `* * * * *` (run-jobs) and `*/10 * * * *` (reconcile).
 
+## Error alerts (Sentry)
+Optional, but worth it before real guests arrive: Sentry emails you when something breaks (a page crashes, a payment step fails, a message or refund gives up after its retries), with where it happened. The code is already in place; it stays off until you add the key.
+
+**What it sends.** The error, the page, the browser. Never guests' names, emails, phone numbers, cookies, form contents or calendar-feed links: they're removed on the site before anything is sent (`src/features/monitoring/scrub.ts`). Browser reports go through this site (`/api/monitoring`), so ad blockers don't hide them and the Content Security Policy stays as it is. The browser part (about 30 kB) only downloads after an error, so visitors who never hit one never load it.
+
+### Set it up (10 minutes)
+1. [sentry.io](https://sentry.io) → sign up. When it asks for a **data region**, pick EU or US (there's no India region; reports carry no personal details).
+2. **Create project** → platform **Next.js** → name it `urban-nova-stays`. Skip the setup wizard and the `npx` command it shows: that's already done here.
+3. **Settings → Projects → urban-nova-stays → Client Keys (DSN)**: copy the DSN (`https://…@….ingest.sentry.io/…`).
+4. **Vercel → your project → Settings → Environment Variables**: add `NEXT_PUBLIC_SENTRY_DSN` with that DSN, for Production (and Preview if you like). The DSN isn't a secret (it only allows sending reports), but keep it in Vercel rather than in the code.
+5. **Redeploy** (Deployments → ⋯ → Redeploy). `NEXT_PUBLIC_` values are fixed when the site builds.
+6. **Admin → Legal pages → Privacy**: add Sentry to "Who we share it with", for example: *Sentry (reports of website errors, with names, emails and phone numbers removed before they are sent)*. New sites get this in the starting draft; an existing site keeps its own text until you change it.
+
+### Alerts
+New projects come with an alert that emails you on every **new** issue (an error Sentry hasn't seen before). Check it in **Alerts**; if it's missing, **Create Alert → Issues → "A new issue is created" → Send a notification to: Member: you**. Two more worth adding:
+- **"The issue changes state from resolved to unresolved"**: a bug you marked fixed came back.
+- **"The issue is seen more than 10 times in 1 hour"**: something is failing for many guests at once.
+
+Reports carry an **environment**: `test-site` on the test site, `production` on the real site, `preview` on Vercel previews. Use the environment filter in Issues, or add "The event's environment is production" to an alert so the test site doesn't email you.
+
+Each report has a `where` tag saying which part of the site it came from: `payments.order`, `payments.verify`, `jobs`, `admin.<action>`, `auth.whatsapp-otp` and so on. Jobs that give up after their retries are grouped by type, so ten failed reminders are one issue, not ten.
+
+### Try it
+On your site, open the browser's developer console (Chrome: ⌥⌘J on a Mac, Ctrl+Shift+J on Windows) and paste:
+
+```js
+setTimeout(() => { throw new Error("Sentry test") })
+```
+
+Within a minute it appears in Sentry → **Issues**, and the new-issue email follows. Resolve it afterwards.
+
+### Optional: readable stack traces
+Without this, browser errors point into compressed code. To see your own file and line numbers, create an **organisation auth token** (Sentry → Settings → Auth Tokens), then add to Vercel: `SENTRY_AUTH_TOKEN` (mark it **Sensitive**), `SENTRY_ORG` (your organisation slug) and `SENTRY_PROJECT` (`urban-nova-stays`), and redeploy. Each build then uploads its source maps to Sentry and deletes them, so they're never public. It adds about 3 kB to every page.
+
+### Turning it off
+Delete `NEXT_PUBLIC_SENTRY_DSN` in Vercel and redeploy. Nothing is loaded or sent.
+
 ## If something goes wrong
 | Symptom | Where to look |
 |---|---|
 | A payment went through but the booking isn't confirmed | Razorpay → Webhooks → deliveries (the URL and secret must match). The 10-minute reconcile job catches it anyway. |
 | Emails or WhatsApp not arriving | The booking's Messages list in Admin shows the error; `/api/health` with the cron secret shows failed messages. |
 | Sign-in codes not arriving | Supabase → Authentication → Logs; for WhatsApp, the hook URL and secret. |
-| "Something went wrong" pages | Vercel → Logs; the page shows a reference that matches the log entry. |
+| "Something went wrong" pages | Sentry → Issues, if it's set up (see Error alerts). Otherwise Vercel → Logs; the page shows a reference that matches the log entry. |
 | A refund failed | Admin → the booking → Refunds → Retry (often the Razorpay balance was too low). |

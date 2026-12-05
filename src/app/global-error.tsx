@@ -1,9 +1,15 @@
 "use client";
 
+import { useEffect } from "react";
+import { reportClientError } from "@/features/monitoring/client";
 import { theme } from "@/styles/theme.generated";
 
 /** Last resort, when even the root layout failed: plain HTML, inline styles, no fonts to load. */
-export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
+export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
+  // An error with a digest happened on the server, which has already reported it.
+  useEffect(() => {
+    if (!(error instanceof Error && "digest" in error && error.digest)) reportClientError(error);
+  }, [error]);
   return (
     <html lang="en-IN">
       <body style={{ margin: 0, minHeight: "100dvh", display: "grid", placeItems: "center", background: theme.colours.base, color: theme.colours.text, fontFamily: theme.fonts.display }}>

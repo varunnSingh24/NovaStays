@@ -2,6 +2,7 @@ import { Webhook } from "standardwebhooks";
 import { z } from "zod";
 import type { MessagingProvider } from "@/features/messaging/provider";
 import { toE164 } from "@/features/messaging/provider";
+import { reportError } from "@/features/monitoring/report";
 
 /**
  * Supabase Auth "Send SMS" hook → WhatsApp.
@@ -59,7 +60,7 @@ export async function handleSendSmsHook(input: {
 
   const sent = await input.messaging.sendOtp(phone, parsed.data.sms.otp);
   if (!sent.ok) {
-    console.error("[send-otp-hook] WhatsApp send failed", { userId: parsed.data.user.id, error: sent.error });
+    reportError(new Error(`WhatsApp code not sent: ${sent.error}`), "auth.whatsapp-otp", { retryable: sent.retryable });
     return hookError(sent.retryable ? 503 : 502, "We couldn't send your code on WhatsApp. Please try email instead.");
   }
   return { status: 200, body: {} };

@@ -2,6 +2,7 @@ import "server-only";
 import { AuthError, assertAdmin } from "@/features/auth/guards";
 import type { AdminAction } from "@/features/auth/access";
 import { ActionError, type ActionResult } from "@/lib/action-result";
+import { reportError } from "@/features/monitoring/report";
 
 /**
  * Wrap an admin Server Action: check the session and role for `action`, run it,
@@ -18,7 +19,7 @@ export async function guarded<T extends object>(
   } catch (e) {
     if (e instanceof AuthError) return { ok: false, error: e.code === "ROLE_TOO_LOW" ? "Only the owner can do that." : "Your session has ended. Sign in again." };
     if (e instanceof ActionError) return { ok: false, error: e.message, ...e.extra };
-    console.error(`[${action}]`, e);
+    reportError(e, `admin.${action}`);
     return { ok: false, error: "Something went wrong. Nothing was changed." };
   }
 }

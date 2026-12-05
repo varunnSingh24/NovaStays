@@ -35,6 +35,8 @@
     "@react-email/render": "^2.3.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@sentry/browser": "11.16.0",
+    "@sentry/nextjs": "11.16.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "@tiptap/pm": "^3.35.1",

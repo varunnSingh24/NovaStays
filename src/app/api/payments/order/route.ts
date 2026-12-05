@@ -8,6 +8,7 @@ import { clientKey } from "@/lib/client-key";
 import { formatDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
+import { reportError } from "@/features/monitoring/report";
 
 const body = z.object({ code: z.string().max(20) });
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
       const order = await gateway().createOrder({ amountPaise: c.totalPaise, receipt: c.code, notes: { bookingId: c.id, code: c.code } });
       payment = await db.payment.create({ data: { bookingId: c.id, razorpayOrderId: order.id, amountPaise: order.amount, status: "CREATED" }, select: { razorpayOrderId: true } });
     } catch (e) {
-      console.error("[payments] order failed", e instanceof RazorpayError ? e.message : e);
+      reportError(e, "payments.order", { booking: c.code, gateway: e instanceof RazorpayError });
       return json({ ok: false, message: "We couldn't reach the payment provider. Try again in a moment." }, 502);
     }
   }

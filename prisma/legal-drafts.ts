@@ -73,7 +73,7 @@ We ask for your consent before you upload ID documents, and record when you gave
 - Booking, payment and invoice records are kept for as long as Indian tax and accounting law requires.
 
 ## Who we share it with
-Only these service providers, and only for the purposes above: Supabase (database, sign-in and file storage), Vercel (website hosting), Razorpay (payments), Resend (email), Meta (WhatsApp messages), Cloudflare (bot checks). Foreign nationals' Form C details are submitted to the Foreigners Regional Registration Office. We do not sell your data or use it for advertising.
+Only these service providers, and only for the purposes above: Supabase (database, sign-in and file storage), Vercel (website hosting), Razorpay (payments), Resend (email), Meta (WhatsApp messages), Cloudflare (bot checks), Sentry (reports of website errors, with names, emails and phone numbers removed before they are sent). Foreign nationals' Form C details are submitted to the Foreigners Regional Registration Office. We do not sell your data or use it for advertising.
 
 ## Cookies
 We use only the cookies the site needs to work: keeping you signed in, and remembering a hold you made in this browser. There are no advertising or tracking cookies, and no analytics that identify you.

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { applyEnvAliases } from "./src/lib/env-aliases";
 
 // Vercel's Supabase integration names → the site's names (build time, so browser code gets them too).
@@ -56,6 +57,8 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
+    // Which site an error report came from, so alerts can be limited to the live one.
+    NEXT_PUBLIC_SENTRY_ENVIRONMENT: process.env.TEST_SITE === "1" ? "test-site" : (process.env.VERCEL_ENV ?? "development"),
   },
   cacheComponents: true,
   partialPrefetching: true,
@@ -86,4 +89,26 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * Error alerts (src/features/monitoring). With SENTRY_AUTH_TOKEN, SENTRY_ORG and
+ * SENTRY_PROJECT set, the build uploads source maps so reports show the real
+ * code, then deletes them so they are never served. Without them, no source
+ * maps are made at all. Nothing is sent to Sentry about the build itself.
+ */
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  telemetry: false,
+  // Without a token there's nothing to upload, so no source maps and no debug IDs
+  // stamped into every chunk (about 3 kB on every page).
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN, deleteSourcemapsAfterUpload: true },
+  // Keep page code lean: no route list or release name in the browser bundles
+  // (the server knows the release; browser reports are grouped by stack trace).
+  routeManifestInjection: false,
+  release: { inject: false },
+  // The site has its own relay at /api/monitoring; don't generate another one on Vercel.
+  tunnelRoute: false,
+  suppressOnRouterTransitionStartWarning: true,
+});

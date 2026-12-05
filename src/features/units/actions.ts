@@ -14,6 +14,7 @@ import { processQueuedPhotos } from "@/features/photos/run";
 import { activeBookings, applyDraft, loadUnit, publishFacts, readDraft, renumber, slugAvailable, unitEditInclude, type ActiveBooking } from "./data";
 import { diffDraft, draftSchema, publishBlockers, slugify, type UnitDraft } from "./editable";
 import { revalidateUnit } from "./revalidate";
+import { reportError } from "@/features/monitoring/report";
 
 // ── plumbing ─────────────────────────────────────────────────────────────────
 
@@ -29,7 +30,7 @@ async function run<T extends object>(
       return { ok: false, error: e.code === "ROLE_TOO_LOW" ? "Only the owner can do that." : "Your session has ended. Sign in again." };
     }
     if (e instanceof ActionError) return { ok: false, error: e.message, ...e.extra };
-    console.error(`[units:${action ?? "action"}]`, e);
+    reportError(e, `units.${action ?? "action"}`);
     return { ok: false, error: "Something went wrong. Nothing was changed." };
   }
 }
@@ -318,8 +319,8 @@ export async function purgeUnit(unitId: string, typedName: string) {
       await audit(tx, admin, "unit.purge", { type: "Unit", id: unitId }, { name: unit.name, slug: unit.slug, photos: unit.photos.length });
     });
     // Files last: if this fails, the database is already consistent and the files are orphans, not dangling rows.
-    await storage().remove("originals", unit.photos.map((p) => p.originalKey)).catch((e) => console.error("[purge] originals", e));
-    if (variantKeys.length) await storage().remove("photos", variantKeys).catch((e) => console.error("[purge] variants", e));
+    await storage().remove("originals", unit.photos.map((p) => p.originalKey)).catch((e) => reportError(e, "purge.originals"));
+    if (variantKeys.length) await storage().remove("photos", variantKeys).catch((e) => reportError(e, "purge.variants"));
     revalidateUnit(unitId);
     return {};
   });

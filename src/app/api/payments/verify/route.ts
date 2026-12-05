@@ -7,6 +7,7 @@ import { settlePayment } from "@/features/payments/settle";
 import { clientKey } from "@/lib/client-key";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
+import { reportError } from "@/features/monitoring/report";
 
 const body = z.object({
   code: z.string().max(20),
@@ -41,11 +42,11 @@ export async function POST(request: Request) {
     const p = await gateway().fetchPayment(paymentId);
     if (p.order_id !== orderId) return json({ ok: false, message: "That payment isn't for this booking." }, 400);
     const r = await settlePayment(p);
-    after(() => runBookingJobs(30_000).catch((e) => console.error("[jobs]", e)));
+    after(() => runBookingJobs(30_000).catch((e) => reportError(e, "jobs")));
     return json({ ok: true, outcome: r.outcome, next: `/checkout/${code}` });
   } catch (e) {
     // Razorpay unreachable: the webhook or reconciliation will confirm it. The page shows "confirming".
-    console.error("[payments] verify fetch failed", e);
+    reportError(e, "payments.verify", { booking: code });
     return json({ ok: true, outcome: "pending", next: `/checkout/${code}` });
   }
 }

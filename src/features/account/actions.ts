@@ -8,6 +8,7 @@ import { isBookingCode } from "@/features/booking/codes";
 import { runBookingJobs } from "@/features/jobs/booking-jobs";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
+import { reportError } from "@/features/monitoring/report";
 
 export type CancelState = { ok: boolean; message: string } | null;
 
@@ -23,7 +24,7 @@ export async function cancelMyBooking(_prev: CancelState, form: FormData): Promi
 
   const r = await cancelBooking(b.id, { profileId: user.id, reason: "Cancelled by the guest online" });
   if (!r.ok) return { ok: false, message: r.message };
-  after(() => runBookingJobs(30_000).catch((e) => console.error("[jobs]", e)));
+  after(() => runBookingJobs(30_000).catch((e) => reportError(e, "jobs")));
   revalidatePath(`/account/bookings/${code}`);
   revalidatePath("/account");
   return { ok: true, message: "Cancelled." };

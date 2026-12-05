@@ -14,6 +14,7 @@ import { originalKey } from "./keys";
 import { CATEGORIES, TIMES } from "./meta";
 import { processQueuedPhotos } from "./run";
 import { acceptedByName } from "./sniff";
+import { reportError } from "@/features/monitoring/report";
 
 const MAX_BYTES = 50 * 1024 * 1024;
 
@@ -25,7 +26,7 @@ async function run<T extends object>(action: string, fn: (admin: AdminContext) =
     if (e instanceof AuthError) return { ok: false, error: e.code === "ROLE_TOO_LOW" ? "Only the owner can do that." : "Your session has ended. Sign in again." };
     if (e instanceof ActionError) return { ok: false, error: e.message, ...e.extra };
     if (e instanceof z.ZodError) return { ok: false, error: "That request wasn't valid." };
-    console.error(`[photos:${action}]`, e);
+    reportError(e, `photos.${action}`);
     return { ok: false, error: "Something went wrong. Nothing was changed." };
   }
 }
@@ -314,8 +315,8 @@ export async function purgePhoto(photoId: string) {
       await tx.photo.delete({ where: { id: photoId } });
       await audit(tx, admin, "photo.purge", { type: "Photo", id: photoId }, { originalName: photo.originalName });
     });
-    await storage().remove("originals", [photo.originalKey]).catch((e) => console.error("[purge photo]", e));
-    if (variants.length) await storage().remove("photos", variants).catch((e) => console.error("[purge photo]", e));
+    await storage().remove("originals", [photo.originalKey]).catch((e) => reportError(e, "purge.photo"));
+    if (variants.length) await storage().remove("photos", variants).catch((e) => reportError(e, "purge.photo"));
     return {};
   });
 }

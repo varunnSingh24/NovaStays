@@ -9,6 +9,7 @@
  */
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import type { JobType } from "@/generated/prisma/enums";
+import { reportError } from "@/features/monitoring/report";
 
 type Tx = Prisma.TransactionClient | PrismaClient;
 
@@ -110,6 +111,8 @@ export async function runJobs(
       const gaveUp = await fail(db, job, message, { permanent: opts.isPermanent?.(e) });
       if (gaveUp) {
         stats.failed++;
+        // Out of retries: this needs a person (it also shows in Admin → Overview).
+        reportError(new Error(`${job.type} job failed after ${job.attempts} attempts: ${message}`), "jobs", { type: job.type, attempts: job.attempts, jobId: job.id }, { fingerprint: ["job-gave-up", job.type] });
         await opts.onGiveUp?.(job, message);
       } else stats.retried++;
     }

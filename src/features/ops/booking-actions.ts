@@ -18,6 +18,7 @@ import { todayIST } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { storage } from "@/lib/storage";
+import { reportError } from "@/features/monitoring/report";
 
 const refresh = (code: string) => {
   revalidatePath(`/admin/bookings/${code}`);
@@ -25,7 +26,7 @@ const refresh = (code: string) => {
   revalidatePath("/admin/calendar");
   revalidatePath("/admin");
 };
-const runJobsSoon = () => after(() => runBookingJobs(30_000).catch((e) => console.error("[jobs]", e)));
+const runJobsSoon = () => after(() => runBookingJobs(30_000).catch((e) => reportError(e, "jobs")));
 
 async function find(code: string) {
   const b = await db.booking.findUnique({ where: { code }, select: { id: true, status: true, checkIn: true, checkOut: true, depositPaise: true } });
