@@ -9,9 +9,10 @@ import { BookingCard } from "@/experience/residence/booking-card";
 import { GalleryProvider, GalleryTrigger, type GalleryPhoto } from "@/experience/residence/gallery";
 import { MiniMap } from "@/experience/residence/mini-map";
 import { OtherResidences } from "@/experience/residence/other-residences";
+import { HeroMotion } from "@/experience/residence/hero-motion";
 import { PageTint, Reveal } from "@/experience/residence/reveal";
 import { NovaImage } from "@/ui/nova-image";
-import { Hairline, SectionLabel, cx } from "@/ui/primitives";
+import { Hairline, Rise, SectionLabel, cx } from "@/ui/primitives";
 import { RichText } from "@/ui/rich-text";
 import { businessFacts, JsonLd, residenceJsonLd } from "@/features/seo/jsonld";
 import { clock } from "@/lib/dates";
@@ -117,6 +118,8 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
     <GalleryProvider photos={gallery}>
       <PageTint colour={cover?.dominantColor ?? null} />
       <main className="pb-32 lg:pb-[var(--spacing-section)]">
+        {/* How far down the page you are (CSS only, motion tiers). */}
+        <div aria-hidden className="scroll-progress" />
         {preview ? (
           <div className="label sticky top-0 z-50 flex items-center justify-between gap-4 bg-accent px-[var(--spacing-margin)] py-2 text-base-raised">
             <span>Preview · {u.status.toLowerCase()} · unpublished changes included</span>
@@ -127,38 +130,47 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
         ) : null}
 
         {/* Hero. The same photo the Collection showed morphs into this frame (view transition). */}
-        <section aria-labelledby="residence-name" className="relative flex h-[100svh] min-h-[34rem] flex-col justify-end overflow-hidden" style={{ backgroundColor: cover?.dominantColor ?? undefined }}>
+        <HeroMotion labelledBy="residence-name" className="relative flex h-[100svh] min-h-[34rem] flex-col justify-end overflow-hidden" style={{ backgroundColor: cover?.dominantColor ?? undefined }}>
           {cover ? (
             <ViewTransition name={`residence-${u.id}`} share="residence-morph" default="none">
-              <div className="absolute inset-0">
-                <NovaImage photo={cover} sizes="100vw" priority className="h-full w-full" />
+              <div className="absolute inset-0 overflow-hidden">
+                <div data-hero-photo className="h-full w-full">
+                  <NovaImage photo={cover} sizes="100vw" priority className="h-full w-full" />
+                </div>
               </div>
             </ViewTransition>
           ) : null}
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-base via-base/35 to-base/10" />
-          <div className="grid-12 relative gap-y-6 pb-[max(2.5rem,6svh)]">
-            <p className="label col-span-12 flex items-center gap-4 text-text/80">
+          <div data-hero-words className="grid-12 relative gap-y-6 pb-[max(2.5rem,6svh)]">
+            <p data-hero-kicker className="label col-span-12 flex items-center gap-4 text-text/80">
               <span className="tabular">{String(u.number).padStart(2, "0")}</span>
-              <span className="h-px w-10 bg-text/40" aria-hidden />
+              <span data-hero-rule className="h-px w-10 bg-text/40" aria-hidden />
               <span>{UNIT_TYPE_LABEL[u.type]}</span>
             </p>
             <h1 id="residence-name" className="display col-span-12 text-[clamp(3.25rem,11vw,11rem)] leading-[0.86] tracking-[-0.03em]">
-              {u.name}
+              <span className="block overflow-hidden pb-[0.06em]">
+                <span data-hero-name className="block">
+                  {u.name}
+                </span>
+              </span>
             </h1>
-            <div className="col-span-12 flex flex-wrap items-end justify-between gap-6 border-t border-text/20 pt-5">
-              <ul className="label tabular flex flex-wrap gap-x-6 gap-y-2 text-text/85" aria-label="Key facts">
+            <div className="relative col-span-12 flex flex-wrap items-end justify-between gap-6 pt-5">
+              <span data-hero-line aria-hidden className="absolute inset-x-0 top-0 h-px bg-text/20" />
+              <ul data-hero-facts className="label tabular flex flex-wrap gap-x-6 gap-y-2 text-text/85" aria-label="Key facts">
                 {facts.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
               {gallery.length ? (
-                <GalleryTrigger index={0} className="label w-auto text-text underline-offset-[6px] hover:underline">
-                  All photos · {gallery.length}
-                </GalleryTrigger>
+                <span data-hero-more>
+                  <GalleryTrigger index={0} className="label w-auto text-text underline-offset-[6px] hover:underline">
+                    All photos · {gallery.length}
+                  </GalleryTrigger>
+                </span>
               ) : null}
             </div>
           </div>
-        </section>
+        </HeroMotion>
 
         <div className="grid-12 gap-y-16 pt-[var(--spacing-section)]">
           <Reveal className="col-span-12 flex flex-col gap-[var(--spacing-section)] lg:col-span-7">
@@ -172,7 +184,11 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
                     <NeedsInfo show={preview && flagged("tagline")} />
                   </p>
                 ) : null}
-                {known("story") && u.story ? <RichText doc={u.story} className="prose-body flex flex-col gap-4 text-body-lg text-muted" /> : null}
+                {known("story") && u.story ? (
+                  <div data-reveal="rise">
+                    <RichText doc={u.story} className="prose-body flex flex-col gap-4 text-body-lg text-muted" />
+                  </div>
+                ) : null}
                 {known("signatureFeature") && u.signatureFeature ? (
                   <p data-reveal="rise" className="border-l border-accent pl-5 text-text">
                     <span className="label mb-1 block text-accent">Signature</span>
@@ -196,9 +212,9 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
                 <SectionLabel as="h2" id="amenities-title" index={++section}>Amenities</SectionLabel>
                 <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
                   {amenityGroups.map(([group, items]) => (
-                    <div key={group} data-reveal="rise" className="flex flex-col gap-3">
+                    <div key={group} className="flex flex-col gap-3">
                       <h3 className="label text-muted">{group}</h3>
-                      <ul className="flex flex-col gap-1">
+                      <ul data-reveal="rows" className="flex flex-col gap-1">
                         {items.map((a) => (
                           <li key={a.name} className="display text-2xl leading-snug">
                             {a.name}
@@ -217,7 +233,7 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
               <section aria-labelledby="stay-title" className="flex flex-col gap-10">
                 <SectionLabel as="h2" id="stay-title" index={++section}>Your stay</SectionLabel>
                 {checkIn || checkOut ? (
-                  <dl className="grid grid-cols-2 gap-6 border-y border-base-line py-6">
+                  <dl data-reveal="rows" className="grid grid-cols-2 gap-6 border-y border-base-line py-6">
                     {checkIn ? (
                       <div>
                         <dt className="label text-muted">Check-in</dt>
@@ -239,9 +255,9 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
                       House rules
                       <NeedsInfo show={preview && flagged("houseRules")} />
                     </h3>
-                    <dl className="flex flex-col gap-5">
+                    <dl data-reveal="rows" className="flex flex-col gap-5">
                       {u.houseRules.map((r) => (
-                        <div key={r.title} data-reveal="rise">
+                        <div key={r.title}>
                           <dt className="text-text">{r.title}</dt>
                           <dd className="text-muted">{r.body}</dd>
                         </div>
@@ -254,7 +270,7 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
                   <div className="flex flex-col gap-4">
                     <h3 className="label text-muted">Cancellation</h3>
                     {u.cancellationSummary ? <p className="text-text">{u.cancellationSummary}</p> : null}
-                    <ol className="flex flex-col">
+                    <ol data-reveal="rows" className="flex flex-col">
                       {ladder.map((l) => (
                         <li key={l.when} className="flex items-baseline justify-between gap-6 border-b border-base-line py-3">
                           <span className="text-muted">{l.when}</span>
@@ -287,14 +303,16 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
         </div>
 
         {others.length ? (
-          <section aria-labelledby="others-title" className="flex flex-col gap-10 pt-[var(--spacing-section)]">
-            <Hairline className="mx-[var(--spacing-margin)]" />
-            <div className="grid-12">
-              <h2 id="others-title" className="display col-span-12 text-display-lg">
-                Other residences
-              </h2>
-            </div>
-            <OtherResidences items={others} />
+          <section aria-labelledby="others-title" className="pt-[var(--spacing-section)]">
+            <Reveal className="flex flex-col gap-10">
+              <Hairline className="mx-[var(--spacing-margin)]" />
+              <div className="grid-12">
+                <h2 id="others-title" className="display col-span-12 text-display-lg">
+                  <Rise>Other residences</Rise>
+                </h2>
+              </div>
+              <OtherResidences items={others} />
+            </Reveal>
           </section>
         ) : null}
       </main>

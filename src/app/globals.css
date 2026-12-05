@@ -331,3 +331,15 @@ html[data-tier="static"]::view-transition-new(*) { animation: none !important; }
   .scroll-progress, .scrollcue-line::after { animation: none !important; }
   .scroll-progress { display: none !important; }
 }
+
+/* Residence map: a ring that breathes out from the residence, every 3 s. */
+.mm-pulse { opacity: 0; transform-box: fill-box; transform-origin: center; }
+[data-tier="full"] .mm-pulse,
+[data-tier="lite"] .mm-pulse { animation: mm-pulse 3s var(--ease-quiet) infinite; }
+@keyframes mm-pulse {
+  0% { opacity: 0.6; transform: scale(1); }
+  100% { opacity: 0; transform: scale(3.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-pulse { animation: none !important; }
+}

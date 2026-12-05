@@ -197,4 +197,12 @@ No WebGL in this chapter. It gives the GPU a rest between 04 and 06.
 - The hero arrives from the Collection hand-off, or rises with the curtain. The name is set at 12vw, with a hairline facts row below (`4 guests · 2 beds · 2 baths · 1,180 sq ft · City view`).
 - Room chapters alternate full-bleed, offset pairs and tall/wide contrasts, with image entrances rotated (see site-wide).
 - The booking card is sticky on desktop and a bottom sheet on mobile. Motion here is limited to Motion micro-interactions, because this page is the fast lane.
+- **Hero, arriving** (`residence/hero-motion.tsx`, added December 2026): after a 0.35 s beat (so a photo morphing in from the Collection lands first), the number and type slide in and their hairline draws, the name rises from behind its mask (1.4 s), the facts rule draws, then the facts and "All photos" fade up in turn.
+- **Hero, leaving** (scrubbed): the photo drifts down 14% (8% on lite) and zooms to 1.08×; the words lift 30% and fade out by the time the hero is 70% gone.
+- **Sections** (`residence/reveal.tsx`): the homepage's shared label entrance on every section; the story fades up; check-in and check-out, house rules, the cancellation ladder and each amenity group's names step in row by row (`data-reveal="rows"`, 0.07 s apart). A photo's hover zoom is switched off while its entrance zoom plays, so the two never fight.
+- **Around the residence**: the map draws itself as it scrolls in. Distance rings expand, a line runs out to each place, the dots pop in and the names appear; a soft ring breathes out from the residence every 3 s (CSS). The list beside it steps in row by row.
+- **Other residences**: the title rises, the photos open upward one after another (0.12 s apart).
+- **Reading progress**: the same top hairline as the homepage.
+- The booking card itself doesn't animate in: prices never move once shown.
+- Static tier and reduced motion: none of the above. Text only ever fades with opacity, so it is in the accessibility tree before it plays.
 - **Gallery** (fullscreen): drag or swipe with inertia, pinch-zoom (up to 3×, with pan bounds), arrow keys, Esc, a thumbnail strip, room labels, and a `07 / 24` counter. Focus is trapped and restored on close.

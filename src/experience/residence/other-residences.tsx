@@ -50,10 +50,11 @@ export function OtherResidences({ items }: { items: OtherResidence[] }) {
         data-lenis-prevent-horizontal
         className="flex snap-x snap-mandatory scroll-px-[var(--spacing-margin)] gap-6 overflow-x-auto px-[var(--spacing-margin)] pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {items.map((r) => (
+        {items.map((r, i) => (
           <li key={r.id} className="w-[78vw] shrink-0 snap-start sm:w-[44vw] lg:w-[28vw]">
             <Link href={`/residences/${r.slug}`} data-cursor="view" draggable={false} className="group flex flex-col gap-4 outline-offset-8">
-              <div className="relative aspect-[4/5] overflow-hidden" style={{ backgroundColor: r.cover?.dominantColor ?? "var(--uns-base-raised)" }}>
+              {/* Photos side by side open one after another (Reveal, on the page). */}
+              <div data-reveal="mask" data-delay={Math.min(i, 3) * 0.12} className="relative aspect-[4/5] overflow-hidden" style={{ backgroundColor: r.cover?.dominantColor ?? "var(--uns-base-raised)" }}>
                 {r.cover ? (
                   <ViewTransition name={`residence-${r.id}`} share="residence-morph" default="none">
                     <div className="absolute inset-0">
