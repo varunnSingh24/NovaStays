@@ -15,7 +15,7 @@ if (!url) {
   console.error(
     `\n✗ No database address${where}: DIRECT_URL and DATABASE_URL are both missing or empty.\n` +
       "  On Vercel: Settings → Environment Variables. Add both, with values, ticking Production and Preview, then redeploy.\n" +
-      `  Variables this build can see that look related: ${Object.keys(process.env).filter((k) => /DATABASE|DIRECT|SUPABASE|POSTGRES/i.test(k)).join(", ") || "none"}\n`,
+      `  Variables this build can see that look related: ${Object.keys(process.env).filter((k) => /^(DATABASE_URL|DIRECT_URL|POSTGRES_\w+|\w*SUPABASE\w*)$/.test(k)).join(", ") || "none"}\n`,
   );
 }
 
