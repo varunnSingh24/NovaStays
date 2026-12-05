@@ -77,7 +77,7 @@ export function PhotoEditor({
         {ready ? (
           <FocalPicker photo={p} focal={{ x: p.focalX, y: p.focalY }} onChange={(f) => save({ focalX: f.x, focalY: f.y })} />
         ) : (
-          <p className="text-stone">{p.status === "FAILED" ? p.error : "Still processing. You can edit the details meanwhile."}</p>
+          <p className="text-muted">{p.status === "FAILED" ? p.error : "Still processing. You can edit the details meanwhile."}</p>
         )}
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -101,15 +101,15 @@ export function PhotoEditor({
             hint="Describes the photo for screen readers and Google. What would you say if describing it on the phone?"
             onBlur={(e) => e.target.value !== (p.altText ?? "") && save({ altText: e.target.value || null })} />
           {suggested !== p.altText ? (
-            <button type="button" className="self-start text-left text-small text-stone hover:text-bone" onClick={() => save({ altText: suggested })}>
-              <span className="label mr-2 text-brass">Use suggestion</span>“{suggested}”
+            <button type="button" className="self-start text-left text-small text-muted hover:text-text" onClick={() => save({ altText: suggested })}>
+              <span className="label mr-2 text-accent">Use suggestion</span>“{suggested}”
             </button>
           ) : null}
         </div>
         <TextInput label="Caption" defaultValue={p.caption ?? ""} maxLength={200} placeholder="Optional, shown under the photo"
           onBlur={(e) => e.target.value !== (p.caption ?? "") && save({ caption: e.target.value || null })} />
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-ink-line pt-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-base-line pt-6">
           {!brand && ready && !p.isCover ? (
             <Button variant="line" disabled={pending} onClick={() => start(async () => {
               const res = await setCover(p.id);
@@ -121,8 +121,8 @@ export function PhotoEditor({
               Set as cover
             </Button>
           ) : null}
-          {p.isCover ? <span className="label text-brass">Cover photo</span> : null}
-          <label className="label cursor-pointer text-stone hover:text-bone">
+          {p.isCover ? <span className="label text-accent">Cover photo</span> : null}
+          <label className="label cursor-pointer text-muted hover:text-text">
             {replacing != null ? `Replacing… ${Math.round(replacing * 100)}%` : "Replace file"}
             <input type="file" accept="image/*,.heic,.heif" className="sr-only" disabled={pending} onChange={(e) => e.target.files?.[0] && replace(e.target.files[0])} />
           </label>

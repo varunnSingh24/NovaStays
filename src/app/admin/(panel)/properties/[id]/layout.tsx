@@ -27,18 +27,18 @@ export default async function UnitLayout({ children, params }: { children: React
 
   return (
     <main className="flex flex-col">
-      <header className="flex flex-col gap-6 border-b border-ink-line p-[var(--spacing-margin)] md:px-12 md:pt-10">
-        <Link href="/admin/properties" className="label text-stone hover:text-bone">
+      <header className="flex flex-col gap-6 border-b border-base-line p-[var(--spacing-margin)] md:px-12 md:pt-10">
+        <Link href="/admin/properties" className="label text-muted hover:text-text">
           ← All properties
         </Link>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-3">
             <SectionLabel index={unit.number}>{unit.deletedAt ? "In Trash" : "Property"}</SectionLabel>
             <h1 className="display text-display-md">{loaded.merged.name}</h1>
-            <div className="flex flex-wrap items-center gap-4 text-small text-stone">
+            <div className="flex flex-wrap items-center gap-4 text-small text-muted">
               <StatusBadge status={unit.deletedAt ? "TRASH" : unit.status} />
               <span className="tabular">/residences/{loaded.merged.slug}</span>
-              {pending.length ? <span className="label text-brass">Unpublished changes · {pending.length}</span> : null}
+              {pending.length ? <span className="label text-accent">Unpublished changes · {pending.length}</span> : null}
             </div>
           </div>
           <UnitActions
@@ -52,8 +52,8 @@ export default async function UnitLayout({ children, params }: { children: React
           />
         </div>
         {stillNeeded.length ? (
-          <details className="border-l border-brass pl-4 text-small text-stone">
-            <summary className="label cursor-pointer text-brass">Needs info · {stillNeeded.length}</summary>
+          <details className="border-l border-accent pl-4 text-small text-muted">
+            <summary className="label cursor-pointer text-accent">Needs info · {stillNeeded.length}</summary>
             <p className="mt-2">{stillNeeded.join(" · ")}</p>
           </details>
         ) : null}

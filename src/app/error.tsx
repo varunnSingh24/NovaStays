@@ -13,15 +13,15 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
       </Link>
       <div className="col-span-12 flex flex-col gap-6 md:col-span-8 md:col-start-3">
         <h1 className="display text-display-lg">Something went wrong on our side.</h1>
-        <p className="max-w-[55ch] text-stone">
+        <p className="max-w-[55ch] text-muted">
           Please try again. If you were paying, your payment is safe: you&rsquo;ll get a confirmation by email as soon as it&rsquo;s through, or a full refund.
           {digest ? <span className="mt-2 block text-small">Reference {digest}</span> : null}
         </p>
         <div className="flex flex-wrap gap-6">
-          <button type="button" onClick={() => retry()} className="label bg-brass px-7 py-4 text-ink hover:bg-bone">
+          <button type="button" onClick={() => retry()} className="label bg-accent px-7 py-4 text-base-raised hover:bg-accent-deep">
             Try again
           </button>
-          <Link href="/" className="label px-2 py-4 text-stone hover:text-bone">Home</Link>
+          <Link href="/" className="label px-2 py-4 text-muted hover:text-text">Home</Link>
         </div>
       </div>
     </main>

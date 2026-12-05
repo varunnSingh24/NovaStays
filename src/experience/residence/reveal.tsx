@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { mix, useChapterMotion } from "../core/use-motion";
+import { theme } from "@/styles/theme.generated";
 
 /**
  * Entrances for a property page section. Children opt in with data-reveal:
@@ -38,8 +39,8 @@ export function PageTint({ colour }: { colour: string | null }) {
   useEffect(() => {
     if (!colour || !/^#[0-9a-f]{6}$/i.test(colour)) return;
     const html = document.documentElement;
-    html.style.setProperty("--section-tint", mix("#0e0d0b", colour, 0.1));
-    return () => html.style.setProperty("--section-tint", "var(--color-ink)");
+    html.style.setProperty("--section-tint", mix(theme.colours.base, colour, 0.05));
+    return () => html.style.setProperty("--section-tint", "var(--uns-base)");
   }, [colour]);
   return null;
 }

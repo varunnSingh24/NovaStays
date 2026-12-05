@@ -32,7 +32,7 @@ export function TaxEditor({ initial, readOnly }: { initial: Tax[]; readOnly: boo
   return (
     <fieldset disabled={readOnly} className="flex flex-col gap-4">
       {rows.map((t, i) => (
-        <div key={i} className="grid grid-cols-2 gap-4 border-b border-ink-line pb-4 md:grid-cols-[1.4fr_1fr_1fr_0.7fr_0.8fr_1fr_1fr_auto] md:items-end">
+        <div key={i} className="grid grid-cols-2 gap-4 border-b border-base-line pb-4 md:grid-cols-[1.4fr_1fr_1fr_0.7fr_0.8fr_1fr_1fr_auto] md:items-end">
           <TextInput label="Name" id={`t-n-${i}`} value={t.name} onChange={(e) => upd(i, { name: e.target.value })} />
           <NumberInput label="From ₹/night" id={`t-a-${i}`} min={0} value={rupees(t.minTariffPaise)} onValue={(n) => upd(i, { minTariffPaise: paise(n) ?? 0 })} />
           <NumberInput label="Up to ₹/night" id={`t-b-${i}`} min={0} value={rupees(t.maxTariffPaise)} hint="Empty: no limit" onValue={(n) => upd(i, { maxTariffPaise: paise(n) })} />
@@ -50,7 +50,7 @@ export function TaxEditor({ initial, readOnly }: { initial: Tax[]; readOnly: boo
           <Button type="button" variant="quiet" onClick={() => setRows((r) => [...r, { name: "GST", minTariffPaise: 0, maxTariffPaise: null, rateBps: 1800, sacCode: "996311", effectiveFrom: new Date().toISOString().slice(0, 10), effectiveTo: null }])}>
             + Add a slab
           </Button>
-          <Button type="button" variant="brass" disabled={pending} onClick={() => run(() => saveTaxRules(rows), "GST slabs saved")}>
+          <Button type="button" variant="accent" disabled={pending} onClick={() => run(() => saveTaxRules(rows), "GST slabs saved")}>
             Save GST slabs
           </Button>
         </div>
@@ -66,8 +66,8 @@ export function PolicyEditor({ initial, readOnly, usage }: { initial: Policy; re
   const { pending, run } = useSave();
   const rule = (i: number, patch: Partial<Policy["rules"][number]>) => setP((s) => ({ ...s, rules: s.rules.map((r, j) => (j === i ? { ...r, ...patch } : r)) }));
   return (
-    <fieldset disabled={readOnly} className="flex flex-col gap-4 border border-ink-line p-6">
-      <p className="label text-stone">{usage}</p>
+    <fieldset disabled={readOnly} className="flex flex-col gap-4 border border-base-line p-6">
+      <p className="label text-muted">{usage}</p>
       <div className="grid gap-4 md:grid-cols-[1fr_2fr]">
         <TextInput label="Name" id={`p-n-${p.id ?? "new"}`} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} />
         <TextInput label="Summary guests read" id={`p-s-${p.id ?? "new"}`} value={p.summary} onChange={(e) => setP({ ...p, summary: e.target.value })} />
@@ -94,7 +94,7 @@ export function PolicyEditor({ initial, readOnly, usage }: { initial: Policy; re
       </label>
       {!readOnly ? (
         <div className="flex gap-6">
-          <Button type="button" variant="brass" disabled={pending} onClick={() => run(() => savePolicy(p), p.id ? "Policy saved" : "Policy added")}>
+          <Button type="button" variant="accent" disabled={pending} onClick={() => run(() => savePolicy(p), p.id ? "Policy saved" : "Policy added")}>
             {p.id ? "Save policy" : "Add policy"}
           </Button>
           {p.id ? (
@@ -112,8 +112,8 @@ export function BulkSeason({ units }: { units: { id: string; name: string }[] })
   const [v, setV] = useState({ unitIds: [] as string[], name: "", startDate: "", endDate: "", nightly: null as number | null, weekend: null as number | null, minNights: null as number | null, priority: 10 });
   const { pending, run } = useSave();
   return (
-    <details className="border border-ink-line p-6">
-      <summary className="label cursor-pointer text-brass">Add a season to several residences</summary>
+    <details className="border border-base-line p-6">
+      <summary className="label cursor-pointer text-accent">Add a season to several residences</summary>
       <div className="mt-6 flex flex-col gap-6">
         <div className="flex flex-wrap gap-x-6 gap-y-3">
           {units.map((u) => (
@@ -134,7 +134,7 @@ export function BulkSeason({ units }: { units: { id: string; name: string }[] })
         </div>
         <Button
           type="button"
-          variant="brass"
+          variant="accent"
           className="self-start"
           disabled={pending}
           onClick={() =>

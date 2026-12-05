@@ -10,10 +10,10 @@ export const metadata = { title: "Calendar" };
 export const instant = false;
 
 const BAR: Record<string, string> = {
-  HELD: "border border-dashed border-stone/60 text-stone",
-  CONFIRMED: "bg-brass/85 text-ink",
-  CHECKED_IN: "bg-ok/85 text-ink",
-  COMPLETED: "bg-bone/25 text-bone",
+  HELD: "border border-dashed border-muted/60 text-muted",
+  CONFIRMED: "bg-accent/85 text-base",
+  CHECKED_IN: "bg-ok/85 text-base",
+  COMPLETED: "bg-text/25 text-text",
 };
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
@@ -32,42 +32,42 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <h1 className="display text-display-md">{label}</h1>
         </div>
         <nav aria-label="Months" className="flex items-center gap-6">
-          <Link href={`?month=${cal.prev}`} className="label hover:text-brass">
+          <Link href={`?month=${cal.prev}`} className="label hover:text-accent">
             ← Earlier
           </Link>
-          <Link href="/admin/calendar" className="label text-stone hover:text-bone">
+          <Link href="/admin/calendar" className="label text-muted hover:text-text">
             Today
           </Link>
-          <Link href={`?month=${cal.next}`} className="label hover:text-brass">
+          <Link href={`?month=${cal.next}`} className="label hover:text-accent">
             Later →
           </Link>
         </nav>
       </header>
 
-      <div className="overflow-x-auto border border-ink-line" role="region" aria-label={`Bookings and blocks, ${label}`} tabIndex={0}>
+      <div className="overflow-x-auto border border-base-line" role="region" aria-label={`Bookings and blocks, ${label}`} tabIndex={0}>
         <div className="grid min-w-[64rem]" style={{ gridTemplateColumns: cols }}>
-          <div className="sticky left-0 z-10 border-b border-ink-line bg-ink" />
+          <div className="sticky left-0 z-10 border-b border-base-line bg-base" />
           {Array.from({ length: cal.days }, (_, i) => {
             const d = addDays(cal.first, i);
             const wk = weekday(d);
             return (
-              <div key={d} className={cx("border-b border-l border-ink-line py-2 text-center text-[0.6875rem] tabular", (wk === 5 || wk === 6) && "bg-ink-soft", d === cal.today && "text-brass")}>
-                <span className="block text-stone">{"SMTWTFS"[wk]}</span>
+              <div key={d} className={cx("border-b border-l border-base-line py-2 text-center text-[0.6875rem] tabular", (wk === 5 || wk === 6) && "bg-base-raised", d === cal.today && "text-accent")}>
+                <span className="block text-muted">{"SMTWTFS"[wk]}</span>
                 {Number(d.slice(8))}
               </div>
             );
           })}
           {cal.units.map((u) => (
             <div key={u.id} className="contents">
-              <div className="sticky left-0 z-10 flex flex-col justify-center border-b border-ink-line bg-ink px-3 py-3">
-                <Link href={`/admin/bookings/new?unit=${u.id}`} className="text-small hover:text-brass" title="New booking here">
+              <div className="sticky left-0 z-10 flex flex-col justify-center border-b border-base-line bg-base px-3 py-3">
+                <Link href={`/admin/bookings/new?unit=${u.id}`} className="text-small hover:text-accent" title="New booking here">
                   {u.name}
                 </Link>
-                {u.status !== "PUBLISHED" ? <span className="text-[0.6875rem] text-stone">{u.status.toLowerCase()}</span> : null}
+                {u.status !== "PUBLISHED" ? <span className="text-[0.6875rem] text-muted">{u.status.toLowerCase()}</span> : null}
               </div>
-              <div className="relative grid min-h-12 border-b border-ink-line" style={{ gridColumn: `2 / span ${cal.days}`, gridTemplateColumns: `repeat(${cal.days}, 1fr)` }}>
+              <div className="relative grid min-h-12 border-b border-base-line" style={{ gridColumn: `2 / span ${cal.days}`, gridTemplateColumns: `repeat(${cal.days}, 1fr)` }}>
                 {Array.from({ length: cal.days }, (_, i) => (
-                  <span key={i} aria-hidden className={cx("border-l border-ink-line", addDays(cal.first, i) === cal.today && "bg-brass/10")} style={{ gridColumn: i + 1, gridRow: 1 }} />
+                  <span key={i} aria-hidden className={cx("border-l border-base-line", addDays(cal.first, i) === cal.today && "bg-accent/10")} style={{ gridColumn: i + 1, gridRow: 1 }} />
                 ))}
                 {u.bookings.map((b) =>
                   b.to > b.from ? (
@@ -75,7 +75,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                       key={b.code}
                       href={`/admin/bookings/${b.code}`}
                       title={`${b.guest} · ${formatDate(b.checkIn)} → ${formatDate(b.checkOut)} · ${b.status.toLowerCase()}`}
-                      className={cx("z-[1] my-2 truncate px-2 py-1 text-[0.75rem] leading-tight hover:outline hover:outline-1 hover:outline-bone", BAR[b.status])}
+                      className={cx("z-[1] my-2 truncate px-2 py-1 text-[0.75rem] leading-tight hover:outline hover:outline-1 hover:outline-text", BAR[b.status])}
                       style={{ gridColumn: `${b.from + 1} / ${b.to + 1}`, gridRow: 1 }}
                     >
                       {b.guest}
@@ -88,11 +88,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           ))}
         </div>
       </div>
-      <p className="flex flex-wrap gap-6 text-small text-stone">
-        <span><span className="mr-2 inline-block h-3 w-5 bg-brass/85 align-middle" />Confirmed</span>
+      <p className="flex flex-wrap gap-6 text-small text-muted">
+        <span><span className="mr-2 inline-block h-3 w-5 bg-accent/85 align-middle" />Confirmed</span>
         <span><span className="mr-2 inline-block h-3 w-5 bg-ok/85 align-middle" />Staying now</span>
-        <span><span className="mr-2 inline-block h-3 w-5 bg-bone/25 align-middle" />Stayed</span>
-        <span><span className="mr-2 inline-block h-3 w-5 border border-dashed border-stone/60 align-middle" />Held, being paid</span>
+        <span><span className="mr-2 inline-block h-3 w-5 bg-text/25 align-middle" />Stayed</span>
+        <span><span className="mr-2 inline-block h-3 w-5 border border-dashed border-muted/60 align-middle" />Held, being paid</span>
         <span><span className="hatch mr-2 inline-block h-3 w-5 align-middle" />Blocked</span>
       </p>
 
@@ -108,7 +108,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <h2 id="sync" className="display text-3xl">
             Other channels (iCal)
           </h2>
-          <p className="max-w-[70ch] text-stone">
+          <p className="max-w-[70ch] text-muted">
             If a residence is also listed on Airbnb or Booking.com, give that channel this residence&rsquo;s link, and paste that channel&rsquo;s calendar link here. Dates sync every 10 minutes from here and every 1–3 hours from their side, so a clash is still possible in that window: any clash is shown here, never overwritten.
           </p>
         </div>

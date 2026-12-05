@@ -20,19 +20,19 @@ const clock = (t: string) => {
 };
 type Errors = Record<string, string>;
 
-const control = "w-full border-b border-ink-line bg-transparent py-2.5 text-bone outline-none transition-colors focus:border-brass aria-[invalid=true]:border-danger";
+const control = "w-full border-b border-base-line bg-transparent py-2.5 text-text outline-none transition-colors focus:border-accent aria-[invalid=true]:border-danger";
 
 function Field({ id, label, error, hint, children, className }: { id: string; label: string; error?: string; hint?: string; children: ReactNode; className?: string }) {
   return (
     <div className={cx("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="label text-stone">
+      <label htmlFor={id} className="label text-muted">
         {label}
       </label>
       {children}
       {error ? (
         <p id={`${id}-err`} className="text-small text-danger">{error}</p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-small text-stone/80">{hint}</p>
+        <p id={`${id}-hint`} className="text-small text-muted/80">{hint}</p>
       ) : null}
     </div>
   );
@@ -41,9 +41,9 @@ function Field({ id, label, error, hint, children, className }: { id: string; la
 export function GuestDetails({ c, countries }: { c: Checkout; countries: Country[] }) {
   if (!c.session)
     return (
-      <div className="flex flex-col gap-4 border border-ink-line p-6">
-        <p className="text-bone">Sign in to continue. We&rsquo;ll send a code to your email or WhatsApp; your dates stay held meanwhile.</p>
-        <Link href={`/account/login?next=${encodeURIComponent(`/checkout/${c.code}`)}`} className="label self-start bg-brass px-7 py-4 text-ink hover:bg-bone">
+      <div className="flex flex-col gap-4 border border-base-line p-6">
+        <p className="text-text">Sign in to continue. We&rsquo;ll send a code to your email or WhatsApp; your dates stay held meanwhile.</p>
+        <Link href={`/account/login?next=${encodeURIComponent(`/checkout/${c.code}`)}`} className="label self-start bg-accent px-7 py-4 text-base-raised hover:bg-accent-deep">
           Sign in to continue
         </Link>
       </div>
@@ -53,16 +53,16 @@ export function GuestDetails({ c, countries }: { c: Checkout; countries: Country
   return (
     <div className="flex flex-col gap-12">
       {missing.length ? (
-        <div className="border-l border-brass pl-4 text-small" aria-live="polite">
-          <p className="text-bone">Still needed before payment:</p>
-          <ul className="mt-1 list-disc pl-5 text-stone">
+        <div className="border-l border-accent pl-4 text-small" aria-live="polite">
+          <p className="text-text">Still needed before payment:</p>
+          <ul className="mt-1 list-disc pl-5 text-muted">
             {missing.map((m) => (
               <li key={m}>{m}</li>
             ))}
           </ul>
         </div>
       ) : (
-        <p className="border-l border-ok pl-4 text-small text-bone" role="status">Everything&rsquo;s in. You can pay now.</p>
+        <p className="border-l border-ok pl-4 text-small text-text" role="status">Everything&rsquo;s in. You can pay now.</p>
       )}
       <DetailsForm c={c} countries={countries} />
       {c.guest.phone && !c.guest.phoneVerified ? <PhoneVerify code={c.code} phone={c.guest.phone} /> : null}
@@ -123,7 +123,7 @@ function DetailsForm({ c, countries }: { c: Checkout; countries: Country[] }) {
           <input id="d-phone" type="tel" autoComplete="tel" placeholder="+91 98765 43210" value={v.phone} onChange={(e) => set({ phone: e.target.value.replace(/[^\d+]/g, "") })} className={cx(control, "tabular")} {...err("phone")} />
         </Field>
         <Field id="d-nationality" label="Nationality" error={errors.nationality}>
-          <select id="d-nationality" value={v.nationality} onChange={(e) => set({ nationality: e.target.value })} className={cx(control, "bg-ink [&>option]:bg-ink-soft")}>
+          <select id="d-nationality" value={v.nationality} onChange={(e) => set({ nationality: e.target.value })} className={cx(control, "bg-base [&>option]:bg-base-raised")}>
             {countries.map((x) => (
               <option key={x.code} value={x.code}>{x.name}</option>
             ))}
@@ -146,7 +146,7 @@ function DetailsForm({ c, countries }: { c: Checkout; countries: Country[] }) {
           <input id="d-postalCode" autoComplete="postal-code" value={v.postalCode} onChange={(e) => set({ postalCode: e.target.value })} className={cx(control, "tabular")} {...err("postalCode")} />
         </Field>
         <Field id="d-country" label="Country" error={errors.country}>
-          <select id="d-country" autoComplete="country" value={v.country} onChange={(e) => set({ country: e.target.value })} className={cx(control, "bg-ink [&>option]:bg-ink-soft")}>
+          <select id="d-country" autoComplete="country" value={v.country} onChange={(e) => set({ country: e.target.value })} className={cx(control, "bg-base [&>option]:bg-base-raised")}>
             {countries.map((x) => (
               <option key={x.code} value={x.code}>{x.name}</option>
             ))}
@@ -164,9 +164,9 @@ function DetailsForm({ c, countries }: { c: Checkout; countries: Country[] }) {
         </Field>
       </fieldset>
 
-      <label className={cx("flex cursor-pointer gap-3 border p-4", errors.idConsent ? "border-danger" : "border-ink-line")}>
-        <input type="checkbox" checked={v.idConsent === true} onChange={(e) => set({ idConsent: e.target.checked as true })} className="mt-1 accent-[var(--color-brass)]" aria-describedby="consent-text" />
-        <span id="consent-text" className="text-small text-bone">
+      <label className={cx("flex cursor-pointer gap-3 border p-4", errors.idConsent ? "border-danger" : "border-base-line")}>
+        <input type="checkbox" checked={v.idConsent === true} onChange={(e) => set({ idConsent: e.target.checked as true })} className="mt-1 accent-[var(--uns-accent)]" aria-describedby="consent-text" />
+        <span id="consent-text" className="text-small text-text">
           I agree to Urban Nova Stays keeping a copy of the ID I upload, only to register my stay as the law requires (and file Form C for foreign nationals). It&rsquo;s visible to the property&rsquo;s staff only and deleted {c.idRetentionDays} days after check-out.
           {errors.idConsent ? <span className="mt-1 block text-danger">{errors.idConsent}</span> : null}
         </span>
@@ -207,10 +207,10 @@ function PhoneVerify({ code, phone }: { code: string; phone: string }) {
       else setMsg(res.error);
     });
   return (
-    <section aria-labelledby={`${id}-t`} className="flex flex-col gap-4 border border-ink-line p-6">
+    <section aria-labelledby={`${id}-t`} className="flex flex-col gap-4 border border-base-line p-6">
       <h3 id={`${id}-t`} className="display text-2xl">Verify your mobile</h3>
-      <p className="text-small text-stone">
-        We&rsquo;ll send a code to <span className="tabular text-bone">{phone}</span> on WhatsApp.
+      <p className="text-small text-muted">
+        We&rsquo;ll send a code to <span className="tabular text-text">{phone}</span> on WhatsApp.
       </p>
       {sent ? (
         <form className="flex flex-wrap items-end gap-4" onSubmit={(e) => (e.preventDefault(), verify())}>
@@ -218,7 +218,7 @@ function PhoneVerify({ code, phone }: { code: string; phone: string }) {
             <input id={`${id}-otp`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} className={cx(control, "w-32 tabular tracking-[0.3em]")} />
           </Field>
           <Button variant="line" type="submit" disabled={busy || otp.length < 6}>Verify</Button>
-          <button type="button" className="label text-stone hover:text-bone" disabled={busy} onClick={send}>Send again</button>
+          <button type="button" className="label text-muted hover:text-text" disabled={busy} onClick={send}>Send again</button>
         </form>
       ) : (
         <Button variant="line" type="button" disabled={busy} onClick={send} className="self-start">
@@ -274,7 +274,7 @@ function Documents({ c }: { c: Checkout }) {
     <section aria-labelledby="docs-t" className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h3 id="docs-t" className="display text-3xl">Photo ID</h3>
-        <p className="text-small text-stone">
+        <p className="text-small text-muted">
           {foreign
             ? "Your passport's photo page and your Indian visa. Hotels must register foreign guests with the FRRO (Form C) within 24 hours of arrival."
             : "One government photo ID for the main guest. For Aadhaar, use the masked version (only the last 4 digits showing)."}{" "}
@@ -284,27 +284,27 @@ function Documents({ c }: { c: Checkout }) {
       {c.documents.length ? (
         <ul className="flex flex-col">
           {c.documents.map((d) => (
-            <li key={d.id} className="flex items-baseline justify-between gap-4 border-b border-ink-line py-3">
-              <span className="text-bone">
-                {DOC_LABEL[d.kind as DocKind] ?? d.kind} <span className="label text-stone">· {d.sizeBytes < 1_048_576 ? `${Math.max(1, Math.round(d.sizeBytes / 1024))} KB` : `${(d.sizeBytes / 1_048_576).toFixed(1)} MB`} · received</span>
+            <li key={d.id} className="flex items-baseline justify-between gap-4 border-b border-base-line py-3">
+              <span className="text-text">
+                {DOC_LABEL[d.kind as DocKind] ?? d.kind} <span className="label text-muted">· {d.sizeBytes < 1_048_576 ? `${Math.max(1, Math.round(d.sizeBytes / 1024))} KB` : `${(d.sizeBytes / 1_048_576).toFixed(1)} MB`} · received</span>
               </span>
-              <button type="button" disabled={busy} onClick={() => remove(d.id)} className="label text-stone hover:text-danger">
+              <button type="button" disabled={busy} onClick={() => remove(d.id)} className="label text-muted hover:text-danger">
                 Remove
               </button>
             </li>
           ))}
         </ul>
       ) : null}
-      {missing.length ? <p className="text-small text-stone">Still needed: {missing.join(", ")}.</p> : null}
+      {missing.length ? <p className="text-small text-muted">Still needed: {missing.join(", ")}.</p> : null}
       <div className="flex flex-wrap items-end gap-6">
         <Field id="doc-kind" label="Document">
-          <select id="doc-kind" value={kind} onChange={(e) => setKind(e.target.value as DocKind)} className={cx(control, "bg-ink [&>option]:bg-ink-soft")}>
+          <select id="doc-kind" value={kind} onChange={(e) => setKind(e.target.value as DocKind)} className={cx(control, "bg-base [&>option]:bg-base-raised")}>
             {kinds.map((k) => (
               <option key={k} value={k}>{DOC_LABEL[k]}</option>
             ))}
           </select>
         </Field>
-        <label className={cx("label cursor-pointer border border-bone/30 px-7 py-3.5 text-bone hover:border-bone", busy && "pointer-events-none opacity-50")}>
+        <label className={cx("label cursor-pointer border border-text/30 px-7 py-3.5 text-text hover:border-text", busy && "pointer-events-none opacity-50")}>
           {progress ?? "Choose a file"}
           <input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,application/pdf" disabled={busy}
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) upload(f); }} />
@@ -362,12 +362,12 @@ function FormC({ c }: { c: Checkout; countries: Country[] }) {
     <form className="flex flex-col gap-6" onSubmit={(e) => (e.preventDefault(), submit())} noValidate>
       <div className="flex flex-col gap-2">
         <h3 className="display text-3xl">Form C</h3>
-        <p className="text-small text-stone">The property files this with the Bureau of Immigration (FRRO) within 24 hours of your arrival. Passport and visa numbers are stored encrypted.</p>
+        <p className="text-small text-muted">The property files this with the Bureau of Immigration (FRRO) within 24 hours of your arrival. Passport and visa numbers are stored encrypted.</p>
       </div>
       <div className="grid gap-6 sm:grid-cols-2">
         {FORM_C_FIELDS.map((f) => {
           const id = `fc-${f.k}`;
-          const common = { id, value: v[f.k] ?? "", "aria-invalid": errors[f.k] ? true : undefined, "aria-describedby": errors[f.k] ? `${id}-err` : undefined, className: cx(control, f.type === "select" && "bg-ink [&>option]:bg-ink-soft") };
+          const common = { id, value: v[f.k] ?? "", "aria-invalid": errors[f.k] ? true : undefined, "aria-describedby": errors[f.k] ? `${id}-err` : undefined, className: cx(control, f.type === "select" && "bg-base [&>option]:bg-base-raised") };
           return (
             <Field key={f.k} id={id} label={f.label} error={errors[f.k]} className={f.span ? "sm:col-span-2" : undefined}>
               {f.type === "select" ? (
@@ -388,7 +388,7 @@ function FormC({ c }: { c: Checkout; countries: Country[] }) {
         <Button variant="line" type="submit" disabled={busy}>
           {busy ? "Saving…" : "Save Form C details"}
         </Button>
-        {msg ? <p role="status" className="text-small text-stone">{msg}</p> : null}
+        {msg ? <p role="status" className="text-small text-muted">{msg}</p> : null}
       </div>
     </form>
   );

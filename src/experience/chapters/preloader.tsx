@@ -148,7 +148,7 @@ export function Preloader({ hero, fragments }: { hero: HomePhoto | null; fragmen
 
   return (
     <div ref={root} aria-hidden data-hero={heroUrl ?? undefined} className="preloader fixed inset-0 z-[80] hidden">
-      <div data-veil className="absolute inset-0 bg-ink" />
+      <div data-veil className="absolute inset-0 bg-base" />
       {Array.from({ length: sources.length ? COLS * ROWS : 0 }, (_, i) => {
         const src = photoSrc(sources[i % sources.length], 480);
         return (
@@ -159,11 +159,11 @@ export function Preloader({ hero, fragments }: { hero: HomePhoto | null; fragmen
       })}
       <div data-chrome className="absolute inset-0 flex flex-col justify-between p-[var(--spacing-margin)]">
         <svg viewBox="0 0 600 120" className="w-[min(70vw,30rem)]" aria-hidden>
-          <text data-stroke x="0" y="92" pathLength={1} fontFamily="var(--font-display)" fontSize="104" letterSpacing="-2" fill="var(--color-bone)" fillOpacity="0" stroke="var(--color-bone)" strokeWidth="0.9" strokeDasharray="1" strokeDashoffset="1">
+          <text data-stroke x="0" y="92" pathLength={1} fontFamily="var(--uns-font-display)" fontSize="104" letterSpacing="-2" fill="var(--uns-text)" fillOpacity="0" stroke="var(--uns-text)" strokeWidth="0.9" strokeDasharray="1" strokeDashoffset="1">
             Urban Nova
           </text>
         </svg>
-        <span ref={count} className="label tabular text-bone/80">000</span>
+        <span ref={count} className="label tabular text-text/80">000</span>
       </div>
     </div>
   );

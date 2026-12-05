@@ -18,7 +18,7 @@ export function Confirming() {
     return () => clearInterval(id);
   }, [router]);
   return (
-    <p className="text-stone" role="status">
+    <p className="text-muted" role="status">
       {gaveUp
         ? "This is taking longer than usual. Your payment is safe: you'll get a confirmation by email as soon as it's through, or a full refund."
         : "We've received your payment and are confirming the booking. This page updates by itself."}

@@ -21,7 +21,7 @@ export default async function CouponsPage() {
       <header className="flex flex-col gap-4">
         <SectionLabel index={1}>Offer codes</SectionLabel>
         <h1 className="display text-display-md">{coupons.filter((c) => c.active).length} active</h1>
-        <p className="max-w-[65ch] text-stone">A code takes money off the nights only (not cleaning or the deposit), before GST. A use counts once the booking is paid. {owner ? "" : "Only the owner can change these."}</p>
+        <p className="max-w-[65ch] text-muted">A code takes money off the nights only (not cleaning or the deposit), before GST. A use counts once the booking is paid. {owner ? "" : "Only the owner can change these."}</p>
       </header>
       <div className="flex flex-col gap-6">
         {owner ? <CouponEditor units={units} initial={blank} usedLabel="New code" /> : null}

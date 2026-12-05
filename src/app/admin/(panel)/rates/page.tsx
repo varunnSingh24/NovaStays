@@ -28,15 +28,15 @@ export default async function RatesPage() {
       <header className="flex flex-col gap-4">
         <SectionLabel index={1}>Rates</SectionLabel>
         <h1 className="display text-display-md">Prices, tax and cancellation</h1>
-        <p className="max-w-[65ch] text-stone">Changes apply to new quotes. Every booking keeps the price, GST and cancellation rules it was made with. {owner ? "" : "Only the owner can change these."}</p>
+        <p className="max-w-[65ch] text-muted">Changes apply to new quotes. Every booking keeps the price, GST and cancellation rules it was made with. {owner ? "" : "Only the owner can change these."}</p>
       </header>
 
       <section aria-labelledby="units" className="flex flex-col gap-4">
         <h2 id="units" className="display text-3xl">Residences</h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[52rem] text-left text-small">
-            <thead className="label text-stone">
-              <tr className="border-b border-ink-line">
+            <thead className="label text-muted">
+              <tr className="border-b border-base-line">
                 <th className="py-3 font-normal">Residence</th>
                 <th className="py-3 text-right font-normal">Nightly</th>
                 <th className="py-3 text-right font-normal">Weekend</th>
@@ -52,18 +52,18 @@ export default async function RatesPage() {
               {units.map((u) => {
                 const r = u.ratePlan;
                 return (
-                  <tr key={u.id} className="border-b border-ink-line align-top">
+                  <tr key={u.id} className="border-b border-base-line align-top">
                     <td className="py-3">
-                      <Link href={`/admin/properties/${u.id}/pricing`} className="hover:text-brass">{u.name}</Link>
+                      <Link href={`/admin/properties/${u.id}/pricing`} className="hover:text-accent">{u.name}</Link>
                     </td>
-                    <td className="tabular py-3 text-right">{r?.baseNightlyPaise ? formatINR(r.baseNightlyPaise) : <span className="text-brass">Not set</span>}</td>
+                    <td className="tabular py-3 text-right">{r?.baseNightlyPaise ? formatINR(r.baseNightlyPaise) : <span className="text-accent">Not set</span>}</td>
                     <td className="tabular py-3 text-right">{r?.weekendNightlyPaise ? formatINR(r.weekendNightlyPaise) : "—"}</td>
                     <td className="tabular py-3 text-right">{r?.minNights ?? "—"}</td>
                     <td className="tabular py-3 text-right">{r ? formatINR(r.cleaningFeePaise) : "—"}</td>
                     <td className="tabular py-3 text-right">{r ? formatINR(r.extraGuestPaise) : "—"}</td>
                     <td className="tabular py-3 text-right">{r ? formatINR(r.depositPaise) : "—"}</td>
-                    <td className="py-3 pl-6 text-stone">{r?.seasons.length ? r.seasons.map((s) => s.name).join(", ") : "—"}</td>
-                    <td className="py-3 text-stone">{u.cancellationPolicy?.name ?? "Business default"}</td>
+                    <td className="py-3 pl-6 text-muted">{r?.seasons.length ? r.seasons.map((s) => s.name).join(", ") : "—"}</td>
+                    <td className="py-3 text-muted">{u.cancellationPolicy?.name ?? "Business default"}</td>
                   </tr>
                 );
               })}
@@ -75,9 +75,9 @@ export default async function RatesPage() {
 
       <section aria-labelledby="gst" className="flex flex-col gap-4">
         <h2 id="gst" className="display text-3xl">GST slabs</h2>
-        <p className="max-w-[65ch] text-small text-stone">
+        <p className="max-w-[65ch] text-small text-muted">
           Each night is taxed at the slab its tariff (after offers) falls in; fees take the highest slab of the stay.
-          {settings?.placeholderFields.includes("taxRates") ? <span className="text-brass"> Needs info: confirm these with your CA and save.</span> : null}
+          {settings?.placeholderFields.includes("taxRates") ? <span className="text-accent"> Needs info: confirm these with your CA and save.</span> : null}
         </p>
         <TaxEditor
           readOnly={!owner}
@@ -87,7 +87,7 @@ export default async function RatesPage() {
 
       <section aria-labelledby="policies" className="flex flex-col gap-4">
         <h2 id="policies" className="display text-3xl">Cancellation policies</h2>
-        <p className="max-w-[65ch] text-small text-stone">Choose one per residence under Properties → Rules, and the business default under Settings.</p>
+        <p className="max-w-[65ch] text-small text-muted">Choose one per residence under Properties → Rules, and the business default under Settings.</p>
         <div className="flex flex-col gap-6">
           {policies.map((p) => (
             <PolicyEditor

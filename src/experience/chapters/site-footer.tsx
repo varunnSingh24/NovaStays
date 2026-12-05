@@ -32,42 +32,42 @@ export function SiteFooter({ data }: { data: Homepage["footer"] }) {
       <div className="grid-12 gap-y-10">
         <Hairline className="col-span-12" />
         <div className="col-span-12 flex flex-col gap-3 md:col-span-4">
-          <p className="label text-stone">Stay</p>
-          <Link href="/stay" className="text-bone hover:text-brass">Check availability</Link>
-          <Link href="/#collection" className="text-bone hover:text-brass">The residences</Link>
-          <Link href="/account" className="text-bone hover:text-brass">Your stays</Link>
+          <p className="label text-muted">Stay</p>
+          <Link href="/stay" className="text-text hover:text-accent">Check availability</Link>
+          <Link href="/#collection" className="text-text hover:text-accent">The residences</Link>
+          <Link href="/account" className="text-text hover:text-accent">Your stays</Link>
         </div>
         {/* Only once there's something to show: no empty "Contact" heading while Settings still need info. */}
         {data.address || data.phone || wa || data.email ? (
         <address className="col-span-12 flex flex-col gap-3 not-italic md:col-span-4">
-          <p className="label text-stone">Contact</p>
-          {data.address ? <p className="text-stone">{data.address}</p> : null}
-          {data.phone ? <a href={`tel:${data.phone.replace(/\s/g, "")}`} className="tabular text-bone hover:text-brass">{data.phone}</a> : null}
-          {wa ? <a href={`https://wa.me/${wa}`} className="text-bone hover:text-brass" rel="noreferrer" target="_blank">WhatsApp</a> : null}
-          {data.email ? <a href={`mailto:${data.email}`} className="text-bone hover:text-brass">{data.email}</a> : null}
+          <p className="label text-muted">Contact</p>
+          {data.address ? <p className="text-muted">{data.address}</p> : null}
+          {data.phone ? <a href={`tel:${data.phone.replace(/\s/g, "")}`} className="tabular text-text hover:text-accent">{data.phone}</a> : null}
+          {wa ? <a href={`https://wa.me/${wa}`} className="text-text hover:text-accent" rel="noreferrer" target="_blank">WhatsApp</a> : null}
+          {data.email ? <a href={`mailto:${data.email}`} className="text-text hover:text-accent">{data.email}</a> : null}
         </address>
         ) : (
           <div aria-hidden className="hidden md:col-span-4 md:block" />
         )}
         <div className="col-span-12 flex flex-col gap-3 md:col-span-4">
-          <p className="label text-stone">Policies</p>
+          <p className="label text-muted">Policies</p>
           {[["Terms", "/terms"], ["Privacy", "/privacy"], ["Cancellation & refunds", "/cancellation-refund"], ["House rules", "/house-rules"]].map(([l, h]) => (
-            <Link key={h} href={h} className="text-bone hover:text-brass">{l}</Link>
+            <Link key={h} href={h} className="text-text hover:text-accent">{l}</Link>
           ))}
           {social.length ? (
             <p className="mt-2 flex gap-5">
               {social.map(([name, url]) => (
-                <a key={name} href={url} rel="noreferrer" target="_blank" className="label text-stone hover:text-bone">{name}</a>
+                <a key={name} href={url} rel="noreferrer" target="_blank" className="label text-muted hover:text-text">{name}</a>
               ))}
             </p>
           ) : null}
         </div>
-        {data.note ? <p className="col-span-12 text-small text-stone md:col-span-6">{data.note}</p> : null}
+        {data.note ? <p className="col-span-12 text-small text-muted md:col-span-6">{data.note}</p> : null}
       </div>
 
       {/* The logo at full width: spaced capitals rising letter by letter, STAYS between brass rules. */}
       <div data-wordmark className="flex flex-col items-center gap-[clamp(0.75rem,2vw,1.75rem)] px-2">
-        <p className="display flex justify-center text-[clamp(2.4rem,10vw,12.5rem)] leading-[0.9] text-bone uppercase">
+        <p className="display flex justify-center text-[clamp(2.4rem,10vw,12.5rem)] leading-[0.9] text-text uppercase">
           <span className="sr-only">{data.businessName}</span>
           {WORDMARK.split("").map((c, i) => (
             <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.04em]" style={{ marginRight: i < WORDMARK.length - 1 ? "0.22em" : 0 }}>
@@ -75,14 +75,14 @@ export function SiteFooter({ data }: { data: Homepage["footer"] }) {
             </span>
           ))}
         </p>
-        <p aria-hidden className="flex items-center gap-[clamp(0.75rem,2vw,1.5rem)] text-[clamp(0.6rem,1.1vw,0.9rem)] font-medium tracking-[0.6em] text-bone uppercase">
-          <span className="h-px w-[clamp(2.5rem,8vw,7rem)] bg-brass" />
+        <p aria-hidden className="flex items-center gap-[clamp(0.75rem,2vw,1.5rem)] text-[clamp(0.6rem,1.1vw,0.9rem)] font-medium tracking-[0.6em] text-text uppercase">
+          <span className="h-px w-[clamp(2.5rem,8vw,7rem)] bg-accent" />
           <span className="mr-[-0.6em]">Stays</span>
-          <span className="h-px w-[clamp(2.5rem,8vw,7rem)] bg-brass" />
+          <span className="h-px w-[clamp(2.5rem,8vw,7rem)] bg-accent" />
         </p>
-        <p className="display mt-[clamp(0.5rem,1.5vw,1.25rem)] text-center text-[clamp(1.05rem,1.8vw,1.5rem)] text-stone italic">{TAGLINE}</p>
+        <p className="display mt-[clamp(0.5rem,1.5vw,1.25rem)] text-center text-[clamp(1.05rem,1.8vw,1.5rem)] text-muted">{TAGLINE}</p>
       </div>
-      <p className="label px-[var(--spacing-margin)] pb-6 text-center text-stone tabular">© {data.businessName}</p>
+      <p className="label px-[var(--spacing-margin)] pb-6 text-center text-muted tabular">© {data.businessName}</p>
     </footer>
   );
 }

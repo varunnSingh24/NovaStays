@@ -19,9 +19,9 @@ export default async function SettingsPage() {
       <header className="flex flex-col gap-4">
         <SectionLabel index={1}>Settings</SectionLabel>
         <h1 className="display text-display-md">Your business</h1>
-        <p className="max-w-[65ch] text-stone">
+        <p className="max-w-[65ch] text-muted">
           These appear on the site, invoices, emails and WhatsApp messages. Anything still marked &ldquo;Needs info&rdquo; is kept off them until you fill it in.
-          {s.placeholderFields.length ? <span className="mt-3 block text-brass">Needs info: {describePlaceholders(s.placeholderFields).join(" · ")}</span> : null}
+          {s.placeholderFields.length ? <span className="mt-3 block text-accent">Needs info: {describePlaceholders(s.placeholderFields).join(" · ")}</span> : null}
         </p>
       </header>
       <SettingsForm

@@ -57,25 +57,25 @@ export function MfaFlow() {
     window.location.assign("/admin");
   }
 
-  if (state.kind === "loading") return <p className="label text-stone">Preparing…</p>;
+  if (state.kind === "loading") return <p className="label text-muted">Preparing…</p>;
   if (state.kind === "error") return <p role="alert" className="text-danger">{state.message}</p>;
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-10" noValidate>
       {state.kind === "enroll" ? (
         <div className="flex flex-col gap-6">
-          <p className="label text-stone">Step 1 · Scan with your authenticator app</p>
+          <p className="label text-muted">Step 1 · Scan with your authenticator app</p>
           {/* Supabase returns the QR as an SVG data URI. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={state.qr} alt="QR code for your authenticator app" width={184} height={184} className="bg-bone p-3" />
-          <p className="text-small text-stone">
+          <img src={state.qr} alt="QR code for your authenticator app" width={184} height={184} className="bg-text p-3" />
+          <p className="text-small text-muted">
             Can&apos;t scan? Enter this key instead:{" "}
-            <code className="tabular break-all text-bone">{state.secret}</code>
+            <code className="tabular break-all text-text">{state.secret}</code>
           </p>
-          <p className="label text-stone">Step 2 · Enter the six-digit code it shows</p>
+          <p className="label text-muted">Step 2 · Enter the six-digit code it shows</p>
         </div>
       ) : (
-        <p className="text-stone">Enter the six-digit code from your authenticator app.</p>
+        <p className="text-muted">Enter the six-digit code from your authenticator app.</p>
       )}
       <Field
         label="Code"
@@ -87,7 +87,7 @@ export function MfaFlow() {
         error={error ?? undefined}
         autoFocus
       />
-      <Button variant="brass" type="submit" disabled={busy || code.length !== 6}>
+      <Button variant="accent" type="submit" disabled={busy || code.length !== 6}>
         {busy ? "Checking…" : state.kind === "enroll" ? "Turn on verification" : "Verify"}
       </Button>
     </form>

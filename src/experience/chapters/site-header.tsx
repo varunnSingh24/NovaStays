@@ -37,19 +37,20 @@ export function SiteHeader() {
   }, [motion, pathname]);
 
   return (
-    <header ref={ref} className="fixed inset-x-0 top-0 z-30 mix-blend-difference">
-      <div className="grid-12 items-center py-5 md:py-6">
-        <TransitionLink href="/" label="Urban Nova" className="col-span-7 justify-self-start text-bone md:col-span-6">
+    // A soft fade from the page colour keeps the header readable over photos.
+    <header ref={ref} className="fixed inset-x-0 top-0 z-30 bg-gradient-to-b from-base/90 via-base/60 to-transparent">
+      <div className="grid-12 items-center pt-5 pb-8 md:pt-6 md:pb-10">
+        <TransitionLink href="/" label="Urban Nova" className="col-span-7 justify-self-start text-text md:col-span-6">
           {/* The accessible name starts with the visible words (WCAG 2.5.3). */}
           <Wordmark size="sm" rule="current" />
           <span className="sr-only"> home</span>
         </TransitionLink>
         <nav aria-label="Main" className="col-span-5 flex justify-end gap-5 whitespace-nowrap md:col-span-6 md:gap-8">
-          <a href={pathname === "/" ? "#collection" : "/#collection"} className="label hidden text-bone hover:opacity-70 sm:inline">
+          <a href={pathname === "/" ? "#collection" : "/#collection"} className="label hidden text-text hover:opacity-70 sm:inline">
             Residences
           </a>
           {/* Not prefetched: the sign-in page carries the auth client, which no browsing visitor needs. */}
-          <TransitionLink href="/account" prefetch={false} label="Your stays" className="label text-bone hover:opacity-70">
+          <TransitionLink href="/account" prefetch={false} label="Your stays" className="label text-text hover:opacity-70">
             Your stays
           </TransitionLink>
         </nav>

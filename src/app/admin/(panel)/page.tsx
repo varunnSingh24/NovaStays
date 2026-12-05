@@ -17,12 +17,12 @@ type Guest = Awaited<ReturnType<typeof overview>>["upcoming"][number];
 function Guests({ list, empty, time }: { list: Guest[]; empty: string; time?: boolean }) {
   return (
     list.length ? (
-      <ul className="flex flex-col divide-y divide-ink-line">
+      <ul className="flex flex-col divide-y divide-base-line">
         {list.map((b) => (
           <li key={b.code} className="py-3">
-            <Link href={`/admin/bookings/${b.code}`} className="flex flex-wrap items-baseline justify-between gap-2 hover:text-brass">
+            <Link href={`/admin/bookings/${b.code}`} className="flex flex-wrap items-baseline justify-between gap-2 hover:text-accent">
               <span>{b.guest.fullName || b.code}</span>
-              <span className="text-small text-stone">
+              <span className="text-small text-muted">
                 {b.unit.name}
                 {time && b.arrivalTime ? ` · ~${clock(b.arrivalTime)}` : ""} · {b.adults + b.children} guests
               </span>
@@ -31,7 +31,7 @@ function Guests({ list, empty, time }: { list: Guest[]; empty: string; time?: bo
         ))}
       </ul>
     ) : (
-      <p className="text-stone">{empty}</p>
+      <p className="text-muted">{empty}</p>
     )
   );
 }
@@ -66,9 +66,9 @@ export default async function AdminOverview() {
         <h1 className="display text-display-lg">
           {units.length} residences.
           <br />
-          <em className="text-stone">
+          <span className="text-muted">
             {unitsNeedingInfo === 0 ? "All details in." : `${unitsNeedingInfo} need details.`}
-          </em>
+          </span>
         </h1>
       </header>
 
@@ -77,15 +77,15 @@ export default async function AdminOverview() {
           Today
         </h2>
         <div className="flex flex-col gap-3">
-          <p className="label text-stone">Arriving today</p>
+          <p className="label text-muted">Arriving today</p>
           <Guests list={o.arrivals} empty="No one." time />
         </div>
         <div className="flex flex-col gap-3">
-          <p className="label text-stone">Leaving today</p>
+          <p className="label text-muted">Leaving today</p>
           <Guests list={o.departures} empty="No one." />
         </div>
         <div className="flex flex-col gap-3">
-          <p className="label text-stone">Next 7 days · {o.inHouse} staying now</p>
+          <p className="label text-muted">Next 7 days · {o.inHouse} staying now</p>
           <Guests list={o.upcoming} empty="Nothing booked yet." />
         </div>
       </section>
@@ -98,7 +98,7 @@ export default async function AdminOverview() {
           <ul className="flex flex-col gap-2">
             {attention.map((a, i) => (
               <li key={i}>
-                <Link href={a.href} className="hover:text-brass">
+                <Link href={a.href} className="hover:text-accent">
                   {a.text}
                 </Link>
               </li>
@@ -108,32 +108,32 @@ export default async function AdminOverview() {
       ) : null}
 
       {settings && settings.placeholderFields.length > 0 ? (
-        <section className="flex flex-col gap-4 border-l border-brass pl-6" aria-labelledby="biz">
-          <h2 id="biz" className="label text-brass">
+        <section className="flex flex-col gap-4 border-l border-accent pl-6" aria-labelledby="biz">
+          <h2 id="biz" className="label text-accent">
             Business settings · needs info
           </h2>
-          <p className="text-stone">{describePlaceholders(settings.placeholderFields).join(" · ")}</p>
-          <Link href="/admin/settings" className="label self-start text-brass hover:text-bone">
+          <p className="text-muted">{describePlaceholders(settings.placeholderFields).join(" · ")}</p>
+          <Link href="/admin/settings" className="label self-start text-accent hover:text-text">
             Fill them in under Settings
           </Link>
         </section>
       ) : null}
 
       <section aria-labelledby="units" className="flex flex-col">
-        <h2 id="units" className="label pb-4 text-stone">
+        <h2 id="units" className="label pb-4 text-muted">
           Residences
         </h2>
         <Hairline />
         <ul>
           {units.map((u) => (
-            <li key={u.id} className="grid grid-cols-[3rem_1fr] gap-x-6 gap-y-2 border-b border-ink-line py-6 md:grid-cols-[3rem_1fr_8rem_1fr]">
-              <span className="label tabular pt-2 text-stone">{String(u.number).padStart(2, "0")}</span>
+            <li key={u.id} className="grid grid-cols-[3rem_1fr] gap-x-6 gap-y-2 border-b border-base-line py-6 md:grid-cols-[3rem_1fr_8rem_1fr]">
+              <span className="label tabular pt-2 text-muted">{String(u.number).padStart(2, "0")}</span>
               <span className="display text-3xl">{u.name}</span>
-              <span className="label col-start-2 pt-2 text-stone md:col-start-auto">{u.status.toLowerCase()}</span>
-              <span className="col-start-2 text-small text-stone md:col-start-auto">
+              <span className="label col-start-2 pt-2 text-muted md:col-start-auto">{u.status.toLowerCase()}</span>
+              <span className="col-start-2 text-small text-muted md:col-start-auto">
                 {u.placeholderFields.length ? (
                   <>
-                    <span className="label mr-3 text-brass">Needs info</span>
+                    <span className="label mr-3 text-accent">Needs info</span>
                     {describePlaceholders(u.placeholderFields).slice(0, 4).join(", ")}
                     {u.placeholderFields.length > 4 ? ` +${u.placeholderFields.length - 4} more` : ""}
                   </>

@@ -75,7 +75,7 @@ export function OtpForm({
           error={error ?? undefined}
           autoFocus
         />
-        <Button variant="brass" type="submit" disabled={busy}>
+        <Button variant="accent" type="submit" disabled={busy}>
           {busy ? "Sending…" : "Send code"}
         </Button>
       </form>
@@ -84,8 +84,8 @@ export function OtpForm({
 
   return (
     <form action={onVerify} className="flex flex-col gap-10" noValidate>
-      <p className="text-stone">
-        We sent a code to <span className="text-bone">{identifier}</span>.
+      <p className="text-muted">
+        We sent a code to <span className="text-text">{identifier}</span>.
       </p>
       <Field
         name="code"
@@ -99,7 +99,7 @@ export function OtpForm({
         autoFocus
       />
       <div className="flex flex-wrap items-center gap-8">
-        <Button variant="brass" type="submit" disabled={busy}>
+        <Button variant="accent" type="submit" disabled={busy}>
           {busy ? "Checking…" : "Continue"}
         </Button>
         <Button

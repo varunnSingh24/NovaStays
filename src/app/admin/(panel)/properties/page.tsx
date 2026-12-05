@@ -55,7 +55,7 @@ export default async function PropertiesPage() {
       <header className="flex flex-col gap-6">
         <SectionLabel index={1}>Properties</SectionLabel>
         <h1 className="display text-display-lg">The collection</h1>
-        <p className="prose-body text-stone">
+        <p className="prose-body text-muted">
           Drag to reorder. The order here is the order of the Collection on the homepage, and sets each residence&apos;s number.
         </p>
       </header>

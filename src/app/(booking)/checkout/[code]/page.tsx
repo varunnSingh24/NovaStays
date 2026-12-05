@@ -43,12 +43,12 @@ function View({ c }: { c: Checkout }) {
 
   return (
     <main className="min-h-dvh pb-24">
-      <header className="grid-12 items-baseline border-b border-ink-line py-6">
+      <header className="grid-12 items-baseline border-b border-base-line py-6">
         <Link href="/" className="col-span-6">
           <Wordmark size="sm" />
         </Link>
-        <p className="label tabular col-span-6 text-right text-stone">
-          Booking <span className="text-bone">{c.code}</span>
+        <p className="label tabular col-span-6 text-right text-muted">
+          Booking <span className="text-text">{c.code}</span>
         </p>
       </header>
 
@@ -57,7 +57,7 @@ function View({ c }: { c: Checkout }) {
 
         {/* Summary: right on desktop, first on phones. */}
         <aside aria-label="Summary" className="col-span-12 lg:order-2 lg:col-span-4 lg:col-start-9">
-          <div className="flex flex-col gap-6 border border-ink-line bg-ink-soft/60 p-6 lg:sticky lg:top-8">
+          <div className="flex flex-col gap-6 border border-base-line bg-base-raised/60 p-6 lg:sticky lg:top-8">
             {c.unit.cover ? (
               <div className="aspect-[3/2] overflow-hidden" style={{ backgroundColor: c.unit.cover.dominantColor ?? undefined }}>
                 <NovaImage photo={c.unit.cover} sizes="(min-width: 1024px) 30vw, 100vw" className="h-full w-full" />
@@ -65,10 +65,10 @@ function View({ c }: { c: Checkout }) {
             ) : null}
             <div className="flex flex-col gap-1">
               <p className="display text-3xl">{c.unit.name}</p>
-              <p className="text-stone">
+              <p className="text-muted">
                 {formatDate(c.checkIn, "long")} → {formatDate(c.checkOut, "long")}
               </p>
-              <p className="label tabular text-stone">
+              <p className="label tabular text-muted">
                 {nights} night{nights === 1 ? "" : "s"} · {c.guests} guest{c.guests === 1 ? "" : "s"}
               </p>
             </div>
@@ -76,19 +76,19 @@ function View({ c }: { c: Checkout }) {
             <Hairline />
             <dl className="flex flex-col gap-2 text-small">
               {c.lines.map((l, i) => (
-                <div key={i} className={cx("flex justify-between gap-4", (l.kind === "CGST" || l.kind === "SGST") && "text-stone")}>
+                <div key={i} className={cx("flex justify-between gap-4", (l.kind === "CGST" || l.kind === "SGST") && "text-muted")}>
                   <dt>{l.label}</dt>
                   <dd className="tabular">{l.totalPaise < 0 ? `−${formatINR(-l.totalPaise)}` : formatINR(l.totalPaise)}</dd>
                 </div>
               ))}
-              <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-ink-line pt-3">
+              <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-base-line pt-3">
                 <dt className="label">Total</dt>
                 <dd className="display text-3xl tabular">{formatINR(c.totalPaise)}</dd>
               </div>
             </dl>
             {c.live ? <CouponForm code={c.code} current={c.coupon} /> : null}
             <Hairline />
-            <div className="flex flex-col gap-2 text-small text-stone">
+            <div className="flex flex-col gap-2 text-small text-muted">
               {clock(c.policy?.checkInTime) ? <p>Check-in from {clock(c.policy.checkInTime)} · check-out by {clock(c.policy.checkOutTime)}</p> : null}
               {c.policy?.summary ? <p>{c.policy.summary}</p> : null}
             </div>
@@ -97,20 +97,20 @@ function View({ c }: { c: Checkout }) {
 
         <div className="col-span-12 flex flex-col gap-12 lg:order-1 lg:col-span-7">
           {booked ? (
-            <section className="flex flex-col gap-6 border border-ink-line p-6" aria-labelledby="done">
+            <section className="flex flex-col gap-6 border border-base-line p-6" aria-labelledby="done">
               <h2 id="done" className="display text-3xl">
                 {c.unit.name} is yours, {formatDate(c.checkIn, "long")} to {formatDate(c.checkOut, "long")}.
               </h2>
-              <p className="text-stone">
-                A confirmation is on its way{c.guest.email ? <> to <span className="text-bone">{c.guest.email}</span></> : null}
-                {c.guest.phoneVerified ? " and by WhatsApp" : ""}. Your booking code is <span className="tabular text-bone">{c.code}</span>.
+              <p className="text-muted">
+                A confirmation is on its way{c.guest.email ? <> to <span className="text-text">{c.guest.email}</span></> : null}
+                {c.guest.phoneVerified ? " and by WhatsApp" : ""}. Your booking code is <span className="tabular text-text">{c.code}</span>.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Link href={`/account/bookings/${c.code}`} className="label bg-brass px-7 py-4 text-ink hover:bg-bone">
+                <Link href={`/account/bookings/${c.code}`} className="label bg-accent px-7 py-4 text-base-raised hover:bg-accent-deep">
                   View your booking
                 </Link>
                 {c.invoiceNumber ? (
-                  <a href={`/account/bookings/${c.code}/invoice`} className="label border border-ink-line px-7 py-4 hover:border-bone" download>
+                  <a href={`/account/bookings/${c.code}/invoice`} className="label border border-base-line px-7 py-4 hover:border-text" download>
                     Download invoice
                   </a>
                 ) : null}
@@ -119,7 +119,7 @@ function View({ c }: { c: Checkout }) {
           ) : null}
 
           {c.paymentPending ? (
-            <section className="flex flex-col gap-4 border border-ink-line p-6" aria-labelledby="pending">
+            <section className="flex flex-col gap-4 border border-base-line p-6" aria-labelledby="pending">
               <h2 id="pending" className="display text-3xl">
                 Payment received
               </h2>
@@ -128,39 +128,39 @@ function View({ c }: { c: Checkout }) {
           ) : null}
 
           {c.lateRefund ? (
-            <section className="flex flex-col gap-6 border border-ink-line p-6" aria-labelledby="late">
+            <section className="flex flex-col gap-6 border border-base-line p-6" aria-labelledby="late">
               <h2 id="late" className="display text-3xl">
                 Your payment arrived after the dates were taken
               </h2>
-              <p className="text-stone">
+              <p className="text-muted">
                 Your 15-minute hold had ended, and someone else booked these dates before the payment reached us. We&rsquo;re refunding the full{" "}
-                <span className="tabular text-bone">{formatINR(c.lateRefund.amountPaise)}</span> to the account you paid from
+                <span className="tabular text-text">{formatINR(c.lateRefund.amountPaise)}</span> to the account you paid from
                 {c.lateRefund.status === "PROCESSED" ? "; it has left us" : ""}. Banks usually take 5–7 working days to show it.
               </p>
-              <Link href={`/residences/${c.unit.slug}`} className="label self-start bg-brass px-7 py-4 text-ink hover:bg-bone">
+              <Link href={`/residences/${c.unit.slug}`} className="label self-start bg-accent px-7 py-4 text-base-raised hover:bg-accent-deep">
                 Look at other dates
               </Link>
             </section>
           ) : null}
 
           {c.status === "CANCELLED" || c.status === "REFUNDED" ? (
-            <section className="flex flex-col gap-4 border border-ink-line p-6" aria-labelledby="cancelled">
+            <section className="flex flex-col gap-4 border border-base-line p-6" aria-labelledby="cancelled">
               <h2 id="cancelled" className="display text-3xl">
                 This booking was cancelled
               </h2>
-              <Link href={`/account/bookings/${c.code}`} className="label self-start border border-ink-line px-7 py-4 hover:border-bone">
+              <Link href={`/account/bookings/${c.code}`} className="label self-start border border-base-line px-7 py-4 hover:border-text">
                 See the refund
               </Link>
             </section>
           ) : null}
 
           {lapsed ? (
-            <section className="flex flex-col gap-6 border border-ink-line p-6" aria-labelledby="ended">
+            <section className="flex flex-col gap-6 border border-base-line p-6" aria-labelledby="ended">
               <h2 id="ended" className="display text-3xl">
                 Your 15 minutes ran out
               </h2>
-              <p className="text-stone">The dates were released so others could book them. They may still be free: check again and you can pick up where you left off.</p>
-              <Link href={again} className="label self-start bg-brass px-7 py-4 text-ink hover:bg-bone">
+              <p className="text-muted">The dates were released so others could book them. They may still be free: check again and you can pick up where you left off.</p>
+              <Link href={again} className="label self-start bg-accent px-7 py-4 text-base-raised hover:bg-accent-deep">
                 Check these dates again
               </Link>
             </section>
@@ -169,20 +169,20 @@ function View({ c }: { c: Checkout }) {
           {c.live && !c.paymentPending ? (
             <>
               <section aria-labelledby="step-details" className="flex flex-col gap-8">
-                <h2 id="step-details" className="label flex items-baseline gap-3 text-stone">
-                  <span className="text-bone">1</span> Your details
+                <h2 id="step-details" className="label flex items-baseline gap-3 text-muted">
+                  <span className="text-text">1</span> Your details
                   {ready ? <span className="text-ok">· Done</span> : null}
                 </h2>
                 <GuestDetails c={c} countries={countries()} />
               </section>
 
               <section aria-labelledby="step-pay" className="flex flex-col gap-6">
-                <h2 id="step-pay" className="label flex items-baseline gap-3 text-stone">
-                  <span className="text-bone">2</span> Pay
+                <h2 id="step-pay" className="label flex items-baseline gap-3 text-muted">
+                  <span className="text-text">2</span> Pay
                 </h2>
-                <div className="flex flex-col gap-4 border border-ink-line p-6">
+                <div className="flex flex-col gap-4 border border-base-line p-6">
                   <p className="display text-3xl tabular">{formatINR(c.totalPaise)}</p>
-                  <p className="text-stone">
+                  <p className="text-muted">
                     {ready
                       ? "Your details are complete. Paying confirms the booking straight away; your dates stay held until the timer runs out."
                       : "Complete your details first."}

@@ -13,7 +13,7 @@ export default async function HomePreview() {
   const data = await getHomepagePreview();
   return (
     <>
-      <div className="label fixed inset-x-0 top-0 z-[60] flex items-center justify-between bg-brass px-[var(--spacing-margin)] py-2 text-ink">
+      <div className="label fixed inset-x-0 top-0 z-[60] flex items-center justify-between bg-accent px-[var(--spacing-margin)] py-2 text-base-raised">
         <span>Homepage preview · drafts and placeholders included · not public</span>
         <a href="/admin/homepage" className="underline underline-offset-4">Back to the editor</a>
       </div>

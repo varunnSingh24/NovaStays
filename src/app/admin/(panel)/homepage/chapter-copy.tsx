@@ -38,7 +38,7 @@ export function ChapterCopy({ chapter, value, errors, onChange }: { chapter: Cha
 
   switch (chapter) {
     case "PRELOADER":
-      return <p className="text-small text-stone">No copy: the wordmark and the photo fragments below.</p>;
+      return <p className="text-small text-muted">No copy: the wordmark and the photo fragments below.</p>;
     case "ARRIVAL": {
       const lines = (v.headline as string[]) ?? [];
       return (
@@ -79,7 +79,7 @@ export function ChapterCopy({ chapter, value, errors, onChange }: { chapter: Cha
           {text("title", "Title", { max: 120 })}
           {text("intro", "Intro (optional)", { area: true, max: 500 })}
           <fieldset className="flex flex-col gap-4">
-            <legend className="label mb-2 text-stone">Numbers (optional, up to 6). Only facts you can stand behind.</legend>
+            <legend className="label mb-2 text-muted">Numbers (optional, up to 6). Only facts you can stand behind.</legend>
             {facts.map((f, i) => (
               <div key={i} className="grid grid-cols-2 items-end gap-4 sm:grid-cols-[1fr_7rem_5rem_5rem_auto]">
                 <TextInput id={`DETAILS-fact-label-${i}`} label="Label" value={f.label} maxLength={40} onChange={(e) => setFact(i, { label: e.target.value })} />
@@ -133,8 +133,8 @@ function LineList({
 }) {
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="label mb-2 text-stone">{label}</legend>
-      {hint ? <p className="text-small text-stone/80">{hint}</p> : null}
+      <legend className="label mb-2 text-muted">{label}</legend>
+      {hint ? <p className="text-small text-muted/80">{hint}</p> : null}
       {lines.map((l, i) => (
         <div key={i} className="flex items-end gap-4">
           <TextInput id={`${id}-${i}`} label={`Line ${i + 1}`} value={l} maxLength={maxLength} className="flex-1"

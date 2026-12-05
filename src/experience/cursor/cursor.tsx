@@ -106,12 +106,12 @@ export function Cursor() {
   if (!on) return null;
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[70]">
-      <div ref={dot} className="invisible absolute top-0 left-0 -mt-[3px] -ml-[3px] size-1.5 rounded-full bg-bone opacity-0" />
+      <div ref={dot} className="invisible absolute top-0 left-0 -mt-[3px] -ml-[3px] size-1.5 rounded-full bg-text opacity-0" />
       <div
         ref={ring}
-        className="invisible absolute top-0 left-0 -mt-[18px] -ml-[18px] flex size-9 items-center justify-center rounded-full border border-stone/70 opacity-0 data-[mode=book]:border-brass data-[mode=book]:bg-brass/10 data-[mode=drag]:border-bone data-[mode=view]:border-bone data-[mode=view]:bg-ink/20 data-[mode=view]:backdrop-blur-[1px]"
+        className="invisible absolute top-0 left-0 -mt-[18px] -ml-[18px] flex size-9 items-center justify-center rounded-full border border-muted/70 opacity-0 data-[mode=book]:border-accent data-[mode=book]:bg-accent/10 data-[mode=drag]:border-text data-[mode=view]:border-text data-[mode=view]:bg-base/20 data-[mode=view]:backdrop-blur-[1px]"
       >
-        <span ref={label} className="label invisible scale-[0.41] text-[0.6875rem] whitespace-nowrap text-bone opacity-0" />
+        <span ref={label} className="label invisible scale-[0.41] text-[0.6875rem] whitespace-nowrap text-text opacity-0" />
       </div>
     </div>
   );

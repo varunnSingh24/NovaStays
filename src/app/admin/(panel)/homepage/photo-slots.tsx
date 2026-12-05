@@ -37,7 +37,7 @@ export function PhotoSlots({
         return (
           <div key={d.slot} className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-4">
-              <p className="label text-stone">{d.label}</p>
+              <p className="label text-muted">{d.label}</p>
               <Button variant="quiet" type="button" aria-label={`${ids.length ? "Change" : "Choose"} ${d.label.replace(/ \(.*\)$/, "").toLowerCase()} photo${d.many ? "s" : ""}`} onClick={() => setPicking(d)}>
                 {ids.length ? "Change" : "Choose"}
               </Button>
@@ -52,22 +52,22 @@ export function PhotoSlots({
                         // eslint-disable-next-line @next/next/no-img-element -- admin thumbnails, already sized variants
                         <img src={p.thumb} alt={p.alt ?? ""} className="aspect-[4/3] w-full object-cover" />
                       ) : (
-                        <div className="flex aspect-[4/3] items-center justify-center bg-ink text-small text-stone">Removed</div>
+                        <div className="flex aspect-[4/3] items-center justify-center bg-base text-small text-muted">Removed</div>
                       )}
-                      <p className="mt-1 truncate text-[0.6875rem] text-stone">{p ? (p.unitName ?? "Brand library") : "No longer available"}</p>
-                      {p?.hiddenPublicly ? <p className="text-[0.6875rem] text-brass">Not shown until its residence is published</p> : null}
+                      <p className="mt-1 truncate text-[0.6875rem] text-muted">{p ? (p.unitName ?? "Brand library") : "No longer available"}</p>
+                      {p?.hiddenPublicly ? <p className="text-[0.6875rem] text-accent">Not shown until its residence is published</p> : null}
                       <div className="mt-1 flex gap-3">
                         {d.many && i > 0 ? (
-                          <button type="button" className="label text-stone hover:text-bone" aria-label={`Move photo ${i + 1} earlier`} onClick={() => set(d.slot, swap(ids, i, i - 1))}>
+                          <button type="button" className="label text-muted hover:text-text" aria-label={`Move photo ${i + 1} earlier`} onClick={() => set(d.slot, swap(ids, i, i - 1))}>
                             ←
                           </button>
                         ) : null}
                         {d.many && i < ids.length - 1 ? (
-                          <button type="button" className="label text-stone hover:text-bone" aria-label={`Move photo ${i + 1} later`} onClick={() => set(d.slot, swap(ids, i, i + 1))}>
+                          <button type="button" className="label text-muted hover:text-text" aria-label={`Move photo ${i + 1} later`} onClick={() => set(d.slot, swap(ids, i, i + 1))}>
                             →
                           </button>
                         ) : null}
-                        <button type="button" className="label text-stone hover:text-danger" aria-label={`Remove photo ${i + 1}`} onClick={() => set(d.slot, ids.filter((x) => x !== id))}>
+                        <button type="button" className="label text-muted hover:text-danger" aria-label={`Remove photo ${i + 1}`} onClick={() => set(d.slot, ids.filter((x) => x !== id))}>
                           Remove
                         </button>
                       </div>
@@ -76,7 +76,7 @@ export function PhotoSlots({
                 })}
               </ol>
             ) : (
-              <p className="text-small text-stone">{fallbackNote}</p>
+              <p className="text-small text-muted">{fallbackNote}</p>
             )}
             {picking?.slot === d.slot ? (
               <Picker
@@ -133,12 +133,12 @@ function Picker({
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2" role="group" aria-label="Show photos from">
         {sources.map((s) => (
           <button key={s} type="button" aria-pressed={source === s} onClick={() => setSource(s)}
-            className={cx("label", source === s ? "text-brass" : "text-stone hover:text-bone")}>
+            className={cx("label", source === s ? "text-accent" : "text-muted hover:text-text")}>
             {s === "all" ? "All" : s}
           </button>
         ))}
       </div>
-      <p className="text-small text-stone">
+      <p className="text-small text-muted">
         {cap === 1 ? "Choose one photo." : `Choose up to ${cap}, in the order they should appear (${chosen.length} chosen).`}
       </p>
       {shown.length ? (
@@ -148,11 +148,11 @@ function Picker({
             return (
               <li key={p.id}>
                 <button type="button" aria-pressed={n >= 0} onClick={() => toggle(p.id)}
-                  className={cx("relative block w-full text-left outline-offset-2", n >= 0 && "outline outline-2 outline-brass")}>
+                  className={cx("relative block w-full text-left outline-offset-2", n >= 0 && "outline outline-2 outline-accent")}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnails */}
                   <img src={p.thumb} alt={p.alt ?? ""} loading="lazy" className="aspect-[4/3] w-full object-cover" />
-                  {n >= 0 ? <span className="label absolute top-1 left-1 bg-brass px-1.5 text-ink tabular">{cap === 1 ? "✓" : n + 1}</span> : null}
-                  <span className="mt-1 block truncate text-[0.6875rem] text-stone">
+                  {n >= 0 ? <span className="label absolute top-1 left-1 bg-accent px-1.5 text-base-raised tabular">{cap === 1 ? "✓" : n + 1}</span> : null}
+                  <span className="mt-1 block truncate text-[0.6875rem] text-muted">
                     {[p.roomLabel, p.timeOfDay?.toLowerCase(), p.category.toLowerCase()].filter(Boolean).join(" · ")}
                   </span>
                 </button>
@@ -161,10 +161,10 @@ function Picker({
           })}
         </ul>
       ) : (
-        <p className="text-stone">No ready photos here yet. Upload them on a residence&rsquo;s Photos tab or in Brand photos.</p>
+        <p className="text-muted">No ready photos here yet. Upload them on a residence&rsquo;s Photos tab or in Brand photos.</p>
       )}
       <div className="flex flex-wrap gap-4">
-        <Button variant="brass" type="button" onClick={() => onDone(chosen)}>
+        <Button variant="accent" type="button" onClick={() => onDone(chosen)}>
           Use {chosen.length === 1 ? "this photo" : "these photos"}
         </Button>
         <Button variant="quiet" type="button" onClick={onClose}>

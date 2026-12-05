@@ -103,11 +103,11 @@ export function Curtain() {
     <div
       ref={panel}
       aria-hidden={phase === "idle"}
-      className="pointer-events-none invisible fixed inset-0 z-[65] flex items-end bg-ink px-[var(--spacing-margin)] pb-[var(--spacing-margin)] opacity-0"
+      className="pointer-events-none invisible fixed inset-0 z-[65] flex items-end bg-base px-[var(--spacing-margin)] pb-[var(--spacing-margin)] opacity-0"
       style={{ pointerEvents: phase === "idle" ? "none" : "auto" }}
     >
       <div className="overflow-hidden">
-        <p ref={word} role="status" className="display text-display-xl text-bone">
+        <p ref={word} role="status" className="display text-display-xl text-text">
           {label}
         </p>
       </div>

@@ -37,13 +37,13 @@ export function StoryEditor({ value, onChange, label }: { value: Doc | null; onC
     onUpdate: ({ editor }) => onChange(editor.isEmpty ? null : (editor.getJSON() as Doc)),
   });
 
-  const btn = (active: boolean) => cx("label px-2 py-1", active ? "text-brass" : "text-stone hover:text-bone");
+  const btn = (active: boolean) => cx("label px-2 py-1", active ? "text-accent" : "text-muted hover:text-text");
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="label text-stone">{label}</span>
-      <div className="border-b border-bone/25 focus-within:border-brass">
-        <div role="toolbar" aria-label="Formatting" className="flex gap-1 border-b border-ink-line pb-2">
+      <span className="label text-muted">{label}</span>
+      <div className="border-b border-text/25 focus-within:border-accent">
+        <div role="toolbar" aria-label="Formatting" className="flex gap-1 border-b border-base-line pb-2">
           <button type="button" className={btn(!!editor?.isActive("bold"))} onClick={() => editor?.chain().focus().toggleBold().run()}>
             Bold
           </button>
@@ -57,7 +57,7 @@ export function StoryEditor({ value, onChange, label }: { value: Doc | null; onC
             List
           </button>
         </div>
-        <EditorContent editor={editor} className="text-body-lg text-bone" />
+        <EditorContent editor={editor} className="text-body-lg text-text" />
       </div>
     </div>
   );

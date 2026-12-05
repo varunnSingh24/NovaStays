@@ -29,22 +29,22 @@ export function ReviewsManager({ reviews, units, chapterOn }: { reviews: Row[]; 
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex max-w-xl flex-col gap-2">
           <h1 className="display text-display-md">Reviews</h1>
-          <p className="text-stone">
+          <p className="text-muted">
             Real guests&rsquo; words only, as they wrote them. They appear in Guest Words on the homepage once published; with none published, that chapter stays hidden.
           </p>
-          <p className="label text-stone">
+          <p className="label text-muted">
             {reviews.length} review{reviews.length === 1 ? "" : "s"} · {live} published
           </p>
         </div>
-        <Button variant="brass" type="button" onClick={() => setEditing({ id: null, input: EMPTY })}>
+        <Button variant="accent" type="button" onClick={() => setEditing({ id: null, input: EMPTY })}>
           Add a review
         </Button>
       </header>
 
       {!chapterOn ? (
-        <p role="status" className="border border-brass/40 p-4 text-small text-bone">
+        <p role="status" className="border border-accent/40 p-4 text-small text-text">
           The Guest Words chapter is switched off, so published reviews won&rsquo;t show on the homepage.{" "}
-          <Link href="/admin/homepage#ch-GUEST_WORDS" className="text-brass underline underline-offset-4 hover:text-bone">
+          <Link href="/admin/homepage#ch-GUEST_WORDS" className="text-accent underline underline-offset-4 hover:text-text">
             Turn it on in Homepage
           </Link>
           .
@@ -61,7 +61,7 @@ export function ReviewsManager({ reviews, units, chapterOn }: { reviews: Row[]; 
           ))}
         </ul>
       ) : (
-        <p className="text-stone">No reviews yet. Add one when a guest has written to you, or copy one from a listing site with a link to it.</p>
+        <p className="text-muted">No reviews yet. Add one when a guest has written to you, or copy one from a listing site with a link to it.</p>
       )}
 
       {editing ? <ReviewForm key={editing.id ?? "new"} id={editing.id} initial={editing.input} units={units} onClose={() => setEditing(null)} /> : null}
@@ -88,15 +88,15 @@ function ReviewRow({ row, units, onEdit }: { row: Row; units: { id: string; name
   return (
     <article className="grid gap-4 py-8 md:grid-cols-[1fr_auto]">
       <div className="flex flex-col gap-2">
-        <blockquote className="max-w-2xl text-bone">&ldquo;{r.quote}&rdquo;</blockquote>
-        <p className="text-small text-stone">
+        <blockquote className="max-w-2xl text-text">&ldquo;{r.quote}&rdquo;</blockquote>
+        <p className="text-small text-muted">
           {[r.authorName, r.authorCity, unit, r.stayedOn?.slice(0, 7), r.rating ? `${r.rating}/5` : null, SOURCES.find((s) => s.value === r.source)?.label.split(" (")[0]]
             .filter(Boolean)
             .join(" · ")}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-5 md:flex-col md:items-end">
-        <span className={cx("label", row.published ? "text-ok" : "text-stone")}>{row.published ? "Published" : "Not published"}</span>
+        <span className={cx("label", row.published ? "text-ok" : "text-muted")}>{row.published ? "Published" : "Not published"}</span>
         <Button variant="quiet" type="button" disabled={busy}
           onClick={() => run(() => setReviewPublished(row.id, !row.published), row.published ? "Review unpublished" : "Review published")}>
           {row.published ? "Unpublish" : "Publish"}
@@ -109,7 +109,7 @@ function ReviewRow({ row, units, onEdit }: { row: Row; units: { id: string; name
         </Button>
       </div>
       <Dialog open={confirm} onClose={() => setConfirm(false)} title="Delete this review?">
-        <p className="text-stone">It will be removed from the homepage and can&rsquo;t be restored.</p>
+        <p className="text-muted">It will be removed from the homepage and can&rsquo;t be restored.</p>
         <div className="flex gap-4">
           <Button type="button" disabled={busy} onClick={() => run(() => deleteReview(row.id), "Review deleted")}>
             Delete
@@ -164,15 +164,15 @@ function ReviewForm({ id, initial, units, onClose }: { id: string | null; initia
             onChange={(e) => set({ sourceUrl: e.target.value || null })} />
         </div>
         {!id ? (
-          <label className="flex cursor-pointer gap-3 border border-ink-line p-4">
-            <input type="checkbox" checked={real} onChange={(e) => setReal(e.target.checked)} className="mt-1 accent-[var(--color-brass)]" />
-            <span className="text-small text-bone">
+          <label className="flex cursor-pointer gap-3 border border-base-line p-4">
+            <input type="checkbox" checked={real} onChange={(e) => setReal(e.target.checked)} className="mt-1 accent-[var(--uns-accent)]" />
+            <span className="text-small text-text">
               This is a real guest&rsquo;s review, in their own words, and I have their permission or it&rsquo;s already public. (Recorded with your name.)
             </span>
           </label>
         ) : null}
         <div className="flex gap-4">
-          <Button variant="brass" type="submit" disabled={busy || (!id && !real)}>
+          <Button variant="accent" type="submit" disabled={busy || (!id && !real)}>
             {busy ? "Saving…" : id ? "Save" : "Add review"}
           </Button>
           <Button variant="quiet" type="button" onClick={onClose}>

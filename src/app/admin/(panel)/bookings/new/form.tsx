@@ -63,7 +63,7 @@ export function ManualBookingForm({ units, countries, initial }: { units: Unit[]
     <div className="grid gap-12 lg:grid-cols-[1fr_22rem]">
       <form className="flex flex-col gap-10" onSubmit={(e) => (e.preventDefault(), submit())}>
         <fieldset className="grid gap-6 md:grid-cols-2">
-          <legend className="label mb-6 text-stone">The stay</legend>
+          <legend className="label mb-6 text-muted">The stay</legend>
           <Select label="Residence" value={v.unitId} onChange={(e) => set("unitId", e.target.value)} options={units.map((u) => ({ value: u.id, label: u.name }))} />
           <Select label="Booked by" value={v.source} onChange={(e) => set("source", e.target.value as typeof v.source)} options={[{ value: "PHONE", label: "Phone" }, { value: "WALK_IN", label: "Walk-in" }, { value: "OTHER_MANUAL", label: "Other" }]} />
           <TextInput label="Check-in" type="date" value={v.from} error={errors.from} onChange={(e) => set("from", e.target.value)} />
@@ -78,7 +78,7 @@ export function ManualBookingForm({ units, countries, initial }: { units: Unit[]
         </fieldset>
 
         <fieldset className="grid gap-6 md:grid-cols-2">
-          <legend className="label mb-6 text-stone">The guest</legend>
+          <legend className="label mb-6 text-muted">The guest</legend>
           <TextInput label="Full name" value={v.fullName} error={errors.fullName} onChange={(e) => set("fullName", e.target.value)} autoComplete="off" />
           <Select label="Nationality" value={v.nationality} onChange={(e) => set("nationality", e.target.value)} options={countries.map((c) => ({ value: c.code, label: c.name }))} hint={v.nationality !== "IN" ? "Form C will be flagged as due." : undefined} />
           <TextInput label="Email" type="email" value={v.email} error={errors.email} onChange={(e) => set("email", e.target.value)} />
@@ -86,7 +86,7 @@ export function ManualBookingForm({ units, countries, initial }: { units: Unit[]
         </fieldset>
 
         <fieldset className="grid gap-6 md:grid-cols-3">
-          <legend className="label mb-6 text-stone">Payment</legend>
+          <legend className="label mb-6 text-muted">Payment</legend>
           <Select label="Paid?" value={v.paid} onChange={(e) => set("paid", e.target.value as typeof v.paid)} options={[{ value: "UNPAID", label: "Not yet" }, { value: "PAID", label: "Paid in full" }]} />
           {v.paid === "PAID" ? (
             <>
@@ -94,7 +94,7 @@ export function ManualBookingForm({ units, countries, initial }: { units: Unit[]
               <TextInput label="Reference (UTR, receipt no.)" value={v.reference} onChange={(e) => set("reference", e.target.value)} />
             </>
           ) : (
-            <p className="self-end pb-2 text-small text-stone md:col-span-2">Record the payment on the booking when it arrives; the GST invoice is issued then.</p>
+            <p className="self-end pb-2 text-small text-muted md:col-span-2">Record the payment on the booking when it arrives; the GST invoice is issued then.</p>
           )}
         </fieldset>
 
@@ -103,26 +103,26 @@ export function ManualBookingForm({ units, countries, initial }: { units: Unit[]
           <input type="checkbox" checked={v.notifyGuest} onChange={(e) => set("notifyGuest", e.target.checked)} />
           <span>Send the guest the confirmation, reminder and thank-you (email, and WhatsApp to this number)</span>
         </label>
-        <Button variant="brass" type="submit" className="self-start" disabled={pending || !price || "error" in price}>
+        <Button variant="accent" type="submit" className="self-start" disabled={pending || !price || "error" in price}>
           {pending ? "Booking…" : price && "totalPaise" in price ? `Confirm booking · ${formatINR(price.totalPaise)}` : "Confirm booking"}
         </Button>
       </form>
 
-      <aside aria-label="Price" className="flex flex-col gap-3 self-start border border-ink-line bg-ink-soft/60 p-6 lg:sticky lg:top-8">
-        <p className="label text-stone">Price</p>
+      <aside aria-label="Price" className="flex flex-col gap-3 self-start border border-base-line bg-base-raised/60 p-6 lg:sticky lg:top-8">
+        <p className="label text-muted">Price</p>
         {!price ? (
-          <p className="text-stone">Choose a residence and dates.</p>
+          <p className="text-muted">Choose a residence and dates.</p>
         ) : "error" in price ? (
           <p className="text-danger" role="alert">{price.error}</p>
         ) : (
           <dl className="flex flex-col gap-2 text-small">
             {price.lines.map((l, i) => (
               <div key={i} className="flex justify-between gap-4">
-                <dt className={l.kind === "CGST" || l.kind === "SGST" ? "text-stone" : ""}>{l.label}</dt>
+                <dt className={l.kind === "CGST" || l.kind === "SGST" ? "text-muted" : ""}>{l.label}</dt>
                 <dd className="tabular">{formatINR(l.totalPaise)}</dd>
               </div>
             ))}
-            <div className="mt-2 flex items-baseline justify-between border-t border-ink-line pt-3">
+            <div className="mt-2 flex items-baseline justify-between border-t border-base-line pt-3">
               <dt className="label">Total</dt>
               <dd className="display text-3xl tabular">{formatINR(price.totalPaise)}</dd>
             </div>

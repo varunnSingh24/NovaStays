@@ -1,29 +1,39 @@
 /*
  * Urban Nova Stays — design tokens.
- * Tailwind v4 reads @theme and generates utilities (bg-ink, text-bone, font-display…).
+ * Tailwind v4 reads @theme and generates utilities (bg-base, text-accent, font-display…).
  * Everything here is also a plain CSS variable for motion code and shaders.
  */
 
-@theme {
-  /* ── Palette ─────────────────────────────────────────────────────────────
-     Contrast on ink: bone 15.6:1, stone 7.3:1, brass 6.9:1 (all AA for text).
-     On bone: ink 15.6:1, stone 2.1:1 and brass 2.3:1 → hairlines/ornament only. */
-  --color-ink: #0e0d0b;
-  --color-ink-soft: #171512; /* raised surfaces: cards, sheets */
-  --color-ink-line: #2a2722; /* hairlines on ink */
-  --color-bone: #ede8df;
-  --color-bone-soft: #e2dcd0;
-  --color-bone-line: #cfc8ba; /* hairlines on bone */
-  --color-stone: #a39e93;
-  --color-brass: #b89b6a;
-  --color-brass-soft: #8c7550;
-  --color-danger: #c9846f; /* muted terracotta, 6.0:1 on ink */
-  --color-ok: #9fae8c; /* muted sage */
+/*
+ * Colours and fonts come only from urban-nova-theme.css (the --uns-* variables).
+ * "@theme inline" makes every Tailwind utility (bg-base, text-accent, font-display…)
+ * compile straight to var(--uns-…), so changing the theme file re-skins everything.
+ */
+@theme inline {
+  /* ── Palette (roles, as named in the theme file) ──────────────────────── */
+  --color-*: initial;
+  --color-base: var(--uns-base);
+  --color-base-raised: var(--uns-base-raised);
+  --color-base-line: var(--uns-base-line);
+  --color-text: var(--uns-text);
+  --color-text-soft: var(--uns-text-soft);
+  --color-text-line: var(--uns-text-line);
+  --color-muted: var(--uns-muted);
+  --color-accent: var(--uns-accent);
+  --color-accent-deep: var(--uns-accent-deep);
+  --color-danger: var(--uns-danger);
+  --color-ok: var(--uns-ok);
+  --color-transparent: transparent;
+  --color-current: currentColor;
 
   /* ── Type ───────────────────────────────────────────────────────────────── */
-  --font-display: var(--font-instrument-serif), "Iowan Old Style", "Times New Roman", serif;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-*: initial;
+  --font-display: var(--uns-font-display); /* logo and headings, upright only */
+  --font-sans: var(--uns-font-body);
+  --font-mono: var(--uns-font-label); /* small uppercase labels, section numbers */
+}
 
+@theme {
   /* Display scale (fluid). Hero lines live at 12–18vw. */
   --text-display-hero: clamp(4.5rem, 15vw, 20rem);
   --text-display-hero--line-height: 0.86;
@@ -66,7 +76,7 @@
 
 :root {
   /* Section tint: chapters ease this toward their lead photo's dominant colour. */
-  --section-tint: var(--color-ink);
-  --grain-opacity: 0.045;
-  color-scheme: dark;
+  --section-tint: var(--uns-base);
+  --grain-opacity: 0.035;
+  color-scheme: light;
 }

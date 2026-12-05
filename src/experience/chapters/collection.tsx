@@ -219,14 +219,14 @@ export function Collection({ index, title, intro, units }: { index: number; titl
       <h2 id="collection-title" className="display col-span-12 text-display-xl md:col-span-7">
         {title}
       </h2>
-      {intro ? <p className="prose-body col-span-12 self-end text-stone md:col-span-4 md:col-start-9">{intro}</p> : null}
+      {intro ? <p className="prose-body col-span-12 self-end text-muted md:col-span-4 md:col-start-9">{intro}</p> : null}
     </header>
   );
 
   // Ribbon only: the residences as plain links for keyboards and screen readers.
   // Invisible until focused; then it shows as a panel, so focus is never lost.
   const links = (
-    <ol aria-label="Residences" className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:bottom-24 focus-within:left-[var(--spacing-margin)] focus-within:z-40 focus-within:flex focus-within:flex-col focus-within:gap-2 focus-within:border focus-within:border-ink-line focus-within:bg-ink-soft focus-within:p-5">
+    <ol aria-label="Residences" className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:bottom-24 focus-within:left-[var(--spacing-margin)] focus-within:z-40 focus-within:flex focus-within:flex-col focus-within:gap-2 focus-within:border focus-within:border-base-line focus-within:bg-base-raised focus-within:p-5">
       {units.map((u) => (
         <li key={u.id}>
           <Link href={`/residences/${u.slug}`}>
@@ -258,12 +258,12 @@ export function Collection({ index, title, intro, units }: { index: number; titl
             </div>
           </div>
           <div data-ribbon-panel className="pointer-events-none absolute inset-x-0 bottom-0 grid-12 items-end pb-[max(2rem,6svh)]">
-            <p aria-hidden className="label tabular col-span-2 text-stone">
+            <p aria-hidden className="label tabular col-span-2 text-muted">
               {String(focus + 1).padStart(2, "0")} / {String(units.length).padStart(2, "0")}
             </p>
             <div className="col-span-6 flex flex-col gap-2" aria-live="polite">
               <p className="display text-display-md">{u?.name}</p>
-              <p className="label tabular text-stone">
+              <p className="label tabular text-muted">
                 {u ? facts(u) : null}
                 {u && u.fromNightlyPaise > 0 ? ` · From ${formatINR(u.fromNightlyPaise)} / night` : ""}
               </p>
@@ -276,7 +276,7 @@ export function Collection({ index, title, intro, units }: { index: number; titl
                   e.preventDefault();
                   openRef.current(focus);
                 }}
-                className="label pointer-events-auto col-span-4 justify-self-end text-brass hover:text-bone"
+                className="label pointer-events-auto col-span-4 justify-self-end text-accent hover:text-text"
                 data-cursor="view"
               >
                 View residence →
@@ -312,7 +312,7 @@ export function Collection({ index, title, intro, units }: { index: number; titl
                 <div
                   data-card-media
                   className={cx("relative overflow-hidden", mode === "track" ? (i % 2 ? "aspect-[4/5]" : "aspect-[3/4]") : "aspect-[4/5] md:aspect-[16/10]")}
-                  style={{ backgroundColor: u.cover?.dominantColor ?? "var(--color-ink-soft)" }}
+                  style={{ backgroundColor: u.cover?.dominantColor ?? "var(--uns-base-raised)" }}
                 >
                   {u.cover ? (
                     // Same name as the residence page's hero: the browser morphs one into the other.
@@ -325,12 +325,12 @@ export function Collection({ index, title, intro, units }: { index: number; titl
                 </div>
                 <div className="flex items-baseline justify-between gap-4">
                   <div className="flex items-baseline gap-4">
-                    <span className="label tabular text-stone">{String(u.number).padStart(2, "0")}</span>
+                    <span className="label tabular text-muted">{String(u.number).padStart(2, "0")}</span>
                     <h3 className="display text-3xl md:text-4xl">{u.name}</h3>
                   </div>
-                  {u.fromNightlyPaise > 0 ? <p className="label tabular shrink-0 text-stone">From {formatINR(u.fromNightlyPaise)}</p> : null}
+                  {u.fromNightlyPaise > 0 ? <p className="label tabular shrink-0 text-muted">From {formatINR(u.fromNightlyPaise)}</p> : null}
                 </div>
-                <p className="label tabular text-stone">{facts(u)}</p>
+                <p className="label tabular text-muted">{facts(u)}</p>
               </Link>
             </li>
           ))}

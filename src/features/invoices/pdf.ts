@@ -1,4 +1,5 @@
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
+import { theme } from "@/styles/theme.generated";
 import type { InvoiceSnapshot } from "./snapshot";
 
 /**
@@ -7,9 +8,10 @@ import type { InvoiceSnapshot } from "./snapshot";
  * it: accents are kept where Latin-1 has them, "₹" becomes "Rs.", and amounts
  * are printed in a column headed INR.
  */
-const ink = rgb(0.055, 0.051, 0.043);
-const stone = rgb(0.42, 0.4, 0.36);
-const line = rgb(0.81, 0.78, 0.73);
+const hex = (h: string) => rgb(...([1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number]));
+const ink = hex(theme.colours.text);
+const stone = hex(theme.colours.muted);
+const line = hex(theme.colours.textLine);
 const A4 = { w: 595.28, h: 841.89 };
 const M = 48;
 

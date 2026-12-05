@@ -132,7 +132,7 @@ export function BookingCard(props: Props) {
       {desktop !== false ? (
         // Desktop: in the right column, sticky. (On the server, an empty frame of the same size.)
         <aside aria-label={`Book ${props.name}`} className="hidden h-full lg:block">
-          <div className="sticky top-24 min-h-[30rem] border border-ink-line bg-ink-soft/80 p-7 backdrop-blur-sm">{desktop ? body : null}</div>
+          <div className="sticky top-24 min-h-[30rem] border border-base-line bg-base-raised/80 p-7 backdrop-blur-sm">{desktop ? body : null}</div>
         </aside>
       ) : null}
 
@@ -167,19 +167,19 @@ function CardBody({
         {quote?.ok ? (
           <>
             <span className="display text-3xl tabular">{formatINR(quote.totalPaise)}</span>
-            <span className="label text-stone">for {nights} night{nights === 1 ? "" : "s"}</span>
+            <span className="label text-muted">for {nights} night{nights === 1 ? "" : "s"}</span>
           </>
         ) : fromNightlyPaise > 0 ? (
           <>
             <span className="display text-3xl tabular">{formatINR(fromNightlyPaise)}</span>
-            <span className="label text-stone">from, per night</span>
+            <span className="label text-muted">from, per night</span>
           </>
         ) : (
-          <span className="label text-stone">Choose dates to see the price</span>
+          <span className="label text-muted">Choose dates to see the price</span>
         )}
       </p>
 
-      <div className="grid grid-cols-2 border border-ink-line">
+      <div className="grid grid-cols-2 border border-base-line">
         {(["from", "to"] as const).map((k) => (
           <button
             key={k}
@@ -187,10 +187,10 @@ function CardBody({
             aria-expanded={open === "dates"}
             aria-controls={`${id}-cal`}
             onClick={() => setOpen(open === "dates" ? null : "dates")}
-            className={cx("flex flex-col gap-1 p-4 text-left hover:bg-bone/5", k === "to" && "border-l border-ink-line")}
+            className={cx("flex flex-col gap-1 p-4 text-left hover:bg-text/5", k === "to" && "border-l border-base-line")}
           >
-            <span className="label text-stone">{k === "from" ? "Check-in" : "Check-out"}</span>
-            <span className={cx("tabular", range[k] ? "text-bone" : "text-stone")}>{range[k] ? formatDate(range[k]!, "short") : "Add date"}</span>
+            <span className="label text-muted">{k === "from" ? "Check-in" : "Check-out"}</span>
+            <span className={cx("tabular", range[k] ? "text-text" : "text-muted")}>{range[k] ? formatDate(range[k]!, "short") : "Add date"}</span>
           </button>
         ))}
       </div>
@@ -214,29 +214,29 @@ function CardBody({
           </div>
         )}
         {range.from || range.to ? (
-          <button type="button" className="label mt-3 text-stone hover:text-bone" onClick={() => setRange({ from: null, to: null })}>
+          <button type="button" className="label mt-3 text-muted hover:text-text" onClick={() => setRange({ from: null, to: null })}>
             Clear dates
           </button>
         ) : null}
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-y border-ink-line py-4">
-        <span className="label text-stone">Guests</span>
+      <div className="flex items-center justify-between gap-4 border-y border-base-line py-4">
+        <span className="label text-muted">Guests</span>
         <GuestStepper value={guests} onChange={setGuests} max={maxGuests} />
       </div>
 
       <div aria-live="polite" aria-busy={loading} className="min-h-6">
-        {loading ? <p className="label text-stone">Checking the price…</p> : null}
-        {quote && !quote.ok ? <p className="text-small text-bone">{quote.message}</p> : null}
+        {loading ? <p className="label text-muted">Checking the price…</p> : null}
+        {quote && !quote.ok ? <p className="text-small text-text">{quote.message}</p> : null}
         {quote?.ok ? (
           <dl className="flex flex-col gap-2 text-small">
             {quote.lines.map((l, i) => (
-              <div key={i} className={cx("flex justify-between gap-4", (l.kind === "CGST" || l.kind === "SGST") && "text-stone")}>
+              <div key={i} className={cx("flex justify-between gap-4", (l.kind === "CGST" || l.kind === "SGST") && "text-muted")}>
                 <dt>{l.label}</dt>
                 <dd className="tabular">{l.totalPaise < 0 ? `−${formatINR(-l.totalPaise)}` : formatINR(l.totalPaise)}</dd>
               </div>
             ))}
-            <div className="mt-2 flex justify-between gap-4 border-t border-ink-line pt-3 text-bone">
+            <div className="mt-2 flex justify-between gap-4 border-t border-base-line pt-3 text-text">
               <dt className="label">Total</dt>
               <dd className="display text-2xl tabular">{formatINR(quote.totalPaise)}</dd>
             </div>
@@ -251,24 +251,24 @@ function CardBody({
 
 function MobileBar({ fromNightlyPaise, range, quote, onOpen }: Props & { range: Range; quote: QuoteOk | QuoteFail | null; onOpen: () => void }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-line bg-ink/95 px-[var(--spacing-margin)] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-base-line bg-base/95 px-[var(--spacing-margin)] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
       <div className="flex items-center justify-between gap-4">
         <p className="flex flex-col">
           {quote?.ok ? (
             <>
               <span className="display text-xl tabular">{formatINR(quote.totalPaise)}</span>
-              <span className="label text-stone">{range.from && range.to ? `${formatDate(range.from)} → ${formatDate(range.to)}` : ""}</span>
+              <span className="label text-muted">{range.from && range.to ? `${formatDate(range.from)} → ${formatDate(range.to)}` : ""}</span>
             </>
           ) : fromNightlyPaise > 0 ? (
             <>
               <span className="display text-xl tabular">{formatINR(fromNightlyPaise)}</span>
-              <span className="label text-stone">from, per night</span>
+              <span className="label text-muted">from, per night</span>
             </>
           ) : (
-            <span className="label text-stone">Check availability</span>
+            <span className="label text-muted">Check availability</span>
           )}
         </p>
-        <Button variant="brass" type="button" onClick={onOpen} className="min-h-11 px-6">
+        <Button variant="accent" type="button" onClick={onOpen} className="min-h-11 px-6">
           {range.from && range.to ? "Review" : "Check dates"}
         </Button>
       </div>
@@ -291,13 +291,13 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
       ref={ref}
       onClose={onClose}
       aria-label={title}
-      className="mt-auto mb-0 max-h-[92svh] w-full max-w-none overflow-y-auto border-t border-ink-line bg-ink-soft p-0 text-bone backdrop:bg-ink/70 lg:hidden"
+      className="mt-auto mb-0 max-h-[92svh] w-full max-w-none overflow-y-auto border-t border-base-line bg-base-raised p-0 text-text backdrop:bg-base/70 lg:hidden"
       onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
     >
       <div className="flex flex-col gap-6 px-[var(--spacing-margin)] pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]" data-lenis-prevent>
         <div className="flex items-center justify-between">
-          <p className="label text-stone">{title}</p>
-          <button type="button" className="label px-2 py-2 text-stone hover:text-bone" onClick={() => ref.current?.close()}>
+          <p className="label text-muted">{title}</p>
+          <button type="button" className="label px-2 py-2 text-muted hover:text-text" onClick={() => ref.current?.close()}>
             Close
           </button>
         </div>

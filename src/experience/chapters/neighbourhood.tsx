@@ -41,12 +41,12 @@ export function Neighbourhood({ index, data }: { index: number; data: Data }) {
       <div className="col-span-12 flex flex-col gap-6 md:col-span-4">
         <SectionLabel index={index}>The Neighbourhood</SectionLabel>
         <h2 id="nb-title" className="display text-display-lg">{data.title}</h2>
-        {data.intro ? <p className="prose-body text-stone">{data.intro}</p> : null}
-        <ol className="mt-4 flex flex-col border-t border-ink-line">
+        {data.intro ? <p className="prose-body text-muted">{data.intro}</p> : null}
+        <ol className="mt-4 flex flex-col border-t border-base-line">
           {data.places.map((p) => (
-            <li key={p.id} className="flex items-baseline justify-between gap-4 border-b border-ink-line py-3">
-              <span className="text-bone">{p.name}</span>
-              <span className="label tabular shrink-0 text-stone">
+            <li key={p.id} className="flex items-baseline justify-between gap-4 border-b border-base-line py-3">
+              <span className="text-text">{p.name}</span>
+              <span className="label tabular shrink-0 text-muted">
                 {p.minutes} min {p.mode === "walk" ? "on foot" : "by car"}
               </span>
             </li>
@@ -57,24 +57,24 @@ export function Neighbourhood({ index, data }: { index: number; data: Data }) {
         <svg viewBox="-50 -50 100 100" className="w-full" role="img" aria-label={`Map of places near the residence: ${data.places.map((p) => `${p.name}, ${p.minutes} minutes`).join("; ")}`}>
           {rings.map((k) => (
             <g key={k} data-ring>
-              <circle r={scale(k)} fill="none" stroke="var(--color-ink-line)" strokeWidth="0.25" />
-              <text x={scale(k) + 0.6} y={-0.6} fontSize="1.6" fill="var(--color-stone)" fontFamily="var(--font-sans)">{k} km</text>
+              <circle r={scale(k)} fill="none" stroke="var(--uns-base-line)" strokeWidth="0.25" />
+              <text x={scale(k) + 0.6} y={-0.6} fontSize="1.6" fill="var(--uns-muted)" fontFamily="var(--uns-font-body)">{k} km</text>
             </g>
           ))}
           {placed.map((p) => (
             <g key={p.id} data-pin>
-              <line data-route x1="0" y1="0" x2={p.sx} y2={p.sy} stroke="var(--color-brass)" strokeOpacity=".5" strokeWidth="0.2" pathLength={1} strokeDasharray="1" strokeDashoffset="0" />
-              <circle data-dot cx={p.sx} cy={p.sy} r="0.9" fill="var(--color-bone)" />
+              <line data-route x1="0" y1="0" x2={p.sx} y2={p.sy} stroke="var(--uns-accent)" strokeOpacity=".5" strokeWidth="0.2" pathLength={1} strokeDasharray="1" strokeDashoffset="0" />
+              <circle data-dot cx={p.sx} cy={p.sy} r="0.9" fill="var(--uns-text)" />
               <g data-tag>
-                <text x={p.sx + 1.8} y={p.sy - 0.4} fontSize="2" fill="var(--color-bone)" fontFamily="var(--font-sans)">{p.name}</text>
-                <text x={p.sx + 1.8} y={p.sy + 2.2} fontSize="1.5" fill="var(--color-stone)" fontFamily="var(--font-sans)" letterSpacing=".1em">
+                <text x={p.sx + 1.8} y={p.sy - 0.4} fontSize="2" fill="var(--uns-text)" fontFamily="var(--uns-font-body)">{p.name}</text>
+                <text x={p.sx + 1.8} y={p.sy + 2.2} fontSize="1.5" fill="var(--uns-muted)" fontFamily="var(--uns-font-body)" letterSpacing=".1em">
                   {KIND[p.category].toUpperCase()} · {p.minutes} MIN
                 </text>
               </g>
             </g>
           ))}
-          <circle r="1.6" fill="var(--color-brass)" />
-          <circle r="3.6" fill="none" stroke="var(--color-brass)" strokeOpacity=".4" strokeWidth="0.25" />
+          <circle r="1.6" fill="var(--uns-accent)" />
+          <circle r="3.6" fill="none" stroke="var(--uns-accent)" strokeOpacity=".4" strokeWidth="0.25" />
         </svg>
       </div>
     </section>

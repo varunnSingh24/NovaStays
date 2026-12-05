@@ -41,9 +41,9 @@ export function RulesForm({
       <Hairline />
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="label mb-4 text-stone">Cancellation policy</legend>
+        <legend className="label mb-4 text-muted">Cancellation policy</legend>
         {[{ id: "default", name: "Business default", summary: "Whatever is set as the default in Settings." }, ...presets].map((p) => (
-          <label key={p.id} className={cx("flex cursor-pointer gap-4 border p-4", mode === p.id ? "border-brass" : "border-ink-line")}>
+          <label key={p.id} className={cx("flex cursor-pointer gap-4 border p-4", mode === p.id ? "border-accent" : "border-base-line")}>
             <input
               type="radio"
               name="policy"
@@ -52,15 +52,15 @@ export function RulesForm({
                 set("customCancellation", null);
                 set("cancellationPolicyId", p.id === "default" ? null : p.id);
               }}
-              className="mt-1 accent-[var(--color-brass)]"
+              className="mt-1 accent-[var(--uns-accent)]"
             />
             <span className="flex flex-col gap-1">
-              <span className="text-bone">{p.name}</span>
-              <span className="text-small text-stone">{p.summary}</span>
+              <span className="text-text">{p.name}</span>
+              <span className="text-small text-muted">{p.summary}</span>
             </span>
           </label>
         ))}
-        <label className={cx("flex cursor-pointer gap-4 border p-4", mode === "custom" ? "border-brass" : "border-ink-line")}>
+        <label className={cx("flex cursor-pointer gap-4 border p-4", mode === "custom" ? "border-accent" : "border-base-line")}>
           <input
             type="radio"
             name="policy"
@@ -77,19 +77,19 @@ export function RulesForm({
                 refundsFees: true,
               });
             }}
-            className="mt-1 accent-[var(--color-brass)]"
+            className="mt-1 accent-[var(--uns-accent)]"
           />
           <span className="flex flex-col gap-1">
-            <span className="text-bone">Custom for this property</span>
-            <span className="text-small text-stone">Set your own refund steps.</span>
+            <span className="text-text">Custom for this property</span>
+            <span className="text-small text-muted">Set your own refund steps.</span>
           </span>
         </label>
 
         {custom ? (
-          <div className="flex flex-col gap-6 border-l border-brass pl-6">
+          <div className="flex flex-col gap-6 border-l border-accent pl-6">
             <TextArea label="What guests read" rows={2} value={custom.summary} error={errors["customCancellation.summary"]}
               onChange={(e) => set("customCancellation", { ...custom, summary: e.target.value })} />
-            <p className="label text-stone">Refund steps · the first that applies wins</p>
+            <p className="label text-muted">Refund steps · the first that applies wins</p>
             {custom.rules.map((r, i) => (
               <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-4">
                 <NumberInput label="At least … hours before check-in" id={`rule-h-${i}`} min={0} value={r.minHoursBeforeCheckIn}
@@ -108,8 +108,8 @@ export function RulesForm({
                 + Add a step
               </Button>
             ) : null}
-            <label className="flex items-center gap-3 text-stone">
-              <input type="checkbox" checked={custom.refundsFees} className="accent-[var(--color-brass)]"
+            <label className="flex items-center gap-3 text-muted">
+              <input type="checkbox" checked={custom.refundsFees} className="accent-[var(--uns-accent)]"
                 onChange={(e) => set("customCancellation", { ...custom, refundsFees: e.target.checked })} />
               Refund the cleaning fee whenever a refund applies
             </label>
@@ -120,9 +120,9 @@ export function RulesForm({
       <Hairline />
 
       <fieldset className="flex flex-col gap-6">
-        <legend className="label mb-4 text-stone">House rules</legend>
+        <legend className="label mb-4 text-muted">House rules</legend>
         {v.houseRules.map((r, i) => (
-          <div key={i} className="grid grid-cols-1 gap-4 border-b border-ink-line pb-6 md:grid-cols-[14rem_1fr_auto] md:items-end">
+          <div key={i} className="grid grid-cols-1 gap-4 border-b border-base-line pb-6 md:grid-cols-[14rem_1fr_auto] md:items-end">
             <TextInput label="Rule" id={`hr-t-${i}`} value={r.title} placeholder="Quiet hours" error={errors[`houseRules.${i}.title`]}
               onChange={(e) => set("houseRules", v.houseRules.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
             <TextArea label="Detail" id={`hr-b-${i}`} rows={2} value={r.body} placeholder="10 pm to 7 am, out of respect for neighbours."

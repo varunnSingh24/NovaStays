@@ -41,13 +41,13 @@ export function StatusActions({ code, status, canCheckIn }: { code: string; stat
   const { pending, act } = useAct();
   if (status === "CONFIRMED")
     return (
-      <Button variant="brass" disabled={pending || !canCheckIn} title={canCheckIn ? undefined : "From the day before check-in"} onClick={() => act(() => checkIn(code), "Checked in")}>
+      <Button variant="accent" disabled={pending || !canCheckIn} title={canCheckIn ? undefined : "From the day before check-in"} onClick={() => act(() => checkIn(code), "Checked in")}>
         Check in
       </Button>
     );
   if (status === "CHECKED_IN")
     return (
-      <Button variant="brass" disabled={pending} onClick={() => act(() => checkOut(code), "Checked out")}>
+      <Button variant="accent" disabled={pending} onClick={() => act(() => checkOut(code), "Checked out")}>
         Check out
       </Button>
     );
@@ -71,15 +71,15 @@ export function CancelBooking({ code, policyPaise, refundablePaise, summary, isO
   const [notifyGuest, setNotify] = useState(true);
   const { pending, act } = useAct();
   const amount = mode === "policy" ? policyPaise : mode === "full" ? refundablePaise : mode === "none" ? 0 : Math.min(refundablePaise, Math.round((custom ?? 0) * 100));
-  if (!isOwner) return <p className="text-small text-stone">Only the owner can cancel and refund.</p>;
+  if (!isOwner) return <p className="text-small text-muted">Only the owner can cancel and refund.</p>;
   return (
     <>
       <Button variant="line" className="border-danger/60 text-danger hover:border-danger" onClick={() => setOpen(true)}>
         Cancel booking…
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Cancel this booking">
-        <p className="text-stone">
-          Under its policy now: <span className="text-bone">{formatINR(policyPaise)}</span>. {summary}
+        <p className="text-muted">
+          Under its policy now: <span className="text-text">{formatINR(policyPaise)}</span>. {summary}
         </p>
         <Select
           label="Refund"
@@ -100,8 +100,8 @@ export function CancelBooking({ code, policyPaise, refundablePaise, summary, isO
         </label>
         <div className="flex flex-wrap gap-4">
           <Button
-            variant="brass"
-            className="bg-danger hover:bg-bone"
+            variant="accent"
+            className="bg-danger hover:bg-text"
             disabled={pending || reason.trim().length < 3}
             onClick={() =>
               act(
@@ -149,7 +149,7 @@ export function RefundButton({ code, refundablePaise, depositPaise, depositRetur
         <TextInput label="Note (optional)" id="refund-note" value={note} onChange={(e) => setNote(e.target.value)} />
         <div className="flex gap-4">
           <Button
-            variant="brass"
+            variant="accent"
             disabled={pending || !rupees}
             onClick={() => act(() => issueRefund(code, { amountPaise: Math.round((rupees ?? 0) * 100), reason, note, nonce }), "Refund started", (r) => r.ok && setOpen(false))}
           >
@@ -168,7 +168,7 @@ export function RefundRowActions({ code, refundId, status, offline }: { code: st
   const { pending, act } = useAct();
   if (status === "FAILED")
     return (
-      <Button variant="quiet" className="text-brass" disabled={pending} onClick={() => act(() => retryRefund(code, refundId), "Trying again")}>
+      <Button variant="quiet" className="text-accent" disabled={pending} onClick={() => act(() => retryRefund(code, refundId), "Trying again")}>
         Retry
       </Button>
     );
@@ -176,7 +176,7 @@ export function RefundRowActions({ code, refundId, status, offline }: { code: st
     return (
       <Button
         variant="quiet"
-        className="text-brass"
+        className="text-accent"
         disabled={pending}
         onClick={() => {
           const ref = window.prompt("How and when did you refund it? (UPI reference, cash…)");
@@ -201,7 +201,7 @@ export function RecordPayment({ code, totalLabel }: { code: string; totalLabel: 
       <div className="grid gap-4 md:grid-cols-[10rem_1fr_auto] md:items-end">
         <Select label="Paid by" value={method} onChange={(e) => setMethod(e.target.value)} options={["UPI", "Bank transfer", "Cash", "Card machine"].map((m) => ({ value: m, label: m }))} />
         <TextInput label="Reference (UTR, receipt no.)" value={ref} onChange={(e) => setRef(e.target.value)} />
-        <Button variant="brass" disabled={pending} onClick={() => act(() => recordPayment(code, method, ref), "Payment recorded, invoice issued")}>
+        <Button variant="accent" disabled={pending} onClick={() => act(() => recordPayment(code, method, ref), "Payment recorded, invoice issued")}>
           Record payment
         </Button>
       </div>
@@ -228,14 +228,14 @@ export function FormCNumbers({ code }: { code: string }) {
   if (shown)
     return (
       <dl className="grid grid-cols-[10rem_1fr] gap-2">
-        <dt className="text-stone">Passport number</dt>
+        <dt className="text-muted">Passport number</dt>
         <dd className="tabular select-all">{shown.passport}</dd>
-        <dt className="text-stone">Visa number</dt>
+        <dt className="text-muted">Visa number</dt>
         <dd className="tabular select-all">{shown.visa ?? "—"}</dd>
       </dl>
     );
   return (
-    <Button variant="quiet" className="self-start text-brass" disabled={pending} onClick={() => act(() => revealFormC(code), "Shown (this view is logged)", (r) => r.ok && setShown({ passport: r.passport, visa: r.visa }))}>
+    <Button variant="quiet" className="self-start text-accent" disabled={pending} onClick={() => act(() => revealFormC(code), "Shown (this view is logged)", (r) => r.ok && setShown({ passport: r.passport, visa: r.visa }))}>
       Show passport and visa numbers
     </Button>
   );
@@ -247,7 +247,7 @@ export function FormCSubmitted({ code }: { code: string }) {
   return (
     <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
       <TextInput label="FRRO reference after submitting" value={ref} onChange={(e) => setRef(e.target.value)} />
-      <Button variant="brass" disabled={pending || ref.trim().length < 3} onClick={() => act(() => markFormCSubmitted(code, ref), "Form C marked submitted")}>
+      <Button variant="accent" disabled={pending || ref.trim().length < 3} onClick={() => act(() => markFormCSubmitted(code, ref), "Form C marked submitted")}>
         Mark submitted
       </Button>
     </div>
@@ -257,7 +257,7 @@ export function FormCSubmitted({ code }: { code: string }) {
 export function ViewDocument({ code, documentId, label }: { code: string; documentId: string; label: string }) {
   const { pending, act } = useAct();
   return (
-    <Button variant="quiet" className="text-brass" disabled={pending} onClick={() => act(() => documentLink(code, documentId), "Opened (this view is logged)", (r) => r.ok && window.open(r.url, "_blank", "noopener"))}>
+    <Button variant="quiet" className="text-accent" disabled={pending} onClick={() => act(() => documentLink(code, documentId), "Opened (this view is logged)", (r) => r.ok && window.open(r.url, "_blank", "noopener"))}>
       View {label}
     </Button>
   );

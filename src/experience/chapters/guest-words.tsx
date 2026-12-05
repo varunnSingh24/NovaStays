@@ -49,14 +49,14 @@ export function GuestWords({ index, title, reviews }: { index: number; title: st
 
   const quotes = reviews.map((r) => (
     <li key={r.id} className="flex shrink-0 items-baseline gap-10 pr-10">
-      <blockquote className="display max-w-[70vw] text-display-md italic md:max-w-none md:text-[clamp(2rem,4vw,4.5rem)]">
+      <blockquote className="display max-w-[70vw] text-display-md md:max-w-none md:text-[clamp(2rem,4vw,4.5rem)]">
         “{r.quote}”
       </blockquote>
-      <p className="label shrink-0 text-stone">
+      <p className="label shrink-0 text-muted">
         {r.authorName}
         {r.authorCity ? `, ${r.authorCity}` : ""}
       </p>
-      <span aria-hidden className="h-px w-16 shrink-0 self-center bg-brass" />
+      <span aria-hidden className="h-px w-16 shrink-0 self-center bg-accent" />
     </li>
   ));
 

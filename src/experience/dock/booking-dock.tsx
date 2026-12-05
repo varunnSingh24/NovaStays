@@ -71,7 +71,7 @@ export function BookingDock({ maxGuests }: { maxGuests: number }) {
         {open ? (
           <motion.div
             key="scrim"
-            className="fixed inset-0 z-40 bg-ink/50 backdrop-blur-[2px]"
+            className="fixed inset-0 z-40 bg-base/50 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -89,19 +89,19 @@ export function BookingDock({ maxGuests }: { maxGuests: number }) {
               role="dialog"
               aria-modal="true"
               aria-label="Check availability"
-              className="pointer-events-auto w-full max-w-3xl border border-ink-line bg-ink-soft p-6 md:p-8"
+              className="pointer-events-auto w-full max-w-3xl border border-base-line bg-base-raised p-6 md:p-8"
               style={{ borderRadius: 2 }}
             >
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.1 } }} className="flex flex-col gap-6">
                 <RangeCalendar value={range} onChange={setRange} months={narrow ? 1 : 2} />
-                <div className="flex flex-col gap-5 border-t border-ink-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-5 border-t border-base-line pt-5 sm:flex-row sm:items-center sm:justify-between">
                   <GuestStepper value={guests} onChange={setGuests} max={maxGuests} />
                   <div className="flex items-center gap-6">
                     <Button variant="quiet" onClick={() => setOpen(false)}>
                       Close
                     </Button>
                     <Button
-                      variant="brass"
+                      variant="accent"
                       disabled={!ready}
                       data-cursor="book"
                       onClick={() => {
@@ -125,10 +125,10 @@ export function BookingDock({ maxGuests }: { maxGuests: number }) {
               initial={tier === "static" ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 24 }}
-              className="label pointer-events-auto flex min-h-12 items-center gap-3 border border-brass/70 bg-ink/85 px-6 text-bone backdrop-blur-sm hover:border-brass"
+              className="label pointer-events-auto flex min-h-12 items-center gap-3 border border-accent/70 bg-base/85 px-6 text-text backdrop-blur-sm hover:border-accent"
               style={{ borderRadius: 999 }}
             >
-              <span aria-hidden className="size-1.5 rounded-full bg-brass" />
+              <span aria-hidden className="size-1.5 rounded-full bg-accent" />
               Check availability
             </motion.button>
           ) : null}

@@ -34,7 +34,7 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
-      <aside className="flex flex-col gap-10 border-b border-ink-line p-[var(--spacing-margin)] md:sticky md:top-0 md:h-dvh md:border-r md:border-b-0 md:p-8">
+      <aside className="flex flex-col gap-10 border-b border-base-line p-[var(--spacing-margin)] md:sticky md:top-0 md:h-dvh md:border-r md:border-b-0 md:p-8">
         <Link href="/admin" aria-label="Admin overview">
           <Wordmark size="sm" />
         </Link>
@@ -42,7 +42,7 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
           <ul className="flex gap-6 overflow-x-auto md:flex-col md:gap-3">
             {nav.map((item) => (
               <li key={item.href} className="shrink-0">
-                <Link href={item.href} className="label text-bone hover:text-brass">
+                <Link href={item.href} className="label text-text hover:text-accent">
                   {item.label}
                 </Link>
               </li>
@@ -50,10 +50,10 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
           </ul>
         </nav>
         <div className="mt-auto hidden flex-col gap-3 md:flex">
-          <p className="text-small text-stone">
+          <p className="text-small text-muted">
             {admin.email}
             <br />
-            <span className="label text-brass">{admin.role === "OWNER" ? "Owner" : "Manager"}</span>
+            <span className="label text-accent">{admin.role === "OWNER" ? "Owner" : "Manager"}</span>
           </p>
           <form action={signOutAdmin}>
             <Button variant="quiet" type="submit">

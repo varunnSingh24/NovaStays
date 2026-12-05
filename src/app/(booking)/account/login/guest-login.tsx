@@ -20,7 +20,7 @@ export function GuestLogin() {
 
   return (
     <div className="flex flex-col gap-10">
-      <div role="tablist" aria-label="Sign-in method" className="flex gap-8 border-b border-ink-line">
+      <div role="tablist" aria-label="Sign-in method" className="flex gap-8 border-b border-base-line">
         {(["email", "whatsapp"] as const).map((m) => (
           <button
             key={m}
@@ -30,7 +30,7 @@ export function GuestLogin() {
             onClick={() => setMethod(m)}
             className={cx(
               "label -mb-px border-b pb-3 transition-colors",
-              method === m ? "border-brass text-bone" : "border-transparent text-stone hover:text-bone",
+              method === m ? "border-accent text-text" : "border-transparent text-muted hover:text-text",
             )}
           >
             {m === "email" ? "Email" : "WhatsApp"}

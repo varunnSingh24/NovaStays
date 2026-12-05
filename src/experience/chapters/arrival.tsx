@@ -69,7 +69,7 @@ export function Arrival({ headline, kicker, hero, preview }: { headline: string[
           ref={door}
           data-door
           data-webgl-clear
-          className="absolute inset-0 overflow-hidden bg-ink-soft [--door-r0:0.9rem] [--door-top0:13svh] [--door-x0:max(var(--spacing-margin),calc(50%_-_min(19vw,15rem)))] md:[--door-x0:calc(50%_-_min(14vw,13rem))]"
+          className="absolute inset-0 overflow-hidden bg-base-raised [--door-r0:0.9rem] [--door-top0:13svh] [--door-x0:max(var(--spacing-margin),calc(50%_-_min(19vw,15rem)))] md:[--door-x0:calc(50%_-_min(14vw,13rem))]"
           style={{
             // --open: 0 = doorway, 1 = full bleed. Everything derives from it in CSS.
             clipPath:
@@ -87,16 +87,19 @@ export function Arrival({ headline, kicker, hero, preview }: { headline: string[
           )}
         </div>
 
+        {/* Mist rising from the bottom of the doorway: the headline stays readable over any photo. */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[60%] bg-gradient-to-t from-base via-base/75 to-transparent" />
+
         <div data-headline className="pointer-events-none relative z-10 flex h-full flex-col justify-end gap-6 px-[var(--spacing-margin)] pb-[max(2.5rem,8svh)]">
           {kicker ? (
-            <p data-kicker className="label text-bone/80">
+            <p data-kicker className="label text-muted">
               {kicker}
             </p>
           ) : null}
-          <h1 className="display text-display-hero text-bone mix-blend-difference">
+          <h1 className="display text-display-hero text-text">
             {headline.map((l, i) => (
               <span key={i} className="block overflow-hidden pb-[0.06em]">
-                <span data-line className={cx("block", i % 2 === 1 && "italic", preview && /^\s*\[/.test(l) && "opacity-50")}>
+                <span data-line className={cx("block", preview && /^\s*\[/.test(l) && "opacity-50")}>
                   {l}
                 </span>
               </span>
@@ -104,7 +107,7 @@ export function Arrival({ headline, kicker, hero, preview }: { headline: string[
           </h1>
         </div>
 
-        <p data-scrollcue aria-hidden className="label absolute right-[var(--spacing-margin)] bottom-[max(2.5rem,8svh)] z-10 hidden text-bone/70 md:block">
+        <p data-scrollcue aria-hidden className="label absolute right-[var(--spacing-margin)] bottom-[max(2.5rem,8svh)] z-10 hidden text-muted md:block">
           Scroll
         </p>
       </div>

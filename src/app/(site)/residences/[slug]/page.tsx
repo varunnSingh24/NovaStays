@@ -86,7 +86,7 @@ function refundLadder(rules: RefundRule[]) {
 }
 
 function NeedsInfo({ show }: { show: boolean }) {
-  return show ? <span className="label ml-2 align-middle text-[0.625rem] text-brass">Needs info</span> : null;
+  return show ? <span className="label ml-2 align-middle text-[0.625rem] text-accent">Needs info</span> : null;
 }
 
 // ── page ─────────────────────────────────────────────────────────────────────
@@ -124,7 +124,7 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
       <PageTint colour={cover?.dominantColor ?? null} />
       <main className="pb-32 lg:pb-[var(--spacing-section)]">
         {preview ? (
-          <div className="label sticky top-0 z-50 flex items-center justify-between gap-4 bg-brass px-[var(--spacing-margin)] py-2 text-ink">
+          <div className="label sticky top-0 z-50 flex items-center justify-between gap-4 bg-accent px-[var(--spacing-margin)] py-2 text-base-raised">
             <span>Preview · {u.status.toLowerCase()} · unpublished changes included</span>
             <a href="/api/preview/exit" className="underline underline-offset-4">
               Exit preview
@@ -141,24 +141,24 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
               </div>
             </ViewTransition>
           ) : null}
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink via-ink/35 to-ink/10" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-base via-base/35 to-base/10" />
           <div className="grid-12 relative gap-y-6 pb-[max(2.5rem,6svh)]">
-            <p className="label col-span-12 flex items-center gap-4 text-bone/80">
+            <p className="label col-span-12 flex items-center gap-4 text-text/80">
               <span className="tabular">{String(u.number).padStart(2, "0")}</span>
-              <span className="h-px w-10 bg-bone/40" aria-hidden />
+              <span className="h-px w-10 bg-text/40" aria-hidden />
               <span>{UNIT_TYPE_LABEL[u.type]}</span>
             </p>
             <h1 id="residence-name" className="display col-span-12 text-[clamp(3.25rem,11vw,11rem)] leading-[0.86] tracking-[-0.03em]">
               {u.name}
             </h1>
-            <div className="col-span-12 flex flex-wrap items-end justify-between gap-6 border-t border-bone/20 pt-5">
-              <ul className="label tabular flex flex-wrap gap-x-6 gap-y-2 text-bone/85" aria-label="Key facts">
+            <div className="col-span-12 flex flex-wrap items-end justify-between gap-6 border-t border-text/20 pt-5">
+              <ul className="label tabular flex flex-wrap gap-x-6 gap-y-2 text-text/85" aria-label="Key facts">
                 {facts.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
               {gallery.length ? (
-                <GalleryTrigger index={0} className="label w-auto text-bone underline-offset-[6px] hover:underline">
+                <GalleryTrigger index={0} className="label w-auto text-text underline-offset-[6px] hover:underline">
                   All photos · {gallery.length}
                 </GalleryTrigger>
               ) : null}
@@ -173,15 +173,15 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
               <section aria-labelledby="about-title" className="flex flex-col gap-8">
                 <SectionLabel as="h2" id="about-title" index={++section}>The residence</SectionLabel>
                 {known("tagline") && u.tagline ? (
-                  <p data-reveal="rise" className="display text-display-md italic text-bone">
+                  <p data-reveal="rise" className="display text-display-md text-text">
                     {u.tagline}
                     <NeedsInfo show={preview && flagged("tagline")} />
                   </p>
                 ) : null}
-                {known("story") && u.story ? <RichText doc={u.story} className="prose-body flex flex-col gap-4 text-body-lg text-stone" /> : null}
+                {known("story") && u.story ? <RichText doc={u.story} className="prose-body flex flex-col gap-4 text-body-lg text-muted" /> : null}
                 {known("signatureFeature") && u.signatureFeature ? (
-                  <p data-reveal="rise" className="border-l border-brass pl-5 text-bone">
-                    <span className="label mb-1 block text-brass">Signature</span>
+                  <p data-reveal="rise" className="border-l border-accent pl-5 text-text">
+                    <span className="label mb-1 block text-accent">Signature</span>
                     {u.signatureFeature}
                   </p>
                 ) : null}
@@ -203,12 +203,12 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
                 <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
                   {amenityGroups.map(([group, items]) => (
                     <div key={group} data-reveal="rise" className="flex flex-col gap-3">
-                      <h3 className="label text-stone">{group}</h3>
+                      <h3 className="label text-muted">{group}</h3>
                       <ul className="flex flex-col gap-1">
                         {items.map((a) => (
                           <li key={a.name} className="display text-2xl leading-snug">
                             {a.name}
-                            {a.note ? <span className="block font-sans text-small text-stone">{a.note}</span> : null}
+                            {a.note ? <span className="block font-sans text-small text-muted">{a.note}</span> : null}
                           </li>
                         ))}
                       </ul>
@@ -223,16 +223,16 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
               <section aria-labelledby="stay-title" className="flex flex-col gap-10">
                 <SectionLabel as="h2" id="stay-title" index={++section}>Your stay</SectionLabel>
                 {checkIn || checkOut ? (
-                  <dl className="grid grid-cols-2 gap-6 border-y border-ink-line py-6">
+                  <dl className="grid grid-cols-2 gap-6 border-y border-base-line py-6">
                     {checkIn ? (
                       <div>
-                        <dt className="label text-stone">Check-in</dt>
+                        <dt className="label text-muted">Check-in</dt>
                         <dd className="display text-3xl">from {checkIn}</dd>
                       </div>
                     ) : null}
                     {checkOut ? (
                       <div>
-                        <dt className="label text-stone">Check-out</dt>
+                        <dt className="label text-muted">Check-out</dt>
                         <dd className="display text-3xl">by {checkOut}</dd>
                       </div>
                     ) : null}
@@ -241,15 +241,15 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
 
                 {known("houseRules") && u.houseRules.length ? (
                   <div className="flex flex-col gap-4">
-                    <h3 className="label text-stone">
+                    <h3 className="label text-muted">
                       House rules
                       <NeedsInfo show={preview && flagged("houseRules")} />
                     </h3>
                     <dl className="flex flex-col gap-5">
                       {u.houseRules.map((r) => (
                         <div key={r.title} data-reveal="rise">
-                          <dt className="text-bone">{r.title}</dt>
-                          <dd className="text-stone">{r.body}</dd>
+                          <dt className="text-text">{r.title}</dt>
+                          <dd className="text-muted">{r.body}</dd>
                         </div>
                       ))}
                     </dl>
@@ -258,17 +258,17 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
 
                 {ladder.length ? (
                   <div className="flex flex-col gap-4">
-                    <h3 className="label text-stone">Cancellation</h3>
-                    {u.cancellationSummary ? <p className="text-bone">{u.cancellationSummary}</p> : null}
+                    <h3 className="label text-muted">Cancellation</h3>
+                    {u.cancellationSummary ? <p className="text-text">{u.cancellationSummary}</p> : null}
                     <ol className="flex flex-col">
                       {ladder.map((l) => (
-                        <li key={l.when} className="flex items-baseline justify-between gap-6 border-b border-ink-line py-3">
-                          <span className="text-stone">{l.when}</span>
-                          <span className="label shrink-0 text-bone">{l.what}</span>
+                        <li key={l.when} className="flex items-baseline justify-between gap-6 border-b border-base-line py-3">
+                          <span className="text-muted">{l.when}</span>
+                          <span className="label shrink-0 text-text">{l.what}</span>
                         </li>
                       ))}
                     </ol>
-                    {!u.cancellationRefundsFees ? <p className="text-small text-stone">The cleaning fee isn&rsquo;t refunded.</p> : null}
+                    {!u.cancellationRefundsFees ? <p className="text-small text-muted">The cleaning fee isn&rsquo;t refunded.</p> : null}
                   </div>
                 ) : null}
               </section>
@@ -279,14 +279,14 @@ function Residence({ u, preview, others, contact }: { u: ResidenceView; preview:
               <section aria-labelledby="location-title" className="flex flex-col gap-8">
                 <SectionLabel as="h2" id="location-title" index={++section}>Around the residence</SectionLabel>
                 <MiniMap centre={{ lat: u.lat!, lng: u.lng! }} places={u.places} />
-                <p className="text-small text-stone">The exact address is shared once you&rsquo;ve booked.</p>
+                <p className="text-small text-muted">The exact address is shared once you&rsquo;ve booked.</p>
               </section>
             ) : null}
           </Reveal>
 
           {/* The booking card reads ?from=&to=&guests= on the client, so it renders inside Suspense. */}
           <div className="col-span-12 lg:col-span-4 lg:col-start-9">
-            <Suspense fallback={<div className="hidden h-[32rem] border border-ink-line lg:block" aria-hidden />}>
+            <Suspense fallback={<div className="hidden h-[32rem] border border-base-line lg:block" aria-hidden />}>
               <BookingCard slug={u.slug} name={u.name} maxGuests={u.maxGuests} minNights={u.minNights} fromNightlyPaise={u.fromNightlyPaise} contact={contact} />
             </Suspense>
           </div>
@@ -320,7 +320,7 @@ function RoomLayout({ variant, photos, room, at, name }: { variant: number; phot
           <NovaImage photo={p} sizes={opts.sizes} alt={p.altText ?? `${room || "Photo"}, ${name}`} className="h-full w-full transition-transform duration-[1.4s] ease-[var(--ease-expo-out)] hover:scale-[1.02]" />
         </div>
       </GalleryTrigger>
-      {p.caption ? <figcaption className="text-small text-stone">{p.caption}</figcaption> : null}
+      {p.caption ? <figcaption className="text-small text-muted">{p.caption}</figcaption> : null}
     </figure>
   );
   const [first, second, ...more] = photos;

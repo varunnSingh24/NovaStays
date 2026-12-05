@@ -10,7 +10,7 @@ export default function MfaPage() {
       <div className="col-span-12 md:col-span-5 md:col-start-2">
         <Wordmark size="sm" />
         <h1 className="display mt-16 text-display-md">Two-step verification</h1>
-        <p className="prose-body mt-6 text-stone">
+        <p className="prose-body mt-6 text-muted">
           The owner account uses an authenticator app (Google Authenticator, 1Password, Authy) as a second step. It
           protects guest IDs, payments and refunds.
         </p>

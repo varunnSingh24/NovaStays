@@ -41,21 +41,21 @@ export function ReserveButton({ slug, range, guests, priced, onPick }: { slug: s
   return (
     <div className="flex flex-col gap-3">
       {SITE_KEY ? <div ref={box} className="min-h-[65px]" /> : null}
-      <Button variant="brass" type="button" disabled={!ready || busy} onClick={reserve} aria-describedby={`${id}-note`} data-cursor="book">
+      <Button variant="accent" type="button" disabled={!ready || busy} onClick={reserve} aria-describedby={`${id}-note`} data-cursor="book">
         {busy ? "Holding your dates…" : "Reserve"}
       </Button>
       <div id={`${id}-note`} aria-live="polite" className="text-small">
         {fail ? (
           <div className="flex flex-col gap-2">
-            <p className="text-bone">{fail.message}</p>
+            <p className="text-text">{fail.message}</p>
             {fail.next ? (
-              <button type="button" className="label self-start text-brass underline-offset-4 hover:underline" onClick={() => { onPick({ from: fail.next!.from, to: fail.next!.to }); setFail(null); }}>
+              <button type="button" className="label self-start text-accent underline-offset-4 hover:underline" onClick={() => { onPick({ from: fail.next!.from, to: fail.next!.to }); setFail(null); }}>
                 Choose {formatDate(fail.next.from)} → {formatDate(fail.next.to)}
               </button>
             ) : null}
           </div>
         ) : (
-          <p className="text-stone">{range.from && range.to ? "We'll hold these dates for 15 minutes while you check out. Nothing is charged yet." : "Choose your dates to reserve."}</p>
+          <p className="text-muted">{range.from && range.to ? "We'll hold these dates for 15 minutes while you check out. Nothing is charged yet." : "Choose your dates to reserve."}</p>
         )}
       </div>
     </div>

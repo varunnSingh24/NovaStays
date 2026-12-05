@@ -17,7 +17,7 @@ export default async function BrandPhotosPage() {
       <header className="flex flex-col gap-6">
         <SectionLabel index={0}>Brand library</SectionLabel>
         <h1 className="display text-display-lg">Brand photos</h1>
-        <p className="prose-body text-stone">Site-wide images that don&apos;t belong to one residence: the building, the street, the city at night.</p>
+        <p className="prose-body text-muted">Site-wide images that don&apos;t belong to one residence: the building, the street, the city at night.</p>
         {admin.role === "OWNER" ? <ReprocessAll /> : null}
       </header>
       <PhotoManager unitId={null} {...data} canDelete={can(admin.role, "photos.delete")} />

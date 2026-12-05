@@ -54,7 +54,7 @@ export function LocationForm({ unitId, initial }: { unitId: string; initial: Pic
           <NumberInput label="Longitude" step={0.000001} value={v.lng} error={errors.lng} onValue={(n) => set("lng", n)} />
         </div>
         {v.lat != null && v.lng != null ? (
-          <a className="label text-stone hover:text-bone" href={`https://www.google.com/maps?q=${v.lat},${v.lng}`} target="_blank" rel="noreferrer">
+          <a className="label text-muted hover:text-text" href={`https://www.google.com/maps?q=${v.lat},${v.lng}`} target="_blank" rel="noreferrer">
             Check the pin on Google Maps ↗
           </a>
         ) : null}
@@ -63,9 +63,9 @@ export function LocationForm({ unitId, initial }: { unitId: string; initial: Pic
       <Hairline />
 
       <fieldset className="flex flex-col gap-6">
-        <legend className="label mb-4 text-stone">Nearby · shown with travel times on the property page</legend>
+        <legend className="label mb-4 text-muted">Nearby · shown with travel times on the property page</legend>
         {v.places.map((p, i) => (
-          <div key={i} className="grid grid-cols-2 items-end gap-4 border-b border-ink-line pb-6 md:grid-cols-[1.4fr_1fr_6rem_6rem_7rem_7rem_auto]">
+          <div key={i} className="grid grid-cols-2 items-end gap-4 border-b border-base-line pb-6 md:grid-cols-[1.4fr_1fr_6rem_6rem_7rem_7rem_auto]">
             <TextInput label="Place" id={`pl-n-${i}`} value={p.name} placeholder="Kempegowda Airport" error={errors[`places.${i}.name`]} onChange={(e) => place(i, { name: e.target.value })} />
             <Select label="Kind" id={`pl-c-${i}`} value={p.category} options={PLACE_CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))}
               onChange={(e) => place(i, { category: e.target.value as (typeof PLACE_CATEGORIES)[number] })} />

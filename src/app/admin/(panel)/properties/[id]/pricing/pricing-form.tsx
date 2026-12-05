@@ -39,9 +39,9 @@ export function PricingForm({ unitId, initial, readOnly }: { unitId: string; ini
       }}
     >
       {readOnly ? (
-        <p className="border-l border-brass pl-4 text-stone">Only the owner can change prices. You can see them here.</p>
+        <p className="border-l border-accent pl-4 text-muted">Only the owner can change prices. You can see them here.</p>
       ) : (
-        <p className="text-small text-stone">
+        <p className="text-small text-muted">
           Prices apply to new quotes as soon as you save. Bookings already made keep the price they were made at. All amounts in ₹, before GST.
         </p>
       )}
@@ -51,7 +51,7 @@ export function PricingForm({ unitId, initial, readOnly }: { unitId: string; ini
           <NumberInput label="Nightly rate (₹)" min={0} value={p.baseNightly} error={errors.baseNightly} onValue={(n) => set("baseNightly", rupee(n) ?? 0)} />
           <NumberInput label="Weekend nightly (₹)" min={0} value={p.weekendNightly} hint="Leave empty to use the nightly rate." onValue={(n) => set("weekendNightly", rupee(n))} />
           <fieldset className="col-span-2 flex flex-col gap-3 md:col-span-1">
-            <legend className="label mb-2 text-stone">Weekend nights</legend>
+            <legend className="label mb-2 text-muted">Weekend nights</legend>
             <div className="flex flex-wrap gap-2">
               {NIGHTS.map((n, i) => {
                 const on = p.weekendNights.includes(i);
@@ -61,14 +61,14 @@ export function PricingForm({ unitId, initial, readOnly }: { unitId: string; ini
                     type="button"
                     aria-pressed={on}
                     onClick={() => set("weekendNights", on ? p.weekendNights.filter((x) => x !== i) : [...p.weekendNights, i].sort())}
-                    className={cx("label border px-2.5 py-1.5", on ? "border-brass text-bone" : "border-ink-line text-stone")}
+                    className={cx("label border px-2.5 py-1.5", on ? "border-accent text-text" : "border-base-line text-muted")}
                   >
                     {n}
                   </button>
                 );
               })}
             </div>
-            <p className="text-small text-stone/80">The night of the day, e.g. Fri = Friday night.</p>
+            <p className="text-small text-muted/80">The night of the day, e.g. Fri = Friday night.</p>
           </fieldset>
           <NumberInput label="Minimum nights" min={1} value={p.minNights} error={errors.minNights} onValue={(n) => set("minNights", Math.max(1, Math.round(n ?? 1)))} />
           <NumberInput label="Maximum nights" min={1} value={p.maxNights} error={errors.maxNights} hint="Empty for no limit." onValue={(n) => set("maxNights", n == null ? null : Math.round(n))} />
@@ -87,10 +87,10 @@ export function PricingForm({ unitId, initial, readOnly }: { unitId: string; ini
         <section className="flex flex-col gap-6" aria-labelledby="seasons">
           <div>
             <h2 id="seasons" className="display text-3xl">Seasons</h2>
-            <p className="text-small text-stone">Override prices for date ranges. Where seasons overlap, the higher priority wins.</p>
+            <p className="text-small text-muted">Override prices for date ranges. Where seasons overlap, the higher priority wins.</p>
           </div>
           {p.seasons.map((s, i) => (
-            <div key={i} className="grid grid-cols-2 items-end gap-4 border-b border-ink-line pb-6 md:grid-cols-[1.2fr_9rem_9rem_7rem_7rem_5rem_5rem_auto]">
+            <div key={i} className="grid grid-cols-2 items-end gap-4 border-b border-base-line pb-6 md:grid-cols-[1.2fr_9rem_9rem_7rem_7rem_5rem_5rem_auto]">
               <TextInput label="Name" id={`s-n-${i}`} value={s.name} placeholder="Diwali" error={errors[`seasons.${i}.name`]} onChange={(e) => season(i, { name: e.target.value })} />
               <TextInput label="First night" id={`s-a-${i}`} type="date" value={s.startDate} onChange={(e) => season(i, { startDate: e.target.value })} />
               <TextInput label="Ends (check-out)" id={`s-b-${i}`} type="date" value={s.endDate} error={errors[`seasons.${i}.endDate`]} onChange={(e) => season(i, { endDate: e.target.value })} />
@@ -119,8 +119,8 @@ export function PricingForm({ unitId, initial, readOnly }: { unitId: string; ini
       </fieldset>
 
       {!readOnly ? (
-        <div className="sticky bottom-0 -mx-[var(--spacing-margin)] flex items-center gap-6 border-t border-ink-line bg-ink/95 px-[var(--spacing-margin)] py-4 backdrop-blur-sm md:mx-0 md:px-0">
-          <Button type="submit" variant="brass" disabled={!dirty || pending}>
+        <div className="sticky bottom-0 -mx-[var(--spacing-margin)] flex items-center gap-6 border-t border-base-line bg-base/95 px-[var(--spacing-margin)] py-4 backdrop-blur-sm md:mx-0 md:px-0">
+          <Button type="submit" variant="accent" disabled={!dirty || pending}>
             {pending ? "Saving…" : "Save prices"}
           </Button>
           {dirty ? (

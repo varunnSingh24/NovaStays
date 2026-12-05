@@ -17,7 +17,7 @@ export default async function LegalAdminPage() {
       <header className="flex flex-col gap-4">
         <SectionLabel index={1}>Legal pages</SectionLabel>
         <h1 className="display text-display-md">{drafts ? `${drafts} draft${drafts === 1 ? "" : "s"} for your lawyer` : "All reviewed"}</h1>
-        <div className="flex max-w-[70ch] flex-col gap-3 text-stone">
+        <div className="flex max-w-[70ch] flex-col gap-3 text-muted">
           <p>These are starting drafts that describe how this site works. They are not legal advice: have a lawyer review and edit them before you open for bookings, then mark each one reviewed. Drafts are hidden from search engines and say so on the page.</p>
           <p className="text-small">
             Formatting: <code>## Heading</code>, <code>- bullet</code>, <code>**bold**</code>, <code>[text](/link)</code>. Business details are filled from Settings: <code>{"{{businessName}}"}</code> <code>{"{{legalName}}"}</code> <code>{"{{address}}"}</code> <code>{"{{city}}"}</code> <code>{"{{email}}"}</code> <code>{"{{phone}}"}</code> <code>{"{{whatsapp}}"}</code> <code>{"{{gstin}}"}</code> <code>{"{{checkInTime}}"}</code> <code>{"{{checkOutTime}}"}</code> <code>{"{{idRetentionDays}}"}</code>. On a line of its own, <code>{"{{policies}}"}</code> lists the cancellation policies in use and <code>{"{{residenceRules}}"}</code> each residence&rsquo;s rules. Anything not yet in Settings reads &ldquo;(to be confirmed)&rdquo;.

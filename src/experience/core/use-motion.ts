@@ -5,6 +5,7 @@ import { useEffect, useRef, type DependencyList, type RefObject } from "react";
 import { useExperience } from "./experience";
 import { gsapIfLoaded, loadGsap, type GsapKit } from "./gsap";
 import type { Tier } from "./tier";
+import { theme } from "@/styles/theme.generated";
 
 type Gsap = GsapKit["gsap"];
 
@@ -87,7 +88,7 @@ function drain() {
 /** Ease the page background toward this section's photo colour (8–12% into ink). */
 export function sectionTint(ScrollTrigger: typeof ST, el: HTMLElement, colour: string | null | undefined) {
   if (!colour) return;
-  const tint = mix("#0e0d0b", colour, 0.1);
+  const tint = mix(theme.colours.base, colour, 0.05);
   const set = (c: string) => document.documentElement.style.setProperty("--section-tint", c);
   ScrollTrigger.create({
     trigger: el,
@@ -95,8 +96,8 @@ export function sectionTint(ScrollTrigger: typeof ST, el: HTMLElement, colour: s
     end: "bottom 45%",
     onEnter: () => set(tint),
     onEnterBack: () => set(tint),
-    onLeave: () => set("var(--color-ink)"),
-    onLeaveBack: () => set("var(--color-ink)"),
+    onLeave: () => set("var(--uns-base)"),
+    onLeaveBack: () => set("var(--uns-base)"),
   });
 }
 

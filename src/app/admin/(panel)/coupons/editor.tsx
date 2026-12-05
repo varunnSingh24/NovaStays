@@ -28,10 +28,10 @@ export function CouponEditor({ initial, units, usedLabel, readOnly = false }: { 
   const describe = c.kind === "PERCENT" ? `${c.value / 100}% off the nights${c.maxDiscountPaise ? `, up to ₹${rupees(c.maxDiscountPaise)}` : ""}` : `₹${rupees(c.value)} off`;
   if (initial.id && !open)
     return (
-      <div className={cx("flex flex-wrap items-center justify-between gap-4 border p-5", c.active ? "border-ink-line" : "border-dashed border-stone/40")}>
+      <div className={cx("flex flex-wrap items-center justify-between gap-4 border p-5", c.active ? "border-base-line" : "border-dashed border-muted/40")}>
         <div>
           <p className="display tabular text-2xl">{c.code}</p>
-          <p className="text-small text-stone">
+          <p className="text-small text-muted">
             {describe} · {usedLabel}
             {c.validTo ? ` · until ${c.validTo}` : ""}
             {c.active ? "" : " · off"}
@@ -40,7 +40,7 @@ export function CouponEditor({ initial, units, usedLabel, readOnly = false }: { 
         {!readOnly ? (
           <span className="flex gap-5">
             <Button variant="quiet" onClick={() => setOpen(true)}>Edit</Button>
-            <Button variant="quiet" className="text-brass" disabled={pending} onClick={() => run(() => setCouponActive(initial.id!, !c.active), c.active ? "Code turned off" : "Code turned on")}>
+            <Button variant="quiet" className="text-accent" disabled={pending} onClick={() => run(() => setCouponActive(initial.id!, !c.active), c.active ? "Code turned off" : "Code turned on")}>
               {c.active ? "Turn off" : "Turn on"}
             </Button>
           </span>
@@ -48,8 +48,8 @@ export function CouponEditor({ initial, units, usedLabel, readOnly = false }: { 
       </div>
     );
   return (
-    <fieldset disabled={readOnly} className="flex flex-col gap-6 border border-ink-line p-6">
-      <p className="label text-stone">{usedLabel}</p>
+    <fieldset disabled={readOnly} className="flex flex-col gap-6 border border-base-line p-6">
+      <p className="label text-muted">{usedLabel}</p>
       <div className="grid gap-4 md:grid-cols-4">
         <TextInput label="Code" value={c.code} onChange={(e) => setC({ ...c, code: e.target.value.toUpperCase() })} />
         <Select label="Kind" value={c.kind} onChange={(e) => setC({ ...c, kind: e.target.value as C["kind"], value: e.target.value === "PERCENT" ? 1000 : 100_000 })} options={[{ value: "PERCENT", label: "Percent off" }, { value: "FLAT", label: "Amount off" }]} />
@@ -67,7 +67,7 @@ export function CouponEditor({ initial, units, usedLabel, readOnly = false }: { 
         <NumberInput label="Minimum stay value ₹ (optional)" min={0} value={rupees(c.minSubtotalPaise)} onValue={(n) => setC({ ...c, minSubtotalPaise: paise(n) })} />
       </div>
       <div className="flex flex-col gap-2">
-        <p className="label text-stone">Residences (none ticked: all)</p>
+        <p className="label text-muted">Residences (none ticked: all)</p>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {units.map((u) => (
             <label key={u.id} className="flex items-center gap-2">
@@ -79,7 +79,7 @@ export function CouponEditor({ initial, units, usedLabel, readOnly = false }: { 
       </div>
       {!readOnly ? (
         <div className="flex gap-6">
-          <Button variant="brass" disabled={pending || !c.code} onClick={() => run(() => saveCoupon(c), initial.id ? "Code saved" : "Code created")}>
+          <Button variant="accent" disabled={pending || !c.code} onClick={() => run(() => saveCoupon(c), initial.id ? "Code saved" : "Code created")}>
             {initial.id ? "Save" : "Create code"}
           </Button>
           {initial.id ? <Button variant="quiet" onClick={() => (setC(initial), setOpen(false))}>Cancel</Button> : null}

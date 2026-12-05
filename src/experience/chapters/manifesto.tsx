@@ -41,7 +41,7 @@ export function Manifesto({ index, lines, background }: { index: number; lines: 
         <SectionLabel index={index} className="col-span-12" >
           <span id="manifesto-label">Manifesto</span>
         </SectionLabel>
-        <p data-text className="display col-span-12 text-display-lg text-bone md:col-span-11 md:col-start-2">
+        <p data-text className="display col-span-12 text-display-lg text-text md:col-span-11 md:col-start-2">
           {lines.map((l, i) => (
             <span key={i} className="block">
               {l.split(/(\s+)/).map((w, j) => (w.trim() ? <span key={j} data-word className="inline-block">{w}</span> : w))}

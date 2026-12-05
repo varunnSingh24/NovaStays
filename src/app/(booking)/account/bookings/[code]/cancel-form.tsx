@@ -9,7 +9,7 @@ export function CancelForm({ code, refundLabel, summary }: { code: string; refun
   const [state, action, pending] = useActionState<CancelState, FormData>(cancelMyBooking, null);
   if (!open)
     return (
-      <button type="button" onClick={() => setOpen(true)} className="label self-start border border-ink-line px-7 py-4 hover:border-danger hover:text-danger">
+      <button type="button" onClick={() => setOpen(true)} className="label self-start border border-base-line px-7 py-4 hover:border-danger hover:text-danger">
         Cancel this booking
       </button>
     );
@@ -19,16 +19,16 @@ export function CancelForm({ code, refundLabel, summary }: { code: string; refun
       <p className="display text-2xl">
         Cancel and get back <span className="tabular">{refundLabel}</span>?
       </p>
-      <p className="text-stone">{summary} The dates are released straight away, and this can&rsquo;t be undone.</p>
+      <p className="text-muted">{summary} The dates are released straight away, and this can&rsquo;t be undone.</p>
       <label className="flex items-start gap-3">
-        <input type="checkbox" name="confirm" value="yes" required className="mt-1 accent-[var(--color-danger)]" />
+        <input type="checkbox" name="confirm" value="yes" required className="mt-1 accent-[var(--uns-danger)]" />
         <span>Yes, cancel booking {code}.</span>
       </label>
       <div className="flex flex-wrap gap-4">
-        <button type="submit" disabled={pending} className="label bg-danger px-7 py-4 text-ink disabled:opacity-60">
+        <button type="submit" disabled={pending} className="label bg-danger px-7 py-4 text-base disabled:opacity-60">
           {pending ? "Cancelling…" : "Cancel booking"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="label px-4 py-4 text-stone hover:text-bone">
+        <button type="button" onClick={() => setOpen(false)} className="label px-4 py-4 text-muted hover:text-text">
           Keep it
         </button>
       </div>

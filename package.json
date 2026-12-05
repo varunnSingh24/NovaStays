@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "theme": "tsx scripts/gen-theme.ts",
+    "predev": "npm run theme",
     "dev": "next dev",
+    "prebuild": "npm run theme",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

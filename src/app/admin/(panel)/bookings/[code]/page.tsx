@@ -38,7 +38,7 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ c
 function Section({ id, title, children, className }: { id: string; title: string; children: React.ReactNode; className?: string }) {
   return (
     <section aria-labelledby={id} className={cx("flex flex-col gap-4", className)}>
-      <h2 id={id} className="label text-stone">
+      <h2 id={id} className="label text-muted">
         {title}
       </h2>
       {children}
@@ -55,19 +55,19 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
   return (
     <main className="flex flex-col gap-12 p-[var(--spacing-margin)] md:p-12">
       <header className="flex flex-col gap-4">
-        <Link href="/admin/bookings" className="label text-stone hover:text-bone">
+        <Link href="/admin/bookings" className="label text-muted hover:text-text">
           ← Bookings
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <StatusBadge status={b.status} />
-          <span className="label tabular text-stone">
+          <span className="label tabular text-muted">
             {b.code} · {SOURCE[b.source]} · made {dt(b.createdAt)}
           </span>
-          {b.formCStatus === "PENDING" ? <span className="label border border-brass/60 px-2 py-0.5 text-[0.625rem] text-brass">Form C due {b.formCDue ? dt(b.formCDue) : ""}</span> : null}
+          {b.formCStatus === "PENDING" ? <span className="label border border-accent/60 px-2 py-0.5 text-[0.625rem] text-accent">Form C due {b.formCDue ? dt(b.formCDue) : ""}</span> : null}
         </div>
         <h1 className="display text-display-md">{g.fullName || "Guest not named yet"}</h1>
-        <p className="text-stone">
-          <Link href={`/admin/properties/${b.unit.id}`} className="text-bone hover:text-brass">
+        <p className="text-muted">
+          <Link href={`/admin/properties/${b.unit.id}`} className="text-text hover:text-accent">
             {b.unit.name}
           </Link>{" "}
           · {formatDate(b.checkInISO, "weekday-long")} → {formatDate(b.checkOutISO, "weekday-long")} · {nights} night{nights === 1 ? "" : "s"} · {b.adults} adult{b.adults === 1 ? "" : "s"}
@@ -87,31 +87,31 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
         <div className="flex flex-col gap-12">
           <Section id="guest" title="Guest">
             <dl className="grid grid-cols-[9rem_1fr] gap-x-6 gap-y-2">
-              <dt className="text-stone">Email</dt>
-              <dd>{g.email ? <a href={`mailto:${g.email}`} className="hover:text-brass">{g.email}</a> : "—"}</dd>
-              <dt className="text-stone">Mobile</dt>
+              <dt className="text-muted">Email</dt>
+              <dd>{g.email ? <a href={`mailto:${g.email}`} className="hover:text-accent">{g.email}</a> : "—"}</dd>
+              <dt className="text-muted">Mobile</dt>
               <dd>
-                {g.phone ? <a href={`https://wa.me/${g.phone.replace(/\D/g, "")}`} className="hover:text-brass">{g.phone}</a> : "—"} {g.phoneVerifiedAt ? <span className="text-small text-ok">verified</span> : null}
+                {g.phone ? <a href={`https://wa.me/${g.phone.replace(/\D/g, "")}`} className="hover:text-accent">{g.phone}</a> : "—"} {g.phoneVerifiedAt ? <span className="text-small text-ok">verified</span> : null}
               </dd>
-              <dt className="text-stone">Address</dt>
+              <dt className="text-muted">Address</dt>
               <dd>{[g.addressLine, g.city, g.state, g.postalCode, countryName(g.country)].filter(Boolean).join(", ") || "—"}</dd>
-              <dt className="text-stone">Nationality</dt>
+              <dt className="text-muted">Nationality</dt>
               <dd>{countryName(g.nationality)}</dd>
-              <dt className="text-stone">Arriving</dt>
+              <dt className="text-muted">Arriving</dt>
               <dd>{b.arrivalTime ? `Around ${clock(b.arrivalTime)}` : "Not given"}</dd>
-              <dt className="text-stone">Requests</dt>
+              <dt className="text-muted">Requests</dt>
               <dd className="whitespace-pre-line">{b.specialRequests || "—"}</dd>
             </dl>
           </Section>
 
           <Section id="docs" title="ID documents">
             {b.documents.length ? (
-              <ul className="flex flex-col divide-y divide-ink-line border-y border-ink-line">
+              <ul className="flex flex-col divide-y divide-base-line border-y border-base-line">
                 {b.documents.map((d) => (
                   <li key={d.id} className="flex flex-wrap items-baseline justify-between gap-4 py-3">
                     <span>
                       {DOC_LABEL[d.kind]}
-                      <span className="block text-small text-stone">
+                      <span className="block text-small text-muted">
                         {d.purgedAt ? `Deleted ${dt(d.purgedAt)} (retention ended)` : `Deleted automatically after ${dt(d.deleteAfter)}`}
                       </span>
                     </span>
@@ -120,9 +120,9 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
                 ))}
               </ul>
             ) : (
-              <p className="text-stone">None uploaded{b.source !== "DIRECT" ? ". Check ID at the door for phone and walk-in bookings." : "."}</p>
+              <p className="text-muted">None uploaded{b.source !== "DIRECT" ? ". Check ID at the door for phone and walk-in bookings." : "."}</p>
             )}
-            <p className="text-small text-stone">
+            <p className="text-small text-muted">
               Consent: {b.consents.find((c) => c.purpose === "ID_PROCESSING") ? `given ${dt(b.consents.find((c) => c.purpose === "ID_PROCESSING")!.grantedAt)}` : "not recorded"}
             </p>
           </Section>
@@ -134,7 +134,7 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
                   Submitted {b.formCSubmittedAt ? dt(b.formCSubmittedAt) : ""} · reference <span className="tabular">{b.formCReference}</span>
                 </p>
               ) : (
-                <p className="text-brass">Submit on indianfrro.gov.in within 24 hours of arrival{b.formCDue ? `: by ${dt(b.formCDue)}` : ""}.</p>
+                <p className="text-accent">Submit on indianfrro.gov.in within 24 hours of arrival{b.formCDue ? `: by ${dt(b.formCDue)}` : ""}.</p>
               )}
               {b.formC ? (
                 <dl className="grid grid-cols-[12rem_1fr] gap-x-6 gap-y-2 text-small">
@@ -162,13 +162,13 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
                     ] as const
                   ).map(([k, v]) => (
                     <div key={k} className="contents">
-                      <dt className="text-stone">{k}</dt>
+                      <dt className="text-muted">{k}</dt>
                       <dd className="select-all">{v}</dd>
                     </div>
                   ))}
                 </dl>
               ) : (
-                <p className="text-stone">The guest hasn&rsquo;t filled in the Form C details yet.</p>
+                <p className="text-muted">The guest hasn&rsquo;t filled in the Form C details yet.</p>
               )}
               {b.formC ? <FormCNumbers code={b.code} /> : null}
               {b.formCStatus === "PENDING" ? <FormCSubmitted code={b.code} /> : null}
@@ -177,11 +177,11 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
 
           <Section id="messages" title="Messages">
             {b.notifications.length ? (
-              <ul className="flex flex-col divide-y divide-ink-line border-y border-ink-line text-small">
+              <ul className="flex flex-col divide-y divide-base-line border-y border-base-line text-small">
                 {b.notifications.map((n) => (
                   <li key={n.id} className="grid grid-cols-[1fr_auto] gap-2 py-3 md:grid-cols-[14rem_1fr_auto]">
                     <span>{n.template.split(":")[0].replace(/_/g, " ")}</span>
-                    <span className="text-stone">
+                    <span className="text-muted">
                       {n.channel === "EMAIL" ? "Email" : "WhatsApp"} · {n.recipient}
                       {n.status === "QUEUED" ? ` · ${dt(n.sendAfter)}` : n.sentAt ? ` · ${dt(n.sentAt)}` : ""}
                       {n.error && n.status !== "SENT" ? <span className="block text-danger">{n.error}</span> : null}
@@ -191,7 +191,7 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
                 ))}
               </ul>
             ) : (
-              <p className="text-stone">None.</p>
+              <p className="text-muted">None.</p>
             )}
           </Section>
 
@@ -201,12 +201,12 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
 
           <Section id="history" title="History">
             <ol className="flex flex-col gap-2 text-small">
-              <li className="text-stone">
+              <li className="text-muted">
                 {dt(b.createdAt)} · {b.source === "DIRECT" ? "Held online" : "Created by an admin"}
               </li>
-              {b.confirmedAt ? <li className="text-stone">{dt(b.confirmedAt)} · Confirmed</li> : null}
+              {b.confirmedAt ? <li className="text-muted">{dt(b.confirmedAt)} · Confirmed</li> : null}
               {b.history.map((h) => (
-                <li key={h.id} className="text-stone">
+                <li key={h.id} className="text-muted">
                   {dt(h.createdAt)} · {h.action.replace(/[._]/g, " ")}
                   {h.actor?.email ? ` · ${h.actor.email}` : " · guest"}
                 </li>
@@ -216,22 +216,22 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
         </div>
 
         <aside aria-label="Money" className="flex flex-col gap-8">
-          <div className="flex flex-col gap-3 border border-ink-line bg-ink-soft/60 p-6">
+          <div className="flex flex-col gap-3 border border-base-line bg-base-raised/60 p-6">
             <dl className="flex flex-col gap-2 text-small">
               {b.lines.map((l, i) => (
-                <div key={i} className={cx("flex justify-between gap-4", (l.kind === "CGST" || l.kind === "SGST") && "text-stone")}>
+                <div key={i} className={cx("flex justify-between gap-4", (l.kind === "CGST" || l.kind === "SGST") && "text-muted")}>
                   <dt>{l.label}</dt>
                   <dd className="tabular">{l.totalPaise < 0 ? `−${formatINR(-l.totalPaise)}` : formatINR(l.totalPaise)}</dd>
                 </div>
               ))}
-              <div className="mt-2 flex items-baseline justify-between border-t border-ink-line pt-3">
+              <div className="mt-2 flex items-baseline justify-between border-t border-base-line pt-3">
                 <dt className="label">Total</dt>
                 <dd className="display text-3xl tabular">{formatINR(b.totalPaise)}</dd>
               </div>
             </dl>
-            {b.coupon ? <p className="text-small text-stone">Offer code {b.coupon.code}</p> : null}
+            {b.coupon ? <p className="text-small text-muted">Offer code {b.coupon.code}</p> : null}
             {b.invoice ? (
-              <a href={`/account/bookings/${b.code}/invoice`} className="label self-start border border-ink-line px-4 py-2 hover:border-bone">
+              <a href={`/account/bookings/${b.code}/invoice`} className="label self-start border border-base-line px-4 py-2 hover:border-text">
                 Invoice {b.invoice.number}
               </a>
             ) : null}
@@ -241,12 +241,12 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
             {b.payments.length ? (
               <ul className="flex flex-col gap-3 text-small">
                 {b.payments.map((p) => (
-                  <li key={p.id} className="flex flex-col gap-1 border-b border-ink-line pb-3">
+                  <li key={p.id} className="flex flex-col gap-1 border-b border-base-line pb-3">
                     <span className="flex items-center justify-between gap-3">
                       <span className="tabular">{formatINR(p.amountPaise)}</span>
                       <StatusBadge status={p.status} />
                     </span>
-                    <span className="text-stone">
+                    <span className="text-muted">
                       {p.provider === "OFFLINE" ? `Offline · ${p.method ?? ""}${p.reference ? ` · ${p.reference}` : ""}` : `${p.method ?? "Razorpay"} · ${p.razorpayPaymentId ?? p.razorpayOrderId}`}
                       {p.capturedAt ? ` · ${dt(p.capturedAt)}` : ""}
                     </span>
@@ -255,7 +255,7 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
                 ))}
               </ul>
             ) : (
-              <p className="text-stone">None.</p>
+              <p className="text-muted">None.</p>
             )}
           </Section>
 
@@ -263,12 +263,12 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
             {b.refunds.length ? (
               <ul className="flex flex-col gap-3 text-small">
                 {b.refunds.map((r) => (
-                  <li key={r.id} className="flex flex-col gap-1 border-b border-ink-line pb-3">
+                  <li key={r.id} className="flex flex-col gap-1 border-b border-base-line pb-3">
                     <span className="flex items-center justify-between gap-3">
                       <span className="tabular">{formatINR(r.amountPaise)}</span>
                       <StatusBadge status={r.status} />
                     </span>
-                    <span className="text-stone">
+                    <span className="text-muted">
                       {REASON[r.reason]} · {dt(r.createdAt)}
                       {r.creditNote ? ` · credit note ${r.creditNote.number}` : ""}
                     </span>
@@ -278,10 +278,10 @@ function View({ b, isOwner }: { b: AdminBooking; isOwner: boolean }) {
                 ))}
               </ul>
             ) : (
-              <p className="text-stone">None.</p>
+              <p className="text-muted">None.</p>
             )}
-            {b.cancel && !b.cancel.ok ? <p className="text-small text-stone">{String(b.cancel.message)}</p> : null}
-            <p className="text-small text-stone">Policy: {b.policy.summary ?? String(b.policy.name)}</p>
+            {b.cancel && !b.cancel.ok ? <p className="text-small text-muted">{String(b.cancel.message)}</p> : null}
+            <p className="text-small text-muted">Policy: {b.policy.summary ?? String(b.policy.name)}</p>
           </Section>
         </aside>
       </div>

@@ -42,7 +42,7 @@ export function AmenitiesForm({ unitId, initial, master: initialMaster }: { unit
     <div className="grid max-w-6xl grid-cols-1 gap-16 lg:grid-cols-[1fr_1fr]">
       <section className="flex flex-col gap-8" aria-labelledby="pick">
         <div className="flex items-baseline justify-between">
-          <h2 id="pick" className="label text-stone">Choose from the list</h2>
+          <h2 id="pick" className="label text-muted">Choose from the list</h2>
           <SaveState state={state} />
         </div>
         {groups.map((g) => (
@@ -53,17 +53,17 @@ export function AmenitiesForm({ unitId, initial, master: initialMaster }: { unit
               .map((a) => {
                 const on = selected.some((s) => s.amenityId === a.id);
                 return (
-                  <label key={a.id} className="flex cursor-pointer items-center gap-3 text-bone">
-                    <input type="checkbox" checked={on} onChange={() => toggle(a.id)} className="size-4 accent-[var(--color-brass)]" />
-                    <span className={cx(!on && "text-stone")}>{a.name}</span>
-                    {a.isCustom ? <span className="label text-[0.6rem] text-stone/70">custom</span> : null}
+                  <label key={a.id} className="flex cursor-pointer items-center gap-3 text-text">
+                    <input type="checkbox" checked={on} onChange={() => toggle(a.id)} className="size-4 accent-[var(--uns-accent)]" />
+                    <span className={cx(!on && "text-muted")}>{a.name}</span>
+                    {a.isCustom ? <span className="label text-[0.6rem] text-muted/70">custom</span> : null}
                   </label>
                 );
               })}
           </fieldset>
         ))}
         <form
-          className="flex flex-col gap-4 border-t border-ink-line pt-6"
+          className="flex flex-col gap-4 border-t border-base-line pt-6"
           onSubmit={(e) => {
             e.preventDefault();
             start(async () => {
@@ -76,7 +76,7 @@ export function AmenitiesForm({ unitId, initial, master: initialMaster }: { unit
             });
           }}
         >
-          <p className="label text-stone">Add your own</p>
+          <p className="label text-muted">Add your own</p>
           <div className="grid grid-cols-[1fr_10rem_auto] items-end gap-4">
             <TextInput label="Amenity" value={custom.name} onChange={(e) => setCustom({ ...custom, name: e.target.value })} placeholder="Record player" />
             <TextInput label="Group" value={custom.group} onChange={(e) => setCustom({ ...custom, group: e.target.value })} list="amenity-groups" />
@@ -93,13 +93,13 @@ export function AmenitiesForm({ unitId, initial, master: initialMaster }: { unit
       </section>
 
       <section className="flex flex-col gap-6" aria-labelledby="order">
-        <h2 id="order" className="label text-stone">
+        <h2 id="order" className="label text-muted">
           On the property page · drag to order · {selected.length}
         </h2>
-        {selected.length === 0 ? <p className="text-stone">Nothing chosen yet.</p> : null}
+        {selected.length === 0 ? <p className="text-muted">Nothing chosen yet.</p> : null}
         <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={selected.map((s) => s.amenityId)} strategy={verticalListSortingStrategy}>
-            <ol className="flex flex-col border-t border-ink-line">
+            <ol className="flex flex-col border-t border-base-line">
               {selected.map((s) => (
                 <SelectedRow
                   key={s.amenityId}
@@ -121,8 +121,8 @@ export function AmenitiesForm({ unitId, initial, master: initialMaster }: { unit
 function SelectedRow({ id, name, note, onNote, onRemove }: { id: string; name: string; note: string; onNote: (n: string) => void; onRemove: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   return (
-    <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={cx("grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-ink-line py-3", isDragging && "bg-ink-soft")}>
-      <button {...attributes} {...listeners} aria-label={`Reorder ${name}`} className="label cursor-grab touch-none px-1 text-stone">
+    <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={cx("grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-base-line py-3", isDragging && "bg-base-raised")}>
+      <button {...attributes} {...listeners} aria-label={`Reorder ${name}`} className="label cursor-grab touch-none px-1 text-muted">
         ⋮⋮
       </button>
       <div className="flex flex-col gap-1">
@@ -133,7 +133,7 @@ function SelectedRow({ id, name, note, onNote, onRemove }: { id: string; name: s
           maxLength={80}
           placeholder="Optional detail, e.g. Nespresso Vertuo"
           onChange={(e) => onNote(e.target.value)}
-          className="border-0 bg-transparent text-small text-stone outline-none placeholder:text-stone/40 focus:text-bone"
+          className="border-0 bg-transparent text-small text-muted outline-none placeholder:text-muted/40 focus:text-text"
         />
       </div>
       <Button variant="quiet" aria-label={`Remove ${name}`} onClick={onRemove}>

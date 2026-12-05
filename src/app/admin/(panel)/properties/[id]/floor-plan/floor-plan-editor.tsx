@@ -51,35 +51,35 @@ export function FloorPlanEditor({ unitId, plan, photos }: { unitId: string; plan
   return (
     <div className="grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-[1fr_22rem]">
       <section className="flex flex-col gap-6">
-        <label className="flex flex-col gap-3 border border-dashed border-bone/25 p-6 text-center hover:border-brass">
+        <label className="flex flex-col gap-3 border border-dashed border-text/25 p-6 text-center hover:border-accent">
           <span className="display text-2xl">{plan ? "Replace the floor plan" : "Upload a floor plan"}</span>
-          <span className="text-small text-stone">
+          <span className="text-small text-muted">
             SVG with a <code>walls</code> group and room shapes in a <code>rooms</code> group, each marked{" "}
             <code>data-room=&quot;Living&quot;</code>. Send me a PDF or image of the plan if you&apos;d rather I prepare it.
           </span>
           <input type="file" accept=".svg,image/svg+xml" className="sr-only" disabled={pending} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-          <span className="label text-brass">{pending ? "Checking…" : "Choose SVG"}</span>
+          <span className="label text-accent">{pending ? "Checking…" : "Choose SVG"}</span>
         </label>
 
         {plan ? (
           <>
-            <p className="text-small text-stone">Click on the plan to add a hotspot. It links to that room&apos;s photos on the site.</p>
+            <p className="text-small text-muted">Click on the plan to add a hotspot. It links to that room&apos;s photos on the site.</p>
             <div
               ref={box}
               onClick={place}
               role="application"
               aria-label="Floor plan. Click to add a hotspot."
-              className="relative cursor-crosshair bg-bone p-4 text-ink [&_svg]:h-auto [&_svg]:w-full [&_#walls_*]:fill-ink [&_#rooms_*]:fill-transparent [&_#rooms_*]:stroke-ink/20"
+              className="relative cursor-crosshair bg-text p-4 text-base [&_svg]:h-auto [&_svg]:w-full [&_#walls_*]:fill-base [&_#rooms_*]:fill-transparent [&_#rooms_*]:stroke-base/20"
             >
               <div dangerouslySetInnerHTML={{ __html: plan.markup }} />
               <svg viewBox={vb.join(" ")} className="pointer-events-none absolute inset-4" style={{ width: "calc(100% - 2rem)", height: "calc(100% - 2rem)" }}>
                 {plan.rooms.map((r) => (
-                  <text key={r.label} x={r.centroid[0]} y={r.centroid[1]} textAnchor="middle" fontSize={vb[2] / 40} fill="#8c7550">
+                  <text key={r.label} x={r.centroid[0]} y={r.centroid[1]} textAnchor="middle" fontSize={vb[2] / 40} fill="var(--uns-accent-deep)">
                     {r.label}
                   </text>
                 ))}
                 {hotspots.map((h, i) => (
-                  <circle key={i} cx={h.x} cy={h.y} r={vb[2] / 90} fill="#b89b6a" stroke="#0e0d0b" strokeWidth={vb[2] / 400} />
+                  <circle key={i} cx={h.x} cy={h.y} r={vb[2] / 90} fill="var(--uns-accent)" stroke="var(--uns-base-raised)" strokeWidth={vb[2] / 400} />
                 ))}
               </svg>
             </div>
@@ -95,9 +95,9 @@ export function FloorPlanEditor({ unitId, plan, photos }: { unitId: string; plan
             <NumberInput label="Ceiling height (m)" step={0.1} value={scale.wallHeightM} onValue={(n) => setScale((s) => ({ ...s, wallHeightM: n ?? 3.3 }))} />
           </div>
           <div className="flex flex-col gap-4">
-            <p className="label text-stone">Hotspots · {hotspots.length}</p>
+            <p className="label text-muted">Hotspots · {hotspots.length}</p>
             {hotspots.map((h, i) => (
-              <div key={i} className="flex flex-col gap-3 border-b border-ink-line pb-4">
+              <div key={i} className="flex flex-col gap-3 border-b border-base-line pb-4">
                 <Select label="Room" id={`hs-r-${i}`} value={h.roomLabel} options={plan.rooms.map((r) => ({ value: r.label, label: r.label }))}
                   onChange={(e) => setHotspots((x) => x.map((y, j) => (j === i ? { ...y, roomLabel: e.target.value } : y)))} />
                 <Select label="Opens photo" id={`hs-p-${i}`} value={h.photoId ?? ""}
@@ -114,7 +114,7 @@ export function FloorPlanEditor({ unitId, plan, photos }: { unitId: string; plan
             ))}
           </div>
           <Button
-            variant="brass"
+            variant="accent"
             disabled={pending}
             onClick={() =>
               start(async () => {

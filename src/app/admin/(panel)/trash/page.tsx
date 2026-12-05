@@ -27,33 +27,33 @@ export default async function TrashPage() {
       <header className="flex flex-col gap-4">
         <SectionLabel index={0}>Trash</SectionLabel>
         <h1 className="display text-display-lg">Trash</h1>
-        <p className="prose-body text-stone">Deleted properties and photos wait here for 30 days, then are removed for good.</p>
+        <p className="prose-body text-muted">Deleted properties and photos wait here for 30 days, then are removed for good.</p>
       </header>
 
       <section aria-labelledby="t-units" className="flex flex-col gap-4">
-        <h2 id="t-units" className="label text-stone">Properties · {units.length}</h2>
-        {units.length === 0 ? <p className="text-stone">Nothing here.</p> : null}
-        <ul className="flex flex-col border-t border-ink-line">
+        <h2 id="t-units" className="label text-muted">Properties · {units.length}</h2>
+        {units.length === 0 ? <p className="text-muted">Nothing here.</p> : null}
+        <ul className="flex flex-col border-t border-base-line">
           {units.map((u) => (
-            <li key={u.id} className="flex flex-wrap items-center justify-between gap-4 border-b border-ink-line py-4">
-              <Link href={`/admin/properties/${u.id}/basics`} className="display text-2xl hover:text-brass">
+            <li key={u.id} className="flex flex-wrap items-center justify-between gap-4 border-b border-base-line py-4">
+              <Link href={`/admin/properties/${u.id}/basics`} className="display text-2xl hover:text-accent">
                 {u.name}
               </Link>
-              <span className="tabular text-small text-stone">Removed for good on {removedOn(u.deletedAt!)}</span>
+              <span className="tabular text-small text-muted">Removed for good on {removedOn(u.deletedAt!)}</span>
             </li>
           ))}
         </ul>
       </section>
 
       <section aria-labelledby="t-photos" className="flex flex-col gap-4">
-        <h2 id="t-photos" className="label text-stone">Photos · {photos.length}</h2>
-        {photos.length === 0 ? <p className="text-stone">Nothing here.</p> : null}
-        <ul className="flex flex-col border-t border-ink-line">
+        <h2 id="t-photos" className="label text-muted">Photos · {photos.length}</h2>
+        {photos.length === 0 ? <p className="text-muted">Nothing here.</p> : null}
+        <ul className="flex flex-col border-t border-base-line">
           {photos.map((p) => (
-            <li key={p.id} className="flex flex-wrap items-center justify-between gap-4 border-b border-ink-line py-3 text-small">
-              <span className="text-bone">{p.originalName}</span>
-              <span className="text-stone">{p.unit?.name ?? "Brand library"}</span>
-              <span className="tabular text-stone">Removed {removedOn(p.deletedAt!)}</span>
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-4 border-b border-base-line py-3 text-small">
+              <span className="text-text">{p.originalName}</span>
+              <span className="text-muted">{p.unit?.name ?? "Brand library"}</span>
+              <span className="tabular text-muted">Removed {removedOn(p.deletedAt!)}</span>
               <TrashActions photoId={p.id} canPurge={admin.role === "OWNER"} />
             </li>
           ))}

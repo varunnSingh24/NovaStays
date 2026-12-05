@@ -1,3 +1,4 @@
+import { theme } from "@/styles/theme.generated";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { backoffSeconds } from "@/features/jobs/queue";
@@ -70,7 +71,7 @@ describe("extractPalette", () => {
 
   it("ignores transparent pixels and copes with empty input", () => {
     expect(extractPalette(Uint8Array.from([255, 0, 0, 0, 0, 255, 0, 255]), 4).dominant).toBe("#00ff00");
-    expect(extractPalette(new Uint8Array(), 3).dominant).toBe("#0e0d0b");
+    expect(extractPalette(new Uint8Array(), 3).dominant).toBe(theme.colours.base);
   });
 });
 

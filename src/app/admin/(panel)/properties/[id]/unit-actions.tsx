@@ -65,15 +65,15 @@ export function UnitActions(props: {
           </Button>
         ) : null}
         <Dialog open={purgeOpen} onClose={() => setPurgeOpen(false)} title="Delete permanently?">
-          <p className="text-stone">
+          <p className="text-muted">
             This removes the property, its photos and their files for good. It can&apos;t be undone. Type{" "}
-            <strong className="text-bone">{name}</strong> to confirm.
+            <strong className="text-text">{name}</strong> to confirm.
           </p>
           <input
             aria-label="Type the property name to confirm"
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
-            className="border-0 border-b border-bone/25 bg-transparent pb-2 text-bone outline-none focus:border-danger"
+            className="border-0 border-b border-text/25 bg-transparent pb-2 text-text outline-none focus:border-danger"
           />
           <div className="flex gap-6">
             <Button
@@ -105,7 +105,7 @@ export function UnitActions(props: {
   return (
     <div className="flex flex-col items-start gap-4 lg:items-end">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <a href={`/api/admin/preview?unit=${unitId}`} target="_blank" rel="noreferrer" className="label text-stone underline-offset-[6px] hover:text-bone hover:underline">
+        <a href={`/api/admin/preview?unit=${unitId}`} target="_blank" rel="noreferrer" className="label text-muted underline-offset-[6px] hover:text-text hover:underline">
           Preview ↗
         </a>
         {hasDraft ? (
@@ -114,7 +114,7 @@ export function UnitActions(props: {
               Discard changes
             </Button>
             <Button
-              variant={live ? "brass" : "line"}
+              variant={live ? "accent" : "line"}
               disabled={pending}
               onClick={() => act("Save", () => commitUnit(unitId, "KEEP"), live ? "Changes are live." : "Changes saved.")}
             >
@@ -123,27 +123,27 @@ export function UnitActions(props: {
           </>
         ) : null}
         {status !== "PUBLISHED" ? (
-          <Button variant={hasDraft && live ? "line" : "brass"} disabled={pending} onClick={() => goTo("PUBLISHED")}>
+          <Button variant={hasDraft && live ? "line" : "accent"} disabled={pending} onClick={() => goTo("PUBLISHED")}>
             Publish
           </Button>
         ) : null}
       </div>
       <details className="relative">
-        <summary className="label cursor-pointer list-none text-stone hover:text-bone">More actions ▾</summary>
-        <ul className="absolute right-0 z-30 mt-3 flex w-72 flex-col border border-ink-line bg-ink-soft py-2 text-small">
+        <summary className="label cursor-pointer list-none text-muted hover:text-text">More actions ▾</summary>
+        <ul className="absolute right-0 z-30 mt-3 flex w-72 flex-col border border-base-line bg-base-raised py-2 text-small">
           {(["HIDDEN", "DRAFT", "ARCHIVED"] as const)
             .filter((s) => s !== status)
             .map((s) => (
               <li key={s}>
-                <button className="flex w-full flex-col px-5 py-3 text-left hover:bg-ink" onClick={() => goTo(s)} disabled={pending}>
-                  <span className="text-bone">{STATUS_COPY[s].verb}</span>
-                  <span className="text-stone">{STATUS_COPY[s].explain}</span>
+                <button className="flex w-full flex-col px-5 py-3 text-left hover:bg-base" onClick={() => goTo(s)} disabled={pending}>
+                  <span className="text-text">{STATUS_COPY[s].verb}</span>
+                  <span className="text-muted">{STATUS_COPY[s].explain}</span>
                 </button>
               </li>
             ))}
           <li>
             <button
-              className="flex w-full flex-col px-5 py-3 text-left hover:bg-ink"
+              className="flex w-full flex-col px-5 py-3 text-left hover:bg-base"
               disabled={pending}
               onClick={() =>
                 start(async () => {
@@ -154,34 +154,34 @@ export function UnitActions(props: {
                 })
               }
             >
-              <span className="text-bone">Duplicate</span>
-              <span className="text-stone">Copies everything except bookings.</span>
+              <span className="text-text">Duplicate</span>
+              <span className="text-muted">Copies everything except bookings.</span>
             </button>
           </li>
           {isOwner ? (
-            <li className="border-t border-ink-line">
+            <li className="border-t border-base-line">
               <button
-                className="flex w-full flex-col px-5 py-3 text-left hover:bg-ink"
+                className="flex w-full flex-col px-5 py-3 text-left hover:bg-base"
                 disabled={pending}
                 onClick={() =>
                   act("Move to Trash", () => trashUnit(unitId), "Moved to Trash. Restore it within 30 days.", () => trashUnit(unitId, true))
                 }
               >
                 <span className="text-danger">Move to Trash</span>
-                <span className="text-stone">Restorable for 30 days.</span>
+                <span className="text-muted">Restorable for 30 days.</span>
               </button>
             </li>
           ) : null}
         </ul>
       </details>
       {blockers.length && status !== "PUBLISHED" ? (
-        <p className="max-w-sm text-small text-stone lg:text-right">Before publishing: {blockers.join(" ")}</p>
+        <p className="max-w-sm text-small text-muted lg:text-right">Before publishing: {blockers.join(" ")}</p>
       ) : null}
 
       <Dialog open={Boolean(confirm)} onClose={() => setConfirm(null)} title={confirm?.failure.blockers?.length ? "Not ready yet" : `${confirm?.title}?`}>
         {confirm?.failure.blockers?.length ? (
           <>
-            <ul className="flex list-disc flex-col gap-2 pl-5 text-stone">
+            <ul className="flex list-disc flex-col gap-2 pl-5 text-muted">
               {confirm.failure.blockers.map((b) => (
                 <li key={b}>{b}</li>
               ))}
@@ -192,13 +192,13 @@ export function UnitActions(props: {
           </>
         ) : confirm ? (
           <>
-            <p className="text-stone">{confirm.failure.error} They stay valid, and guests keep their stays. Check you mean to continue:</p>
-            <ul className="flex flex-col divide-y divide-ink-line border-y border-ink-line text-small">
+            <p className="text-muted">{confirm.failure.error} They stay valid, and guests keep their stays. Check you mean to continue:</p>
+            <ul className="flex flex-col divide-y divide-base-line border-y border-base-line text-small">
               {confirm.failure.bookings!.map((b) => (
                 <li key={b.code} className="flex justify-between gap-4 py-2">
-                  <span className="tabular text-bone">{b.code}</span>
-                  <span className="text-stone">{b.guest}</span>
-                  <span className="tabular text-stone">
+                  <span className="tabular text-text">{b.code}</span>
+                  <span className="text-muted">{b.guest}</span>
+                  <span className="tabular text-muted">
                     {b.checkIn} → {b.checkOut}
                   </span>
                 </li>

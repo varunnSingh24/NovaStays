@@ -61,7 +61,7 @@ export function Reserve({ index, line, background, maxGuests }: { index: number;
         aria-label={label}
         aria-expanded={open === which}
         onClick={() => setOpen(open === which ? null : which)}
-        className="inline-block border-b border-brass text-brass italic transition-colors hover:text-bone"
+        className="inline-block border-b border-accent text-accent transition-colors hover:text-accent-deep"
       >
         {text}
       </button>
@@ -69,11 +69,11 @@ export function Reserve({ index, line, background, maxGuests }: { index: number;
   );
 
   return (
-    <section ref={root} id="reserve" aria-labelledby="reserve-title" className={cx("relative flex flex-col justify-center overflow-hidden py-[var(--spacing-section)]", background ? "min-h-[100svh]" : "min-h-[70svh] glow-brass")}>
+    <section ref={root} id="reserve" aria-labelledby="reserve-title" className={cx("relative flex flex-col justify-center overflow-hidden py-[var(--spacing-section)]", background ? "min-h-[100svh]" : "min-h-[70svh] glow-accent")}>
       {background ? (
         <div data-bg aria-hidden className="absolute inset-0 opacity-40">
           <NovaImage photo={background} sizes="100vw" className="h-full w-full" />
-          <div className="absolute inset-0 bg-gradient-to-b from-ink via-ink/40 to-ink" />
+          <div className="absolute inset-0 bg-gradient-to-b from-base via-base/40 to-base" />
         </div>
       ) : null}
 
@@ -109,7 +109,7 @@ export function Reserve({ index, line, background, maxGuests }: { index: number;
         </p>
 
         <div ref={pop} className={cx("col-span-12 md:col-span-8", !open && "hidden")}>
-          <div className="border border-ink-line bg-ink-soft p-6" role="dialog" aria-label={open === "guests" ? "Guests" : "Dates"}>
+          <div className="border border-base-line bg-base-raised p-6" role="dialog" aria-label={open === "guests" ? "Guests" : "Dates"}>
             {open === "dates" ? (
               <RangeCalendar
                 value={range}
@@ -124,7 +124,7 @@ export function Reserve({ index, line, background, maxGuests }: { index: number;
         </div>
 
         <div className="col-span-12">
-          <Button type="submit" variant="brass" data-cursor="book">
+          <Button type="submit" variant="accent" data-cursor="book">
             {range.from && range.to ? "See what's free" : "Choose your dates"}
           </Button>
         </div>

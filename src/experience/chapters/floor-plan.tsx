@@ -70,8 +70,8 @@ export function FloorPlan({ index, title, intro, plan }: { index: number; title:
         <div className="col-span-12 flex flex-col gap-6 md:col-span-4">
           <SectionLabel index={index}>Floor plan</SectionLabel>
           <h2 id="fp-title" className="display text-display-lg">{title}</h2>
-          {intro ? <p className="prose-body text-stone">{intro}</p> : null}
-          <TransitionLink href={`/residences/${plan.unitSlug}`} label={plan.unitName} className="label self-start text-brass hover:text-bone" data-cursor="view">
+          {intro ? <p className="prose-body text-muted">{intro}</p> : null}
+          <TransitionLink href={`/residences/${plan.unitSlug}`} label={plan.unitName} className="label self-start text-accent hover:text-text" data-cursor="view">
             {plan.unitName} →
           </TransitionLink>
         </div>
@@ -80,12 +80,12 @@ export function FloorPlan({ index, title, intro, plan }: { index: number; title:
             <div
               data-plan
               aria-hidden
-              className="[&_svg]:h-auto [&_svg]:w-full [&_#walls_*]:fill-bone [&_#walls_*]:stroke-bone [&_#walls_*]:[stroke-width:2] [&_#rooms_*]:fill-transparent [&_#rooms_*]:stroke-bone/15"
+              className="[&_svg]:h-auto [&_svg]:w-full [&_#walls_*]:fill-text [&_#walls_*]:stroke-text [&_#walls_*]:[stroke-width:2] [&_#rooms_*]:fill-transparent [&_#rooms_*]:stroke-text/15"
               dangerouslySetInnerHTML={{ __html: plan.markup }}
             />
             <svg viewBox={vb.join(" ")} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
               {plan.rooms.map((r) => (
-                <text key={r.label} data-room-label x={r.centroid[0]} y={r.centroid[1]} textAnchor="middle" fontSize={vb[2] / 42} fill="var(--color-stone)" fontFamily="var(--font-sans)" letterSpacing="0.12em">
+                <text key={r.label} data-room-label x={r.centroid[0]} y={r.centroid[1]} textAnchor="middle" fontSize={vb[2] / 42} fill="var(--uns-muted)" fontFamily="var(--uns-font-body)" letterSpacing="0.12em">
                   {r.label.toUpperCase()}
                 </text>
               ))}
@@ -93,7 +93,7 @@ export function FloorPlan({ index, title, intro, plan }: { index: number; title:
             {/* WebGL tier: room labels positioned each frame by the 3D scene. */}
             <div ref={labelBox} aria-hidden className="pointer-events-none absolute inset-0 opacity-0 [[data-webgl=on][data-fp-3d]_&]:!opacity-100">
               {plan.rooms.map((r) => (
-                <span key={r.label} className="label absolute top-0 left-0 whitespace-nowrap text-bone opacity-0">
+                <span key={r.label} className="label absolute top-0 left-0 whitespace-nowrap text-text opacity-0">
                   {r.label}
                 </span>
               ))}
@@ -106,7 +106,7 @@ export function FloorPlan({ index, title, intro, plan }: { index: number; title:
                 onClick={() => setOpen(h)}
                 aria-label={`${h.roomLabel}: view photo`}
                 data-cursor="view"
-                className="absolute size-5 -translate-1/2 rounded-full border border-ink bg-brass shadow-[0_0_0_6px_rgba(184,155,106,.25)] transition-transform hover:scale-125"
+                className="absolute size-5 -translate-1/2 rounded-full border border-base bg-accent shadow-[0_0_0_6px_color-mix(in_oklab,var(--uns-accent)_25%,transparent)] transition-transform hover:scale-125"
                 style={{ left: `${((h.x - vb[0]) / vb[2]) * 100}%`, top: `${((h.y - vb[1]) / vb[3]) * 100}%` }}
               />
             ))}
@@ -115,8 +115,8 @@ export function FloorPlan({ index, title, intro, plan }: { index: number; title:
       </div>
       {open ? (
         <Dialog open onClose={() => setOpen(null)} title={open.roomLabel}>
-          {open.photo ? <NovaImage photo={open.photo} sizes="34rem" className="aspect-[4/3] w-full" /> : <p className="text-stone">Photos of this room are on the residence page.</p>}
-          <button className="label self-start text-stone hover:text-bone" onClick={() => setOpen(null)}>Close</button>
+          {open.photo ? <NovaImage photo={open.photo} sizes="34rem" className="aspect-[4/3] w-full" /> : <p className="text-muted">Photos of this room are on the residence page.</p>}
+          <button className="label self-start text-muted hover:text-text" onClick={() => setOpen(null)}>Close</button>
         </Dialog>
       ) : null}
     </section>

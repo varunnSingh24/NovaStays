@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { theme } from "@/styles/theme.generated";
 
 type RazorpayResponse = { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string };
 type RazorpayFailure = { error: { code?: string; description?: string; reason?: string } };
@@ -71,7 +72,7 @@ export function PayButton({ code, amountLabel, scriptUrl, disabled }: { code: st
         description: order.description,
         prefill: order.prefill,
         timeout: order.timeoutSeconds,
-        theme: { color: "#b89b6a", backdrop_color: "#0e0d0b" },
+        theme: { color: theme.colours.accent, backdrop_color: theme.colours.text },
         retry: { enabled: true },
         modal: { confirm_close: true, ondismiss: () => mounted.current && setState({ kind: "idle" }) },
         handler: async (r: RazorpayResponse) => {
@@ -103,11 +104,11 @@ export function PayButton({ code, amountLabel, scriptUrl, disabled }: { code: st
         onFocus={warm}
         disabled={disabled || busy}
         aria-describedby="pay-note"
-        className="label self-start bg-brass px-7 py-4 text-ink transition-colors hover:bg-bone disabled:cursor-not-allowed disabled:bg-brass/40"
+        className="label self-start bg-accent px-7 py-4 text-base-raised transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:bg-accent/40"
       >
         {state.kind === "verifying" ? "Confirming…" : state.kind === "opening" ? "Opening…" : `Pay ${amountLabel}`}
       </button>
-      <p id="pay-note" className="text-small text-stone" role={state.kind === "error" ? "alert" : "status"}>
+      <p id="pay-note" className="text-small text-muted" role={state.kind === "error" ? "alert" : "status"}>
         {state.kind === "error"
           ? state.message
           : state.kind === "verifying"

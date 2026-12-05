@@ -53,7 +53,7 @@ export function OtherResidences({ items }: { items: OtherResidence[] }) {
         {items.map((r) => (
           <li key={r.id} className="w-[78vw] shrink-0 snap-start sm:w-[44vw] lg:w-[28vw]">
             <Link href={`/residences/${r.slug}`} data-cursor="view" draggable={false} className="group flex flex-col gap-4 outline-offset-8">
-              <div className="relative aspect-[4/5] overflow-hidden" style={{ backgroundColor: r.cover?.dominantColor ?? "var(--color-ink-soft)" }}>
+              <div className="relative aspect-[4/5] overflow-hidden" style={{ backgroundColor: r.cover?.dominantColor ?? "var(--uns-base-raised)" }}>
                 {r.cover ? (
                   <ViewTransition name={`residence-${r.id}`} share="residence-morph" default="none">
                     <div className="absolute inset-0">
@@ -64,12 +64,12 @@ export function OtherResidences({ items }: { items: OtherResidence[] }) {
               </div>
               <div className="flex items-baseline justify-between gap-4">
                 <span className="flex items-baseline gap-3">
-                  <span className="label tabular text-stone">{String(r.number).padStart(2, "0")}</span>
+                  <span className="label tabular text-muted">{String(r.number).padStart(2, "0")}</span>
                   <span className="display text-3xl">{r.name}</span>
                 </span>
-                {r.fromNightlyPaise > 0 ? <span className="label tabular shrink-0 text-stone">From {formatINR(r.fromNightlyPaise)}</span> : null}
+                {r.fromNightlyPaise > 0 ? <span className="label tabular shrink-0 text-muted">From {formatINR(r.fromNightlyPaise)}</span> : null}
               </div>
-              <span className="label text-stone">
+              <span className="label text-muted">
                 {UNIT_TYPE_LABEL[r.type]} · {r.maxGuests} guests
               </span>
             </Link>
@@ -77,10 +77,10 @@ export function OtherResidences({ items }: { items: OtherResidence[] }) {
         ))}
       </ol>
       <div className="hidden justify-end gap-6 px-[var(--spacing-margin)] md:flex">
-        <button type="button" onClick={() => by(-1)} className="label text-stone hover:text-bone" aria-label="Scroll back">
+        <button type="button" onClick={() => by(-1)} className="label text-muted hover:text-text" aria-label="Scroll back">
           ←
         </button>
-        <button type="button" onClick={() => by(1)} className="label text-stone hover:text-bone" aria-label="Scroll on">
+        <button type="button" onClick={() => by(1)} className="label text-muted hover:text-text" aria-label="Scroll on">
           →
         </button>
       </div>

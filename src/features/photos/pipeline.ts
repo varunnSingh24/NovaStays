@@ -17,6 +17,7 @@ import type { StorageDriver } from "@/lib/storage/types";
 import { MIN_LONG_EDGE, VARIANT_FORMATS, chooseWidths, variantKey, variantPrefix } from "./keys";
 import { extractPalette } from "./palette";
 import { ACCEPTED_MIME, sniffImage } from "./sniff";
+import { theme } from "@/styles/theme.generated";
 
 /** A failure that retrying won't fix (too small, not an image). Shown to the admin as-is. */
 export class PermanentPhotoError extends Error {}
@@ -45,7 +46,7 @@ async function decodeToRaw(original: Buffer) {
   const { data, info } = await sharp(input, { failOn: "error", limitInputPixels: 268_000_000 })
     .rotate() // apply EXIF orientation
     .toColourspace("srgb")
-    .flatten({ background: "#0e0d0b" })
+    .flatten({ background: theme.colours.base })
     .raw()
     .toBuffer({ resolveWithObject: true });
 

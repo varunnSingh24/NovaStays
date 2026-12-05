@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { sceneStore } from "../registry";
 import { useViewSize } from "../shared-canvas";
+import { theme } from "@/styles/theme.generated";
 
 type Props = {
   sceneId: string;
@@ -112,21 +113,21 @@ export function FloorPlanScene({ sceneId, markup, viewBox, wallHeight, rooms, ho
       <OrthographicCamera ref={cam} makeDefault manual near={-span * 10} far={span * 10} />
       <group ref={root} visible={false}>
       {/* Warm, soft light: the walls should read as bone, lit from the window side. */}
-      <hemisphereLight args={["#f4efe6", "#3a342c", 1.9]} />
-      <directionalLight position={[span, span * 1.6, span * 0.6]} intensity={1.1} color="#fff1dc" />
+      <hemisphereLight args={[theme.colours.baseRaised, theme.colours.muted, 1.9]} />
+      <directionalLight position={[span, span * 1.6, span * 0.6]} intensity={1.1} color={theme.colours.baseRaised} />
       <group ref={walls}>
         {/* Shape space is the SVG (x right, y down), extruded along +Z. Flip Z, then
             rotate +90° about X: (x, y, h) → (x, h, y). Walls rise from the floor. */}
         <mesh geometry={geometry} rotation={[Math.PI / 2, 0, 0]} position={[-cx, 0, -cy]} scale={[1, 1, -1]}>
-          <meshStandardMaterial color="#e9e3d8" roughness={0.85} metalness={0} side={THREE.DoubleSide} />
+          <meshStandardMaterial color={theme.colours.base} roughness={0.85} metalness={0} side={THREE.DoubleSide} />
         </mesh>
       </group>
-      <ContactShadows position={[0, 0.01, 0]} scale={span * 1.3} far={wallHeight * 1.2} blur={2.4} opacity={0.55} resolution={512} color="#000000" />
+      <ContactShadows position={[0, 0.01, 0]} scale={span * 1.3} far={wallHeight * 1.2} blur={2.4} opacity={0.55} resolution={512} color={theme.colours.text} />
       {hotspots.map((h, i) => (
         <mesh key={i} position={toWorld(h.x, h.y, wallHeight * 1.25)} onClick={(e) => (e.stopPropagation(), onHotspot(i))}
           onPointerOver={() => (document.documentElement.dataset.ribbonHover = "1")} onPointerOut={() => delete document.documentElement.dataset.ribbonHover}>
           <sphereGeometry args={[span * 0.014, 24, 16]} />
-          <meshStandardMaterial color="#b89b6a" emissive="#b89b6a" emissiveIntensity={0.6} />
+          <meshStandardMaterial color={theme.colours.accent} emissive={theme.colours.accent} emissiveIntensity={0.6} />
         </mesh>
       ))}
       </group>

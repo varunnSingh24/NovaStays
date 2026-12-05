@@ -29,7 +29,7 @@ export function BlockPill({ block }: { block: { id: string; reason: string; note
           router.refresh();
         })
       }
-      className="hatch z-[1] my-2 truncate border border-stone/40 px-2 py-1 text-left text-[0.75rem] text-bone hover:border-bone disabled:cursor-default"
+      className="hatch z-[1] my-2 truncate border border-muted/40 px-2 py-1 text-left text-[0.75rem] text-text hover:border-text disabled:cursor-default"
       style={{ gridColumn: `${block.from + 1} / ${block.to + 1}`, gridRow: 1 }}
     >
       {REASON[block.reason]}
@@ -61,7 +61,7 @@ export function BlockForm({ units }: { units: { id: string; name: string }[] }) 
       <TextInput label="Ends (back on sale)" type="date" value={v.to} onChange={(e) => setV({ ...v, to: e.target.value })} required />
       <Select label="Why" value={v.reason} onChange={(e) => setV({ ...v, reason: e.target.value as typeof v.reason })} options={["OWNER_STAY", "MAINTENANCE", "DEEP_CLEAN", "OTHER"].map((r) => ({ value: r, label: REASON[r] }))} />
       <TextInput label="Note (optional)" value={v.note} onChange={(e) => setV({ ...v, note: e.target.value })} />
-      <Button variant="brass" disabled={pending}>
+      <Button variant="accent" disabled={pending}>
         Block
       </Button>
     </form>
@@ -71,9 +71,9 @@ export function BlockForm({ units }: { units: { id: string; name: string }[] }) 
 type Feed = { exportToken: string; importUrl: string | null; importLabel: string | null; lastSyncedAt: Date | null; lastError: string | null; lastImported: number | null } | null;
 
 export function ChannelSync({ units, site, isOwner }: { units: { id: string; name: string; feed: Feed }[]; site: string; isOwner: boolean }) {
-  if (!isOwner) return <p className="text-stone">Only the owner can connect other channels.</p>;
+  if (!isOwner) return <p className="text-muted">Only the owner can connect other channels.</p>;
   return (
-    <ul className="flex flex-col divide-y divide-ink-line border-y border-ink-line">
+    <ul className="flex flex-col divide-y divide-base-line border-y border-base-line">
       {units.map((u) => (
         <ChannelRow key={u.id} unit={u} site={site} />
       ))}
@@ -99,10 +99,10 @@ function ChannelRow({ unit, site }: { unit: { id: string; name: string; feed: Fe
     <li className="grid gap-4 py-6 lg:grid-cols-[12rem_1fr_1fr]">
       <p className="display text-2xl">{unit.name}</p>
       <div className="flex flex-col gap-2">
-        <p className="label text-stone">This residence&rsquo;s link (give it to the other channel)</p>
+        <p className="label text-muted">This residence&rsquo;s link (give it to the other channel)</p>
         {link ? (
           <>
-            <code className="break-all text-small text-bone select-all">{link}</code>
+            <code className="break-all text-small text-text select-all">{link}</code>
             <span className="flex gap-5">
               <Button variant="quiet" onClick={() => navigator.clipboard.writeText(link).then(() => toast("Link copied"))}>
                 Copy
@@ -124,7 +124,7 @@ function ChannelRow({ unit, site }: { unit: { id: string; name: string; feed: Fe
           <TextInput label="Its calendar link (.ics)" id={`u-${unit.id}`} value={url} placeholder="https://www.airbnb.com/calendar/ical/…" onChange={(e) => setUrl(e.target.value)} />
         </div>
         <span className="flex flex-wrap gap-5">
-          <Button variant="quiet" className="text-brass" disabled={pending || url === (unit.feed?.importUrl ?? "")} onClick={() => run(() => saveImport(unit.id, { url, label }), (r: { imported: number; conflicts: string[] }) => (url ? `Saved. ${summary(r)}` : "Disconnected"))}>
+          <Button variant="quiet" className="text-accent" disabled={pending || url === (unit.feed?.importUrl ?? "")} onClick={() => run(() => saveImport(unit.id, { url, label }), (r: { imported: number; conflicts: string[] }) => (url ? `Saved. ${summary(r)}` : "Disconnected"))}>
             Save
           </Button>
           {unit.feed?.importUrl ? (
@@ -134,7 +134,7 @@ function ChannelRow({ unit, site }: { unit: { id: string; name: string; feed: Fe
           ) : null}
         </span>
         {unit.feed?.lastSyncedAt ? (
-          <p className={unit.feed.lastError ? "text-small text-danger" : "text-small text-stone"}>
+          <p className={unit.feed.lastError ? "text-small text-danger" : "text-small text-muted"}>
             {unit.feed.lastError ?? `Synced ${new Date(unit.feed.lastSyncedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} · ${unit.feed.lastImported ?? 0} stays`}
           </p>
         ) : null}

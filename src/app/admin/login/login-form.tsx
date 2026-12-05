@@ -23,7 +23,7 @@ export function AdminLoginForm() {
   return (
     <div className="flex flex-col gap-10">
       {notice ? (
-        <p role="status" className="border-l border-brass pl-4 text-small text-stone">
+        <p role="status" className="border-l border-accent pl-4 text-small text-muted">
           {notice}
         </p>
       ) : null}

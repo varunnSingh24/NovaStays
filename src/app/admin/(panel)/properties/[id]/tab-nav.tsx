@@ -18,7 +18,7 @@ export const TABS = [
 export function TabNav({ unitId }: { unitId: string }) {
   const active = useSelectedLayoutSegment() ?? "basics";
   return (
-    <nav aria-label="Property sections" className="sticky top-0 z-20 overflow-x-auto border-b border-ink-line bg-ink/95 backdrop-blur-sm">
+    <nav aria-label="Property sections" className="sticky top-0 z-20 overflow-x-auto border-b border-base-line bg-base/95 backdrop-blur-sm">
       <ul className="flex gap-7 px-[var(--spacing-margin)] md:px-12">
         {TABS.map((t) => (
           <li key={t.slug} className="shrink-0">
@@ -27,7 +27,7 @@ export function TabNav({ unitId }: { unitId: string }) {
               aria-current={active === t.slug ? "page" : undefined}
               className={cx(
                 "label -mb-px block border-b py-4",
-                active === t.slug ? "border-brass text-bone" : "border-transparent text-stone hover:text-bone",
+                active === t.slug ? "border-accent text-text" : "border-transparent text-muted hover:text-text",
               )}
             >
               {t.label}

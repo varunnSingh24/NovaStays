@@ -41,11 +41,11 @@ function View({ b }: { b: MyBookingDetail }) {
   const cancelled = b.status === "CANCELLED" || b.status === "REFUNDED" || b.status === "EXPIRED";
   return (
     <main className="min-h-dvh pb-24">
-      <header className="grid-12 items-baseline border-b border-ink-line py-6">
+      <header className="grid-12 items-baseline border-b border-base-line py-6">
         <Link href="/" className="col-span-6">
           <Wordmark size="sm" />
         </Link>
-        <Link href="/account" className="label col-span-6 text-right text-stone hover:text-bone">
+        <Link href="/account" className="label col-span-6 text-right text-muted hover:text-text">
           ← Your stays
         </Link>
       </header>
@@ -56,13 +56,13 @@ function View({ b }: { b: MyBookingDetail }) {
             {b.code} · {statusLabel(b.status)}
           </p>
           <h1 className="display text-display-lg">{b.unit.name}</h1>
-          <p className="text-stone">
+          <p className="text-muted">
             {formatDate(b.checkIn, "weekday-long")} → {formatDate(b.checkOut, "weekday-long")} · {nights} night{nights === 1 ? "" : "s"} · {b.guests} guest{b.guests === 1 ? "" : "s"}
           </p>
         </div>
 
         <aside aria-label="Payment" className="col-span-12 lg:order-2 lg:col-span-4 lg:col-start-9">
-          <div className="flex flex-col gap-5 border border-ink-line bg-ink-soft/60 p-6">
+          <div className="flex flex-col gap-5 border border-base-line bg-base-raised/60 p-6">
             {b.unit.cover ? (
               <div className="aspect-[3/2] overflow-hidden" style={{ backgroundColor: b.unit.cover.dominantColor ?? undefined }}>
                 <NovaImage photo={b.unit.cover} sizes="(min-width: 1024px) 30vw, 100vw" className="h-full w-full" />
@@ -70,24 +70,24 @@ function View({ b }: { b: MyBookingDetail }) {
             ) : null}
             <dl className="flex flex-col gap-2 text-small">
               {b.lines.map((l, i) => (
-                <div key={i} className={cx("flex justify-between gap-4", (l.kind === "CGST" || l.kind === "SGST") && "text-stone")}>
+                <div key={i} className={cx("flex justify-between gap-4", (l.kind === "CGST" || l.kind === "SGST") && "text-muted")}>
                   <dt>{l.label}</dt>
                   <dd className="tabular">{l.totalPaise < 0 ? `−${formatINR(-l.totalPaise)}` : formatINR(l.totalPaise)}</dd>
                 </div>
               ))}
-              <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-ink-line pt-3">
+              <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-base-line pt-3">
                 <dt className="label">Paid</dt>
                 <dd className="display text-3xl tabular">{formatINR(b.totalPaise)}</dd>
               </div>
             </dl>
             {b.payments.map((p) => (
-              <p key={p.razorpayPaymentId} className="text-small text-stone">
+              <p key={p.razorpayPaymentId} className="text-small text-muted">
                 {p.method ? `${p.method.toUpperCase()} · ` : ""}
                 {p.capturedAt ? formatDate(p.capturedAt.toISOString().slice(0, 10), "long") : ""} · ref {p.razorpayPaymentId}
               </p>
             ))}
             {b.invoice ? (
-              <a href={`/account/bookings/${b.code}/invoice`} download className="label self-start border border-ink-line px-5 py-3 hover:border-bone">
+              <a href={`/account/bookings/${b.code}/invoice`} download className="label self-start border border-base-line px-5 py-3 hover:border-text">
                 Download invoice {b.invoice.number}
               </a>
             ) : null}
@@ -97,23 +97,23 @@ function View({ b }: { b: MyBookingDetail }) {
         <div className="col-span-12 flex flex-col gap-12 lg:order-1 lg:col-span-7">
           {!cancelled ? (
             <section aria-labelledby="arrival" className="flex flex-col gap-4">
-              <h2 id="arrival" className="label text-stone">
+              <h2 id="arrival" className="label text-muted">
                 Arrival
               </h2>
               <dl className="grid grid-cols-[8rem_1fr] gap-x-6 gap-y-3">
-                <dt className="text-stone">Check-in</dt>
+                <dt className="text-muted">Check-in</dt>
                 <dd>From {clock(b.policy.checkInTime)}, {formatDate(b.checkIn, "weekday-long")}</dd>
-                <dt className="text-stone">Check-out</dt>
+                <dt className="text-muted">Check-out</dt>
                 <dd>By {clock(b.policy.checkOutTime)}, {formatDate(b.checkOut, "weekday-long")}</dd>
                 {b.arrivalTime ? (
                   <>
-                    <dt className="text-stone">You arrive</dt>
+                    <dt className="text-muted">You arrive</dt>
                     <dd>Around {clock(b.arrivalTime)}</dd>
                   </>
                 ) : null}
                 {b.unit.address ? (
                   <>
-                    <dt className="text-stone">Address</dt>
+                    <dt className="text-muted">Address</dt>
                     <dd>{b.unit.address}</dd>
                   </>
                 ) : null}
@@ -123,15 +123,15 @@ function View({ b }: { b: MyBookingDetail }) {
 
           {b.refunds.length ? (
             <section aria-labelledby="refunds" className="flex flex-col gap-4">
-              <h2 id="refunds" className="label text-stone">
+              <h2 id="refunds" className="label text-muted">
                 Refunds
               </h2>
-              <ul className="flex flex-col divide-y divide-ink-line border-y border-ink-line">
+              <ul className="flex flex-col divide-y divide-base-line border-y border-base-line">
                 {b.refunds.map((r) => (
                   <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-4 py-4">
                     <span>
                       {REFUND_REASON[r.reason]}
-                      <span className="block text-small text-stone">
+                      <span className="block text-small text-muted">
                         {REFUND_STATUS[r.status]}
                         {r.processedAt ? ` · ${formatDate(r.processedAt.toISOString().slice(0, 10), "long")}` : ""}
                         {r.status === "PROCESSED" ? ". Banks usually take 5–7 working days to show it." : ""}
@@ -145,27 +145,27 @@ function View({ b }: { b: MyBookingDetail }) {
           ) : null}
 
           <section aria-labelledby="policy" className="flex flex-col gap-4">
-            <h2 id="policy" className="label text-stone">
+            <h2 id="policy" className="label text-muted">
               {b.status === "EXPIRED" ? "Not booked" : cancelled ? "Cancelled" : "Cancelling"}
             </h2>
-            {b.status === "EXPIRED" ? <p className="text-stone">Your payment reached us after the hold ended and the dates had been booked by someone else, so it was refunded in full.</p> : null}
-            {b.policy.summary ? <p className="text-stone">Policy for this booking: {b.policy.summary}</p> : null}
+            {b.status === "EXPIRED" ? <p className="text-muted">Your payment reached us after the hold ended and the dates had been booked by someone else, so it was refunded in full.</p> : null}
+            {b.policy.summary ? <p className="text-muted">Policy for this booking: {b.policy.summary}</p> : null}
             {b.cancel?.ok ? (
               <>
                 <p>
-                  Cancel now and you get back <span className="tabular text-bone">{formatINR(b.cancel.computation.refundPaise)}</span>. {b.cancel.summary}
+                  Cancel now and you get back <span className="tabular text-text">{formatINR(b.cancel.computation.refundPaise)}</span>. {b.cancel.summary}
                 </p>
                 <CancelForm code={b.code} refundLabel={formatINR(b.cancel.computation.refundPaise)} summary={b.cancel.summary} />
               </>
             ) : b.cancel && !b.cancel.ok ? (
-              <p className="text-stone">{b.cancel.message}</p>
+              <p className="text-muted">{b.cancel.message}</p>
             ) : cancelled && b.cancelledAt ? (
-              <p className="text-stone">Cancelled on {formatDate(b.cancelledAt.toISOString().slice(0, 10), "long")}. The dates went back on sale.</p>
+              <p className="text-muted">Cancelled on {formatDate(b.cancelledAt.toISOString().slice(0, 10), "long")}. The dates went back on sale.</p>
             ) : null}
           </section>
 
           <Hairline />
-          <Link href={again} className="label self-start bg-brass px-7 py-4 text-ink hover:bg-bone">
+          <Link href={again} className="label self-start bg-accent px-7 py-4 text-base-raised hover:bg-accent-deep">
             Book {b.unit.name} again
           </Link>
         </div>

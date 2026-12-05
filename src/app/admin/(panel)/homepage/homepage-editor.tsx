@@ -60,12 +60,12 @@ export function HomepageEditor({ data }: { data: HomepageEditorData }) {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex flex-col gap-2">
             <h1 className="display text-display-md">Homepage</h1>
-            <p className="max-w-xl text-stone">
+            <p className="max-w-xl text-muted">
               Copy and photo changes are saved as drafts. See them in the preview, then publish. Showing or hiding a chapter, and the featured floor plan, apply straight away.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <a href="/preview/home" target="_blank" rel="noopener" className="label text-bone underline-offset-[6px] hover:underline">
+            <a href="/preview/home" target="_blank" rel="noopener" className="label text-text underline-offset-[6px] hover:underline">
               Open preview ↗
             </a>
             {drafts.length ? (
@@ -73,13 +73,13 @@ export function HomepageEditor({ data }: { data: HomepageEditorData }) {
                 Discard drafts
               </Button>
             ) : null}
-            <Button variant="brass" type="button" disabled={pending || !drafts.length} onClick={publish}>
+            <Button variant="accent" type="button" disabled={pending || !drafts.length} onClick={publish}>
               {pending ? "Publishing…" : drafts.length ? `Publish ${drafts.length} chapter${drafts.length === 1 ? "" : "s"}` : "Nothing to publish"}
             </Button>
           </div>
         </div>
         {drafts.length ? (
-          <p className="label text-brass" role="status">
+          <p className="label text-accent" role="status">
             Unpublished changes: {drafts.map((c) => CHAPTER_META[c.key].title).join(", ")}
           </p>
         ) : null}
@@ -95,7 +95,7 @@ export function HomepageEditor({ data }: { data: HomepageEditorData }) {
       </ol>
 
       <Dialog open={confirmDiscard} onClose={() => setConfirmDiscard(false)} title="Discard every draft?">
-        <p className="text-stone">The copy and photo changes you haven&rsquo;t published will be lost. The live homepage stays as it is.</p>
+        <p className="text-muted">The copy and photo changes you haven&rsquo;t published will be lost. The live homepage stays as it is.</p>
         <div className="flex gap-4">
           <Button type="button" disabled={pending} onClick={discard}>
             Discard drafts
@@ -153,18 +153,18 @@ function ChapterCard({ chapter: c, data }: { chapter: EditorChapter; data: Homep
   return (
     <section aria-labelledby={`ch-${c.key}`} className={cx("grid gap-8 py-10 lg:grid-cols-[18rem_1fr]", !enabled && "opacity-70")}>
       <div className="flex flex-col gap-3">
-        <p className="label tabular text-stone">{meta.number}</p>
+        <p className="label tabular text-muted">{meta.number}</p>
         <h2 id={`ch-${c.key}`} className="display text-3xl">
           {meta.title}
         </h2>
-        <p className="text-small text-stone">{meta.about}</p>
+        <p className="text-small text-muted">{meta.about}</p>
         {c.key !== "FOOTER" ? (
           <label className="mt-2 flex cursor-pointer items-center gap-3">
-            <input type="checkbox" role="switch" checked={enabled} disabled={busy} onChange={toggle} className="size-4 accent-[var(--color-brass)]" />
+            <input type="checkbox" role="switch" checked={enabled} disabled={busy} onChange={toggle} className="size-4 accent-[var(--uns-accent)]" />
             <span className="label">{enabled ? "Shown" : "Hidden"}</span>
           </label>
         ) : null}
-        {c.hasDraft ? <span className="label text-brass">Draft</span> : null}
+        {c.hasDraft ? <span className="label text-accent">Draft</span> : null}
         <SaveState state={photoState.kind === "saving" || (photoState.at ?? "") > (copy.state.at ?? "") ? photoState : copy.state} />
       </div>
 
@@ -176,9 +176,9 @@ function ChapterCard({ chapter: c, data }: { chapter: EditorChapter; data: Homep
         {c.key === "FLOOR_PLAN" ? <FeaturedPlan data={data} /> : null}
 
         {c.key === "GUEST_WORDS" ? (
-          <p className="text-small text-stone">
+          <p className="text-small text-muted">
             Reviews are managed under{" "}
-            <Link href="/admin/reviews" className="text-bone underline underline-offset-4 hover:text-brass">
+            <Link href="/admin/reviews" className="text-text underline underline-offset-4 hover:text-accent">
               Reviews
             </Link>
             . This chapter stays hidden until at least one is published.
@@ -194,7 +194,7 @@ function FeaturedPlan({ data }: { data: HomepageEditorData }) {
   const [value, setValue] = useState(data.featuredUnitId ?? "");
   const [busy, start] = useTransition();
   if (!data.floorPlanUnits.length)
-    return <p className="text-small text-stone">No residence has a floor plan yet. Upload one on a residence&rsquo;s Floor plan tab; until then this chapter is hidden.</p>;
+    return <p className="text-small text-muted">No residence has a floor plan yet. Upload one on a residence&rsquo;s Floor plan tab; until then this chapter is hidden.</p>;
   return (
     <Select
       id="featured-plan"

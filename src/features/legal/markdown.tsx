@@ -22,19 +22,19 @@ export function inline(text: string, key = ""): ReactNode[] {
   let i = 0;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
-    if (m[1] != null) out.push(<strong key={`${key}b${i++}`} className="font-medium text-bone">{m[1]}</strong>);
+    if (m[1] != null) out.push(<strong key={`${key}b${i++}`} className="font-medium text-text">{m[1]}</strong>);
     else {
       const [label, href] = [m[2], m[3]];
       if (!SAFE_LINK.test(href)) out.push(label);
       else if (href.startsWith("/"))
         out.push(
-          <Link key={`${key}l${i++}`} href={href} className="text-bone underline decoration-brass underline-offset-4 hover:text-brass">
+          <Link key={`${key}l${i++}`} href={href} className="text-text underline decoration-accent underline-offset-4 hover:text-accent">
             {label}
           </Link>,
         );
       else
         out.push(
-          <a key={`${key}a${i++}`} href={href} className="text-bone underline decoration-brass underline-offset-4 hover:text-brass" {...(href.startsWith("https://") ? { rel: "noreferrer", target: "_blank" } : {})}>
+          <a key={`${key}a${i++}`} href={href} className="text-text underline decoration-accent underline-offset-4 hover:text-accent" {...(href.startsWith("https://") ? { rel: "noreferrer", target: "_blank" } : {})}>
             {label}
           </a>,
         );
@@ -51,14 +51,14 @@ export function Markdown({ source, blocks = {} }: { source: string; blocks?: Blo
   let para: string[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
   const flushPara = () => {
-    if (para.length) nodes.push(<p key={`p${nodes.length}`} className="text-stone">{inline(para.join(" "), `p${nodes.length}`)}</p>);
+    if (para.length) nodes.push(<p key={`p${nodes.length}`} className="text-muted">{inline(para.join(" "), `p${nodes.length}`)}</p>);
     para = [];
   };
   const flushList = () => {
     if (!list) return;
     const k = `l${nodes.length}`;
     const items = list.items.map((t, i) => <li key={i}>{inline(t, `${k}-${i}`)}</li>);
-    nodes.push(list.ordered ? <ol key={k} className="flex list-decimal flex-col gap-2 pl-5 text-stone marker:text-stone">{items}</ol> : <ul key={k} className="flex list-disc flex-col gap-2 pl-5 text-stone marker:text-brass">{items}</ul>);
+    nodes.push(list.ordered ? <ol key={k} className="flex list-decimal flex-col gap-2 pl-5 text-muted marker:text-muted">{items}</ol> : <ul key={k} className="flex list-disc flex-col gap-2 pl-5 text-muted marker:text-accent">{items}</ul>);
     list = null;
   };
   for (const raw of lines) {
@@ -78,7 +78,7 @@ export function Markdown({ source, blocks = {} }: { source: string; blocks?: Blo
       flushPara();
       flushList();
       const k = `h${nodes.length}`;
-      nodes.push(h[1] === "##" ? <h2 key={k} className="display mt-6 text-3xl">{inline(h[2], k)}</h2> : <h3 key={k} className="label mt-4 text-bone">{inline(h[2], k)}</h3>);
+      nodes.push(h[1] === "##" ? <h2 key={k} className="display mt-6 text-3xl">{inline(h[2], k)}</h2> : <h3 key={k} className="label mt-4 text-text">{inline(h[2], k)}</h3>);
     } else if (bullet || numbered) {
       flushPara();
       const ordered = Boolean(numbered);

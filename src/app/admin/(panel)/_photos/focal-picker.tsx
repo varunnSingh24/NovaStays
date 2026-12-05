@@ -50,20 +50,20 @@ export function FocalPicker({
         <img src={src} alt="" className="block max-h-[52vh] w-full object-contain" draggable={false} />
         <span
           aria-hidden
-          className="pointer-events-none absolute size-9 -translate-x-1/2 -translate-y-1/2 rounded-full border border-bone shadow-[0_0_0_1px_rgba(14,13,11,.7)]"
+          className="pointer-events-none absolute size-9 -translate-x-1/2 -translate-y-1/2 rounded-full border border-text shadow-[0_0_0_1px_color-mix(in_oklab,var(--uns-text)_70%,transparent)]"
           style={{ left: `${focal.x * 100}%`, top: `${focal.y * 100}%` }}
         >
-          <span className="absolute top-1/2 left-1/2 size-1.5 -translate-1/2 rounded-full bg-brass" />
+          <span className="absolute top-1/2 left-1/2 size-1.5 -translate-1/2 rounded-full bg-accent" />
         </span>
       </div>
       <div className="grid grid-cols-[2.4fr_1fr_0.75fr] items-end gap-3">
         {CROPS.map((c) => (
           <figure key={c.label} className="flex flex-col gap-1.5">
-            <div className="w-full overflow-hidden bg-ink" style={{ aspectRatio: c.ratio }}>
+            <div className="w-full overflow-hidden bg-base" style={{ aspectRatio: c.ratio }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" className="h-full w-full object-cover" style={{ objectPosition: pos }} />
             </div>
-            <figcaption className="label text-[0.6rem] text-stone">{c.label}</figcaption>
+            <figcaption className="label text-[0.6rem] text-muted">{c.label}</figcaption>
           </figure>
         ))}
       </div>

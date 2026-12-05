@@ -107,18 +107,18 @@ export function RangeCalendar({
   return (
     <div className="flex flex-col gap-4" aria-label={label} role="group">
       <div className="flex items-center justify-between">
-        <button type="button" className="label px-2 py-1 text-stone hover:text-bone disabled:opacity-30" disabled={view <= startOfMonth(today)}
+        <button type="button" className="label px-2 py-1 text-muted hover:text-text disabled:opacity-30" disabled={view <= startOfMonth(today)}
           onClick={() => setView(addMonths(view, -1))} aria-label="Previous month">
           ←
         </button>
-        <p className="label text-stone" aria-live="polite">
+        <p className="label text-muted" aria-live="polite">
           {value.from && value.to
             ? `${formatDate(value.from)} → ${formatDate(value.to)} · ${nightsBetween(value.from, value.to)} night${nightsBetween(value.from, value.to) > 1 ? "s" : ""}`
             : value.from
               ? min > 1 ? `Now choose check-out (at least ${min} nights)` : "Now choose check-out"
               : "Choose check-in"}
         </p>
-        <button type="button" className="label px-2 py-1 text-stone hover:text-bone" onClick={() => setView(addMonths(view, 1))} aria-label="Next month">
+        <button type="button" className="label px-2 py-1 text-muted hover:text-text" onClick={() => setView(addMonths(view, 1))} aria-label="Next month">
           →
         </button>
       </div>
@@ -133,7 +133,7 @@ export function RangeCalendar({
               <div role="grid" aria-label={formatDate(month, "month")} className="grid grid-cols-7 gap-y-1 text-center">
                 <div role="row" className="contents">
                   {WEEKDAYS.map((w) => (
-                    <span key={w} role="columnheader" aria-label={w} className="label pb-2 text-[0.6rem] text-stone">
+                    <span key={w} role="columnheader" aria-label={w} className="label pb-2 text-[0.6rem] text-muted">
                       {w}
                     </span>
                   ))}
@@ -164,10 +164,10 @@ export function RangeCalendar({
                             onFocus={() => setHover(d)}
                             className={cx(
                               "tabular relative h-10 w-full text-small transition-colors",
-                              off ? "cursor-not-allowed text-stone/30 line-through decoration-stone/30" : "text-bone hover:bg-bone/10",
-                              inRange(d) && "bg-brass/15",
-                              sel && "bg-brass text-ink hover:bg-brass",
-                              d === today && !sel && "underline decoration-brass underline-offset-4",
+                              off ? "cursor-not-allowed text-muted/30 line-through decoration-muted/30" : "text-text hover:bg-accent-deep/10",
+                              inRange(d) && "bg-accent/15",
+                              sel && "bg-accent text-base-raised hover:bg-accent-deep",
+                              d === today && !sel && "underline decoration-accent underline-offset-4",
                             )}
                           >
                             {Number(d.slice(8))}
@@ -191,14 +191,14 @@ export function GuestStepper({ value, onChange, max }: { value: number; onChange
   return (
     <div className="flex items-center gap-5" role="group" aria-label="Guests">
       <button type="button" aria-label="Fewer guests" disabled={value <= 1} onClick={() => onChange(value - 1)}
-        className="size-10 rounded-full border border-bone/25 text-bone hover:border-bone disabled:opacity-30">
+        className="size-10 rounded-full border border-text/25 text-text hover:border-text disabled:opacity-30">
         −
       </button>
-      <output aria-live="polite" className="tabular min-w-20 text-center text-bone">
+      <output aria-live="polite" className="tabular min-w-20 text-center text-text">
         {value} guest{value > 1 ? "s" : ""}
       </output>
       <button type="button" aria-label="More guests" disabled={value >= max} onClick={() => onChange(value + 1)}
-        className="size-10 rounded-full border border-bone/25 text-bone hover:border-bone disabled:opacity-30">
+        className="size-10 rounded-full border border-text/25 text-text hover:border-text disabled:opacity-30">
         +
       </button>
     </div>

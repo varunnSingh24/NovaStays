@@ -27,23 +27,23 @@ export function BookingDirect({ index, holdMinutes }: { index: number; holdMinut
   ];
 
   return (
-    <section ref={root} id="booking-direct" aria-labelledby="promise-title" className="glow-brass relative overflow-hidden py-[var(--spacing-section)]">
+    <section ref={root} id="booking-direct" aria-labelledby="promise-title" className="glow-accent relative overflow-hidden py-[var(--spacing-section)]">
       <div className="grid-12 relative">
         <SectionLabel index={index} className="col-span-12 md:col-span-3">
           Booking direct
         </SectionLabel>
         <h2 id="promise-title" data-title className="display col-span-12 mt-8 text-[clamp(2.25rem,5.5vw,4.75rem)] leading-[1.02] md:col-span-9 md:mt-0">
           <span className="block overflow-hidden pb-[0.08em]"><span className="block">Simple to book.</span></span>
-          <span className="block overflow-hidden pb-[0.08em]"><span className="block italic text-brass">Nothing hidden.</span></span>
+          <span className="block overflow-hidden pb-[0.08em]"><span className="block text-accent">Nothing hidden.</span></span>
         </h2>
 
         <ol data-steps className="col-span-12 mt-16 grid gap-x-8 gap-y-12 sm:grid-cols-2 md:col-span-9 md:col-start-4 md:mt-24 lg:grid-cols-3">
           {steps.map((s, i) => (
             <li key={s.title} data-step className="relative pt-6">
-              <span data-rule aria-hidden className="absolute inset-x-0 top-0 h-px bg-ink-line" />
-              <span aria-hidden className="display tabular block text-[2.5rem] leading-none text-brass/80">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-5 text-lg text-bone">{s.title}</h3>
-              <p className="mt-3 max-w-[34ch] text-[0.9375rem] leading-relaxed text-stone">{s.body}</p>
+              <span data-rule aria-hidden className="absolute inset-x-0 top-0 h-px bg-base-line" />
+              <span aria-hidden className="display tabular block text-[2.5rem] leading-none text-accent/80">{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="mt-5 text-lg text-text">{s.title}</h3>
+              <p className="mt-3 max-w-[34ch] text-[0.9375rem] leading-relaxed text-muted">{s.body}</p>
             </li>
           ))}
         </ol>

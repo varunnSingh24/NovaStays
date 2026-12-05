@@ -70,9 +70,9 @@ export function SettingsForm({ initial, policies, placeholders, readOnly }: { in
         </Group>
       </fieldset>
       {readOnly ? (
-        <p className="text-stone">Only the owner can change settings.</p>
+        <p className="text-muted">Only the owner can change settings.</p>
       ) : (
-        <Button variant="brass" className="self-start" disabled={pending}>
+        <Button variant="accent" className="self-start" disabled={pending}>
           {pending ? "Saving…" : "Save settings"}
         </Button>
       )}

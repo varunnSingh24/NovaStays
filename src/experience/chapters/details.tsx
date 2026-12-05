@@ -55,16 +55,16 @@ export function Details({ index, data }: { index: number; data: Data }) {
           <h2 id="details-title" className="display text-display-lg">
             {data.title}
           </h2>
-          {data.intro ? <p className="prose-body text-stone">{data.intro}</p> : null}
+          {data.intro ? <p className="prose-body text-muted">{data.intro}</p> : null}
           {data.facts.length ? (
-            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-ink-line pt-8">
+            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-base-line pt-8">
               {data.facts.map((f) => (
                 <div key={f.label} className="flex flex-col gap-1">
-                  <dt className="label text-stone">{f.label}</dt>
+                  <dt className="label text-muted">{f.label}</dt>
                   <dd className="display tabular text-display-md">
                     {f.prefix ? <span>{f.prefix} </span> : null}
                     <span data-count={f.value}>{f.value.toLocaleString("en-IN")}</span>
-                    {f.unit ? <span className="ml-1 text-2xl text-stone">{f.unit}</span> : null}
+                    {f.unit ? <span className="ml-1 text-2xl text-muted">{f.unit}</span> : null}
                   </dd>
                 </div>
               ))}
@@ -78,7 +78,7 @@ export function Details({ index, data }: { index: number; data: Data }) {
             <div data-frame className={cx("overflow-hidden", RATIO[i % RATIO.length])} style={{ backgroundColor: p.dominantColor ?? undefined }}>
               <NovaImage photo={p} sizes="(min-width: 768px) 55vw, 100vw" className="h-full w-full" />
             </div>
-            {p.caption || p.roomLabel ? <figcaption className="label text-stone">{p.caption ?? p.roomLabel}</figcaption> : null}
+            {p.caption || p.roomLabel ? <figcaption className="label text-muted">{p.caption ?? p.roomLabel}</figcaption> : null}
           </figure>
         ))}
       </div>

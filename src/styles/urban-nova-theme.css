@@ -1,0 +1,59 @@
+/* Urban Nova Stays: Sahyadri Mist (light theme)
+   Fonts and colours only. All pairs below meet WCAG AA on --uns-base.
+
+   The only source of fonts and colours for the site. Imported once, in
+   src/app/globals.css. Emails, share images and other places that can't read
+   CSS get the same values from src/styles/theme.generated.ts, which
+   `npm run theme` writes from this file (dev and build run it for you).
+
+   Fonts are served from the site itself rather than Google Fonts: the
+   site's security policy only allows its own fonts, and it keeps visitors'
+   IP addresses away from a third party. Same families, same weights. */
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/geist-variable.woff2") format("woff2");
+  font-weight: 300 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geist-mono-variable.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Fonts */
+  --uns-font-display: "Instrument Serif", Georgia, serif;   /* logo, headings; upright only, no italics */
+  --uns-font-body: "Geist", system-ui, sans-serif;          /* body text, buttons, links */
+  --uns-font-label: "Geist Mono", ui-monospace, monospace;  /* small uppercase labels, section numbers 01, 02 */
+
+  /* Colours */
+  --uns-base: #ECEEE9;         /* page background */
+  --uns-base-raised: #F7F8F4;  /* cards; also button label colour */
+  --uns-base-line: #D2D8CF;    /* hairlines on base */
+  --uns-text: #17201B;         /* main text            14.28:1 on base */
+  --uns-text-soft: #36423C;    /* body copy             8.98:1 */
+  --uns-text-line: #CAD2C8;    /* hairlines on light/raised surfaces */
+  --uns-muted: #56635C;        /* secondary text, labels 5.39:1 */
+  --uns-accent: #2D5A45;       /* logo rules, links, highlights, buttons 6.76:1 */
+  --uns-accent-deep: #1E4232;  /* button hover, pressed */
+  --uns-danger: #A3352A;       /* errors               5.80:1 */
+  --uns-ok: #3B6B24;           /* success              5.42:1 */
+}
+
+body {
+  background: var(--uns-base);
+  color: var(--uns-text);
+  font-family: var(--uns-font-body);
+}

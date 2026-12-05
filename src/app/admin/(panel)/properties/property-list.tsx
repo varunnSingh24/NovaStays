@@ -97,13 +97,13 @@ export function PropertyList({ rows: initial, canCreate }: { rows: PropertyRow[]
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:gap-10">
           <label className="flex flex-col gap-2">
-            <span className="label text-stone">Search</span>
+            <span className="label text-muted">Search</span>
             <input
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Name, type or address"
-              className="w-full border-0 border-b border-bone/25 bg-transparent pb-2 text-bone outline-none placeholder:text-stone/50 focus:border-brass md:w-72"
+              className="w-full border-0 border-b border-text/25 bg-transparent pb-2 text-text outline-none placeholder:text-muted/50 focus:border-accent md:w-72"
             />
           </label>
           <div role="radiogroup" aria-label="Filter by status" className="flex flex-wrap gap-x-5 gap-y-2">
@@ -113,7 +113,7 @@ export function PropertyList({ rows: initial, canCreate }: { rows: PropertyRow[]
                 role="radio"
                 aria-checked={filter === f}
                 onClick={() => setFilter(f)}
-                className={cx("label border-b pb-1", filter === f ? "border-brass text-bone" : "border-transparent text-stone hover:text-bone")}
+                className={cx("label border-b pb-1", filter === f ? "border-accent text-text" : "border-transparent text-muted hover:text-text")}
               >
                 {f === "ALL" ? "All" : f.charAt(0) + f.slice(1).toLowerCase()}
               </button>
@@ -138,18 +138,18 @@ export function PropertyList({ rows: initial, canCreate }: { rows: PropertyRow[]
         ) : null}
       </div>
 
-      {!canReorder ? <p className="text-small text-stone">Clear the search and filter to reorder.</p> : null}
+      {!canReorder ? <p className="text-small text-muted">Clear the search and filter to reorder.</p> : null}
 
       <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={visible.map((r) => r.id)} strategy={verticalListSortingStrategy}>
-          <ol className="flex flex-col border-t border-ink-line">
+          <ol className="flex flex-col border-t border-base-line">
             {visible.map((r) => (
               <Row key={r.id} row={r} draggable={canReorder} />
             ))}
           </ol>
         </SortableContext>
       </DndContext>
-      {visible.length === 0 ? <p className="py-10 text-stone">No properties match.</p> : null}
+      {visible.length === 0 ? <p className="py-10 text-muted">No properties match.</p> : null}
     </section>
   );
 }
@@ -160,18 +160,18 @@ function Row({ row: r, draggable }: { row: PropertyRow; draggable: boolean }) {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cx("relative grid grid-cols-[auto_5rem_1fr] items-center gap-x-5 border-b border-ink-line py-4 md:grid-cols-[auto_7rem_1fr_auto]", isDragging && "z-10 bg-ink-soft")}
+      className={cx("relative grid grid-cols-[auto_5rem_1fr] items-center gap-x-5 border-b border-base-line py-4 md:grid-cols-[auto_7rem_1fr_auto]", isDragging && "z-10 bg-base-raised")}
     >
       <button
         {...attributes}
         {...listeners}
         disabled={!draggable}
         aria-label={`Reorder ${r.name}`}
-        className="label tabular flex h-12 w-8 cursor-grab touch-none items-center justify-center text-stone hover:text-bone disabled:cursor-default disabled:opacity-40"
+        className="label tabular flex h-12 w-8 cursor-grab touch-none items-center justify-center text-muted hover:text-text disabled:cursor-default disabled:opacity-40"
       >
         {String(r.number).padStart(2, "0")}
       </button>
-      <Link href={`/admin/properties/${r.id}/basics`} className="block aspect-[4/3] w-20 overflow-hidden bg-ink-soft md:w-28" tabIndex={-1} aria-hidden>
+      <Link href={`/admin/properties/${r.id}/basics`} className="block aspect-[4/3] w-20 overflow-hidden bg-base-raised md:w-28" tabIndex={-1} aria-hidden>
         {r.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -182,28 +182,28 @@ function Row({ row: r, draggable }: { row: PropertyRow; draggable: boolean }) {
             style={r.cover.blurDataUrl ? { backgroundImage: `url(${r.cover.blurDataUrl})`, backgroundSize: "cover" } : undefined}
           />
         ) : (
-          <span className="label flex h-full items-center justify-center text-[0.6rem] text-stone">No photo</span>
+          <span className="label flex h-full items-center justify-center text-[0.6rem] text-muted">No photo</span>
         )}
       </Link>
       <div className="flex min-w-0 flex-col gap-2">
-        <Link href={`/admin/properties/${r.id}/basics`} className="display truncate text-2xl hover:text-brass md:text-3xl">
+        <Link href={`/admin/properties/${r.id}/basics`} className="display truncate text-2xl hover:text-accent md:text-3xl">
           {r.name}
         </Link>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-stone">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-muted">
           <StatusBadge status={r.status} />
           <span>{UNIT_TYPE_LABEL[r.type]}</span>
           <span className="tabular">
             {r.photoCount} photo{r.photoCount === 1 ? "" : "s"}
             {r.processing ? ` · ${r.processing} processing` : ""}
           </span>
-          {r.hasDraft ? <span className="label text-brass">Unpublished changes</span> : null}
-          {r.needsInfo ? <span className="label text-brass">Needs info · {r.needsInfo}</span> : null}
+          {r.hasDraft ? <span className="label text-accent">Unpublished changes</span> : null}
+          {r.needsInfo ? <span className="label text-accent">Needs info · {r.needsInfo}</span> : null}
         </div>
       </div>
-      <p className="col-span-3 mt-2 text-small text-stone md:col-span-1 md:mt-0 md:text-right">
+      <p className="col-span-3 mt-2 text-small text-muted md:col-span-1 md:mt-0 md:text-right">
         {r.nextBooking ? (
           <>
-            Next stay <span className="tabular text-bone">{fmt(r.nextBooking.checkIn)} → {fmt(r.nextBooking.checkOut)}</span>
+            Next stay <span className="tabular text-text">{fmt(r.nextBooking.checkIn)} → {fmt(r.nextBooking.checkOut)}</span>
           </>
         ) : (
           "No upcoming stays"

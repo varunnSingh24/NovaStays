@@ -27,14 +27,14 @@ export function Countdown({ until }: { until: string }) {
     return () => clearInterval(id);
   }, [until, router]);
 
-  if (secs === null) return <p className="label tabular text-stone">Held for 15 minutes</p>;
+  if (secs === null) return <p className="label tabular text-muted">Held for 15 minutes</p>;
   const mm = String(Math.floor(secs / 60)).padStart(2, "0");
   const ss = String(secs % 60).padStart(2, "0");
   const minutes = Math.ceil(secs / 60);
   return (
     <p className="flex items-baseline justify-between gap-4">
-      <span className="label text-stone">Dates held for</span>
-      <span aria-hidden className={`display text-3xl tabular ${secs < 120 ? "text-brass" : "text-bone"}`}>
+      <span className="label text-muted">Dates held for</span>
+      <span aria-hidden className={`display text-3xl tabular ${secs < 120 ? "text-accent" : "text-text"}`}>
         {mm}:{ss}
       </span>
       <span className="sr-only" aria-live="polite">

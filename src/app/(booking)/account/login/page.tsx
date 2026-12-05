@@ -14,7 +14,7 @@ export default function GuestLoginPage() {
           <Wordmark size="sm" />
         </Link>
         <h1 className="display mt-16 text-display-md">Your stays</h1>
-        <p className="prose-body mt-6 text-stone">Sign in with a one-time code. No password to remember.</p>
+        <p className="prose-body mt-6 text-muted">Sign in with a one-time code. No password to remember.</p>
       </div>
       <div className="col-span-12 md:col-span-4 md:col-start-8 md:self-end">
         <Suspense>

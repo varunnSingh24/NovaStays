@@ -190,10 +190,10 @@ export function PhotoManager({
           setDragOver(false);
           if (e.dataTransfer.files.length) void add([...e.dataTransfer.files]);
         }}
-        className={cx("flex flex-col items-center gap-3 border border-dashed px-6 py-10 text-center transition-colors", dragOver ? "border-brass bg-brass/5" : "border-bone/25")}
+        className={cx("flex flex-col items-center gap-3 border border-dashed px-6 py-10 text-center transition-colors", dragOver ? "border-accent bg-accent/5" : "border-text/25")}
       >
         <p className="display text-3xl">Drop photos here</p>
-        <p className="max-w-md text-small text-stone">
+        <p className="max-w-md text-small text-muted">
           JPG, PNG, HEIC (iPhone) or WebP, at least 1600px on the long side, up to 50 MB each. Uploads resume if your connection drops.
         </p>
         <Button variant="line" onClick={() => fileInput.current?.click()}>
@@ -215,23 +215,23 @@ export function PhotoManager({
       {queue.length ? (
         <section aria-label="Upload progress" className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <p className="label text-stone">Uploads</p>
-            <button className="label text-stone hover:text-bone" onClick={clearFinished}>
+            <p className="label text-muted">Uploads</p>
+            <button className="label text-muted hover:text-text" onClick={clearFinished}>
               Clear finished
             </button>
           </div>
-          <ul className="flex flex-col divide-y divide-ink-line border-y border-ink-line">
+          <ul className="flex flex-col divide-y divide-base-line border-y border-base-line">
             {queue.map((q) => (
               <li key={q.key} className="flex flex-col gap-2 py-3">
                 <div className="flex items-center justify-between gap-4 text-small">
-                  <span className="truncate text-bone">{q.name}</span>
-                  <span className={cx("label tabular shrink-0", q.state === "error" ? "text-danger" : "text-stone")}>
+                  <span className="truncate text-text">{q.name}</span>
+                  <span className={cx("label tabular shrink-0", q.state === "error" ? "text-danger" : "text-muted")}>
                     {q.state === "checking" ? "Checking" : q.state === "uploading" ? `${Math.round(q.progress * 100)}%` : q.state === "done" ? "Uploaded" : "Failed"}
                   </span>
                 </div>
                 {q.state === "uploading" ? (
-                  <div className="h-px w-full bg-ink-line" role="progressbar" aria-label={`Uploading ${q.name}`} aria-valuenow={Math.round(q.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-                    <div className="h-px bg-brass transition-[width]" style={{ width: `${q.progress * 100}%` }} />
+                  <div className="h-px w-full bg-base-line" role="progressbar" aria-label={`Uploading ${q.name}`} aria-valuenow={Math.round(q.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="h-px bg-accent transition-[width]" style={{ width: `${q.progress * 100}%` }} />
                   </div>
                 ) : null}
                 {q.error ? <p className="text-small text-danger">{q.error}</p> : null}
@@ -243,14 +243,14 @@ export function PhotoManager({
 
       {!brand ? (
         <section aria-labelledby="health" className="flex flex-col gap-3">
-          <h2 id="health" className="label text-stone">Photo checklist</h2>
+          <h2 id="health" className="label text-muted">Photo checklist</h2>
           <ul className="grid grid-cols-1 gap-x-10 gap-y-2 md:grid-cols-2">
             {health.map((h) => (
               <li key={h.key} className="flex gap-3 text-small">
-                <span aria-hidden className={h.ok ? "text-ok" : "text-brass"}>{h.ok ? "●" : "○"}</span>
+                <span aria-hidden className={h.ok ? "text-ok" : "text-accent"}>{h.ok ? "●" : "○"}</span>
                 <span>
-                  <span className={h.ok ? "text-stone" : "text-bone"}>{h.label}</span>
-                  {h.detail && !h.ok ? <span className="block text-stone">{h.detail}</span> : null}
+                  <span className={h.ok ? "text-muted" : "text-text"}>{h.label}</span>
+                  {h.detail && !h.ok ? <span className="block text-muted">{h.detail}</span> : null}
                 </span>
                 <span className="sr-only">{h.ok ? "done" : "to do"}</span>
               </li>
@@ -260,8 +260,8 @@ export function PhotoManager({
       ) : null}
 
       {selected.size ? (
-        <div className="sticky top-14 z-20 flex flex-wrap items-center gap-x-6 gap-y-3 border border-brass/50 bg-ink-soft px-5 py-3">
-          <span className="label tabular text-bone">{selected.size} selected</span>
+        <div className="sticky top-14 z-20 flex flex-wrap items-center gap-x-6 gap-y-3 border border-accent/50 bg-base-raised px-5 py-3">
+          <span className="label tabular text-text">{selected.size} selected</span>
           {!brand ? (
             <Select label="Move to category" className="w-44" value="" options={[{ value: "", label: "Choose…" }, ...cats.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))]}
               onChange={(e) => e.target.value && bulk({ category: e.target.value as Category }, `Moved to ${CATEGORY_LABEL[e.target.value as Category]}`)} />
@@ -329,17 +329,17 @@ function Group({ category, ids, brand, children }: { category: Category; ids: st
   return (
     <section aria-labelledby={`g-${category}`} className="flex flex-col gap-4">
       {!brand ? (
-        <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-line pb-2">
+        <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-base-line pb-2">
           <h2 id={`g-${category}`} className="display text-3xl">
-            {CATEGORY_LABEL[category]} <span className="label tabular align-middle text-stone">{ids.length}</span>
+            {CATEGORY_LABEL[category]} <span className="label tabular align-middle text-muted">{ids.length}</span>
           </h2>
-          <p className="text-small text-stone">{CATEGORY_HINT[category]}</p>
+          <p className="text-small text-muted">{CATEGORY_HINT[category]}</p>
         </header>
       ) : null}
       <SortableContext items={ids} strategy={rectSortingStrategy}>
-        <ul ref={setNodeRef} className={cx("grid min-h-28 grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5", isOver && "outline outline-1 outline-brass/50")}>
+        <ul ref={setNodeRef} className={cx("grid min-h-28 grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5", isOver && "outline outline-1 outline-accent/50")}>
           {children}
-          {ids.length === 0 ? <li className="col-span-full flex items-center text-small text-stone/70">Drag photos here</li> : null}
+          {ids.length === 0 ? <li className="col-span-full flex items-center text-small text-muted/70">Drag photos here</li> : null}
         </ul>
       </SortableContext>
     </section>
@@ -348,7 +348,7 @@ function Group({ category, ids, brand, children }: { category: Category; ids: st
 
 function Thumb({ photo: p, lifted }: { photo: Photo; lifted?: boolean }) {
   return (
-    <div className={cx("relative aspect-[4/3] overflow-hidden bg-ink-soft", lifted && "shadow-[0_24px_60px_-20px_rgba(0,0,0,.9)] ring-1 ring-brass")}
+    <div className={cx("relative aspect-[4/3] overflow-hidden bg-base-raised", lifted && "shadow-[0_24px_60px_-20px_color-mix(in_oklab,var(--uns-text)_40%,transparent)] ring-1 ring-accent")}
       style={{ backgroundColor: p.dominantColor ?? undefined }}>
       {p.status === "READY" ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -365,7 +365,7 @@ function Tile({ photo: p, selected, onSelect, onOpen, onRetry }: { photo: Photo;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: p.id });
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={cx("group relative flex flex-col gap-1.5", isDragging && "opacity-30")}>
-      <div {...attributes} {...listeners} className={cx("relative cursor-grab touch-manipulation", selected && "ring-2 ring-brass")}
+      <div {...attributes} {...listeners} className={cx("relative cursor-grab touch-manipulation", selected && "ring-2 ring-accent")}
         aria-label={`${p.originalName}. Drag to reorder, or press Enter to edit.`}
         onKeyDown={(e) => {
           if (e.key === "Enter") onOpen();
@@ -375,22 +375,22 @@ function Tile({ photo: p, selected, onSelect, onOpen, onRetry }: { photo: Photo;
       >
         <Thumb photo={p} />
         {p.status === "FAILED" ? (
-          <div className="absolute inset-0 flex flex-col items-start justify-end gap-2 bg-ink/85 p-3">
+          <div className="absolute inset-0 flex flex-col items-start justify-end gap-2 bg-base/85 p-3">
             <p className="line-clamp-3 text-[0.7rem] leading-snug text-danger">{p.error ?? "Processing failed"}</p>
-            <button className="label text-bone underline-offset-4 hover:underline" onClick={(e) => { e.stopPropagation(); onRetry(); }}>
+            <button className="label text-text underline-offset-4 hover:underline" onClick={(e) => { e.stopPropagation(); onRetry(); }}>
               Retry
             </button>
           </div>
         ) : null}
-        {p.isCover ? <span className="label absolute top-2 left-2 bg-ink/80 px-1.5 py-0.5 text-[0.6rem] text-brass">Cover</span> : null}
-        {p.timeOfDay ? <span className="label absolute right-2 bottom-2 bg-ink/80 px-1.5 py-0.5 text-[0.6rem] text-bone">{TIME_LABEL[p.timeOfDay]}</span> : null}
+        {p.isCover ? <span className="label absolute top-2 left-2 bg-base/80 px-1.5 py-0.5 text-[0.6rem] text-accent">Cover</span> : null}
+        {p.timeOfDay ? <span className="label absolute right-2 bottom-2 bg-base/80 px-1.5 py-0.5 text-[0.6rem] text-text">{TIME_LABEL[p.timeOfDay]}</span> : null}
       </div>
-      <label className="absolute top-2 right-2 flex size-7 items-center justify-center bg-ink/70 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:has-checked:opacity-100" onClick={(e) => e.stopPropagation()}>
-        <input type="checkbox" checked={selected} onChange={(e) => onSelect(e.target.checked)} aria-label={`Select ${p.originalName}`} className="accent-[var(--color-brass)]" />
+      <label className="absolute top-2 right-2 flex size-7 items-center justify-center bg-base/70 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:has-checked:opacity-100" onClick={(e) => e.stopPropagation()}>
+        <input type="checkbox" checked={selected} onChange={(e) => onSelect(e.target.checked)} aria-label={`Select ${p.originalName}`} className="accent-[var(--uns-accent)]" />
       </label>
-      <p className="truncate text-[0.7rem] text-stone">
+      <p className="truncate text-[0.7rem] text-muted">
         {p.roomLabel ?? (p.status === "READY" ? p.originalName : p.status === "FAILED" ? "Failed" : "Processing…")}
-        {p.status === "READY" && !p.altText ? <span className="ml-2 text-brass">· no alt text</span> : null}
+        {p.status === "READY" && !p.altText ? <span className="ml-2 text-accent">· no alt text</span> : null}
       </p>
     </li>
   );
@@ -413,20 +413,20 @@ function ReplacementDialog({
   const byId = new Map(photos.map((p) => [p.id, p]));
   return (
     <Dialog open onClose={onCancel} title="Choose a replacement first">
-      <p className="text-stone">
+      <p className="text-muted">
         {ask.needs.length === 1 ? "This photo is" : "These photos are"} in use. Pick what takes {ask.needs.length === 1 ? "its" : "their"} place, then delete.
       </p>
       {ask.needs.map((n) => (
-        <div key={n.photoId} className="flex flex-col gap-3 border-t border-ink-line pt-4">
-          <p className="text-small text-bone">{byId.get(n.photoId)?.originalName}</p>
-          <p className="text-small text-stone">{n.usages.map((u) => u.label).join(" · ")}</p>
+        <div key={n.photoId} className="flex flex-col gap-3 border-t border-base-line pt-4">
+          <p className="text-small text-text">{byId.get(n.photoId)?.originalName}</p>
+          <p className="text-small text-muted">{n.usages.map((u) => u.label).join(" · ")}</p>
           {candidates.length === 0 ? (
             <p className="text-small text-danger">Upload another photo first. There&apos;s nothing to replace it with.</p>
           ) : (
             <div className="grid grid-cols-4 gap-2">
               {candidates.slice(0, 16).map((c) => (
                 <button key={c.id} type="button" aria-pressed={map[n.photoId] === c.id} onClick={() => setMap((m) => ({ ...m, [n.photoId]: c.id }))}
-                  className={cx("aspect-[4/3] overflow-hidden border-2", map[n.photoId] === c.id ? "border-brass" : "border-transparent")}>
+                  className={cx("aspect-[4/3] overflow-hidden border-2", map[n.photoId] === c.id ? "border-accent" : "border-transparent")}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={photoSrc(c, 480)} alt={c.altText ?? c.originalName} className="h-full w-full object-cover" />
                 </button>

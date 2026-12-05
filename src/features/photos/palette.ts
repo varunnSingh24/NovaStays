@@ -4,6 +4,8 @@
  * much of the image each covers. Used to tint section backgrounds.
  */
 
+import { theme } from "@/styles/theme.generated";
+
 type Px = [number, number, number];
 
 function toHex([r, g, b]: Px) {
@@ -35,7 +37,7 @@ export function extractPalette(pixels: Uint8Array, channels: 3 | 4, count = 5): 
     if (channels === 4 && pixels[i + 3] < 128) continue; // skip transparent
     px.push([pixels[i], pixels[i + 1], pixels[i + 2]]);
   }
-  if (px.length === 0) return { dominant: "#0e0d0b", palette: ["#0e0d0b"] };
+  if (px.length === 0) return { dominant: theme.colours.base, palette: [theme.colours.base] };
 
   let boxes: Px[][] = [px];
   while (boxes.length < count) {

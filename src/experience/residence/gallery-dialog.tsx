@@ -164,7 +164,7 @@ export default function Gallery({ photos, start, onClose }: { photos: GalleryPho
       onClose={onClose}
       onKeyDown={onKey}
       aria-label="Photo gallery"
-      className="m-0 h-dvh max-h-none w-screen max-w-none bg-ink p-0 text-bone backdrop:bg-ink"
+      className="m-0 h-dvh max-h-none w-screen max-w-none bg-base p-0 text-text backdrop:bg-base"
       data-lenis-prevent
     >
       <div className="flex h-full flex-col">
@@ -172,8 +172,8 @@ export default function Gallery({ photos, start, onClose }: { photos: GalleryPho
           <p className="label tabular" aria-hidden>
             {pad(index + 1)} / {pad(n)}
           </p>
-          <p className="label truncate text-stone">{p.roomLabel ?? ""}</p>
-          <button type="button" autoFocus onClick={() => dialog.current?.close()} className="label px-2 py-2 hover:text-brass">
+          <p className="label truncate text-muted">{p.roomLabel ?? ""}</p>
+          <button type="button" autoFocus onClick={() => dialog.current?.close()} className="label px-2 py-2 hover:text-accent">
             Close
           </button>
         </header>
@@ -212,17 +212,17 @@ export default function Gallery({ photos, start, onClose }: { photos: GalleryPho
           </ol>
 
           <button type="button" aria-label="Previous photo" disabled={index === 0} onClick={() => go(index - 1)}
-            className="absolute top-1/2 left-2 hidden size-12 -translate-y-1/2 items-center justify-center text-bone/70 hover:text-bone disabled:opacity-0 md:flex">
+            className="absolute top-1/2 left-2 hidden size-12 -translate-y-1/2 items-center justify-center text-text/70 hover:text-text disabled:opacity-0 md:flex">
             ←
           </button>
           <button type="button" aria-label="Next photo" disabled={index === n - 1} onClick={() => go(index + 1)}
-            className="absolute top-1/2 right-2 hidden size-12 -translate-y-1/2 items-center justify-center text-bone/70 hover:text-bone disabled:opacity-0 md:flex">
+            className="absolute top-1/2 right-2 hidden size-12 -translate-y-1/2 items-center justify-center text-text/70 hover:text-text disabled:opacity-0 md:flex">
             →
           </button>
         </div>
 
         <footer className="flex flex-col gap-3 px-[var(--spacing-margin)] pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          {p.caption ? <p className="text-small text-stone">{p.caption}</p> : null}
+          {p.caption ? <p className="text-small text-muted">{p.caption}</p> : null}
           <ol ref={thumbs} className="flex gap-2 overflow-x-auto pb-1" aria-label="All photos">
             {photos.map((ph, i) => (
               <li key={ph.id} className="shrink-0">
@@ -232,7 +232,7 @@ export default function Gallery({ photos, start, onClose }: { photos: GalleryPho
                   aria-label={`Photo ${i + 1}${ph.roomLabel ? `, ${ph.roomLabel}` : ""}`}
                   aria-current={i === index ? "true" : undefined}
                   onClick={() => go(i)}
-                  className={cx("block h-14 w-20 overflow-hidden outline-offset-2 transition-opacity", i === index ? "opacity-100 outline outline-1 outline-brass" : "opacity-45 hover:opacity-80")}
+                  className={cx("block h-14 w-20 overflow-hidden outline-offset-2 transition-opacity", i === index ? "opacity-100 outline outline-1 outline-accent" : "opacity-45 hover:opacity-80")}
                 >
                   <NovaImage photo={ph} sizes="80px" className="h-full w-full" />
                 </button>

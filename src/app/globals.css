@@ -1,5 +1,13 @@
 @import "tailwindcss";
+/* The one source of fonts and colours. */
+@import "../styles/urban-nova-theme.css";
 @import "../styles/tokens.css";
+
+/* The page colour (--uns-base, via --section-tint) is painted on <html> so the
+   homepage's WebGL layer can sit behind the content; body stays see-through. */
+body {
+  background: transparent;
+}
 
 /* Tier variants (set on <html data-tier> by the boot script, refined by React).
    No data-tier (no JavaScript) behaves as static. */
@@ -15,13 +23,13 @@
   html {
     background: var(--section-tint);
     transition: background-color 1.2s var(--ease-quiet);
-    color: var(--color-bone);
+    color: var(--uns-text);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
   body {
     min-height: 100dvh;
-    font-family: var(--font-sans);
+    font-family: var(--uns-font-body);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     font-feature-settings: "ss01", "cv11";
@@ -29,11 +37,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
   ::selection {
-    background: var(--color-brass);
-    color: var(--color-ink);
+    background: var(--uns-accent);
+    color: var(--uns-base-raised);
   }
   :focus-visible {
-    outline: 1px solid var(--color-brass);
+    outline: 1px solid var(--uns-accent);
     outline-offset: 3px;
     border-radius: 1px;
   }
@@ -45,14 +53,15 @@
 
 /* ── Typography helpers ───────────────────────────────────────────────────── */
 @utility display {
-  font-family: var(--font-display);
+  font-family: var(--uns-font-display);
+  font-style: normal; /* upright only */
   font-weight: 400;
   font-kerning: normal;
   font-optical-sizing: auto;
   text-wrap: balance;
 }
 @utility label {
-  font-family: var(--font-sans);
+  font-family: var(--uns-font-label);
   font-size: var(--text-label);
   line-height: var(--text-label--line-height);
   letter-spacing: var(--text-label--letter-spacing);
@@ -77,7 +86,7 @@
 @utility hairline {
   height: 1px;
   border: 0;
-  background: var(--color-ink-line);
+  background: var(--uns-base-line);
 }
 
 /* ── Film grain (CSS layer for every page; WebGL takes over on the homepage) ─ */
@@ -114,7 +123,7 @@
 
 /* ── Processing shimmer (admin photo tiles) ───────────────────────────────── */
 .shimmer {
-  background: linear-gradient(100deg, var(--color-ink-soft) 30%, var(--color-ink-line) 50%, var(--color-ink-soft) 70%);
+  background: linear-gradient(100deg, var(--uns-base-raised) 30%, var(--uns-base-line) 50%, var(--uns-base-raised) 70%);
   background-size: 300% 100%;
   animation: shimmer 1.6s var(--ease-quiet) infinite;
 }
@@ -180,13 +189,13 @@ html[data-tier="static"]::view-transition-new(*) { animation: none !important; }
 
 /* Admin calendar: blocked nights. */
 .hatch {
-  background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--color-stone) 45%, transparent) 0 2px, transparent 2px 7px);
+  background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--uns-muted) 45%, transparent) 0 2px, transparent 2px 7px);
 }
 
 /*
- * The doorway before there's a photo: late light falling into a room.
- * A warm wash from above, a soft shaft of light drifting slowly across,
- * and a floor glow. Moves only in the motion tiers and never with
+ * The doorway before there's a photo: morning mist in the hills. A soft sage
+ * wash, brighter at the top, a band of mist drifting slowly across, and a
+ * gentle glow that breathes. Moves only in the motion tiers and never with
  * "reduce motion" (still tier).
  */
 .door-light {
@@ -194,23 +203,23 @@ html[data-tier="static"]::view-transition-new(*) { animation: none !important; }
   inset: 0;
   overflow: hidden;
   background:
-    radial-gradient(120% 70% at 50% -10%, color-mix(in oklab, var(--color-brass) 55%, transparent) 0%, transparent 62%),
-    radial-gradient(90% 40% at 50% 108%, color-mix(in oklab, var(--color-brass) 28%, transparent) 0%, transparent 70%),
-    linear-gradient(180deg, #2b241b 0%, #18140f 48%, #0f0d0b 100%);
+    radial-gradient(120% 60% at 50% -5%, var(--uns-base-raised) 0%, transparent 65%),
+    radial-gradient(90% 45% at 50% 110%, color-mix(in oklab, var(--uns-accent) 22%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--uns-base-raised) 0%, color-mix(in oklab, var(--uns-accent) 10%, var(--uns-base-line)) 55%, color-mix(in oklab, var(--uns-accent) 26%, var(--uns-base-line)) 100%);
 }
 .door-light::before {
   content: "";
   position: absolute;
   inset: -20% -40%;
-  background: linear-gradient(105deg, transparent 38%, color-mix(in oklab, var(--color-bone) 16%, transparent) 47%, color-mix(in oklab, var(--color-bone) 6%, transparent) 55%, transparent 64%);
-  filter: blur(18px);
+  background: linear-gradient(170deg, transparent 30%, color-mix(in oklab, var(--uns-base-raised) 85%, transparent) 46%, color-mix(in oklab, var(--uns-base-raised) 40%, transparent) 56%, transparent 70%);
+  filter: blur(22px);
   transform: translateX(-6%);
 }
 .door-light::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(60% 45% at 50% 30%, color-mix(in oklab, var(--color-bone) 10%, transparent), transparent 70%);
+  background: radial-gradient(60% 40% at 50% 35%, color-mix(in oklab, var(--uns-base-raised) 70%, transparent), transparent 70%);
 }
 [data-tier="full"] .door-light::before,
 [data-tier="lite"] .door-light::before {
@@ -233,7 +242,7 @@ html[data-tier="static"]::view-transition-new(*) { animation: none !important; }
   .door-light::after { animation: none !important; }
 }
 
-/* Soft brass glow behind sections that have no photo of their own. */
-.glow-brass {
-  background: radial-gradient(60% 42% at 30% 56%, color-mix(in oklab, var(--color-brass) 11%, transparent), transparent);
+/* Soft accent glow behind sections that have no photo of their own. */
+.glow-accent {
+  background: radial-gradient(60% 42% at 30% 56%, color-mix(in oklab, var(--uns-accent) 8%, transparent), transparent);
 }

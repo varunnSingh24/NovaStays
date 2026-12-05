@@ -35,9 +35,9 @@ export default async function AccountPage() {
         {none ? (
           <>
             <Hairline />
-            <p className="text-stone">
-              Signed in as <span className="text-bone">{guest.email ?? guest.phone}</span>. When you book, your stays, invoices and cancellations are here.{" "}
-              <Link href="/stay" className="text-bone underline decoration-brass underline-offset-4">
+            <p className="text-muted">
+              Signed in as <span className="text-text">{guest.email ?? guest.phone}</span>. When you book, your stays, invoices and cancellations are here.{" "}
+              <Link href="/stay" className="text-text underline decoration-accent underline-offset-4">
                 See the residences
               </Link>
               .
@@ -48,11 +48,11 @@ export default async function AccountPage() {
             {upcoming.length ? <List items={upcoming} /> : null}
             {past.length ? (
               <>
-                <h2 className="label mt-8 text-stone">{upcoming.length ? "Earlier" : "Past and cancelled"}</h2>
+                <h2 className="label mt-8 text-muted">{upcoming.length ? "Earlier" : "Past and cancelled"}</h2>
                 <List items={past} />
               </>
             ) : null}
-            <p className="text-small text-stone">Signed in as {guest.email ?? guest.phone}.</p>
+            <p className="text-small text-muted">Signed in as {guest.email ?? guest.phone}.</p>
           </>
         )}
       </section>
@@ -62,19 +62,19 @@ export default async function AccountPage() {
 
 function List({ items }: { items: MyBooking[] }) {
   return (
-    <ul className="flex flex-col divide-y divide-ink-line border-y border-ink-line">
+    <ul className="flex flex-col divide-y divide-base-line border-y border-base-line">
       {items.map((b) => (
         <li key={b.code}>
           <Link href={b.status === "HELD" ? `/checkout/${b.code}` : `/account/bookings/${b.code}`} className="group grid grid-cols-[96px_1fr] items-center gap-6 py-5 sm:grid-cols-[144px_1fr_auto]">
-            <div className="aspect-[4/3] overflow-hidden bg-ink-soft" style={{ backgroundColor: b.unit.cover?.dominantColor ?? undefined }}>
+            <div className="aspect-[4/3] overflow-hidden bg-base-raised" style={{ backgroundColor: b.unit.cover?.dominantColor ?? undefined }}>
               {b.unit.cover ? <NovaImage photo={b.unit.cover} sizes="144px" className="h-full w-full" /> : null}
             </div>
             <div className="flex flex-col gap-1">
-              <p className="display text-2xl group-hover:text-brass">{b.unit.name}</p>
-              <p className="text-stone">
+              <p className="display text-2xl group-hover:text-accent">{b.unit.name}</p>
+              <p className="text-muted">
                 {formatDate(b.checkIn, "long")} → {formatDate(b.checkOut, "long")} · {b.guests} guest{b.guests === 1 ? "" : "s"}
               </p>
-              <p className="label tabular text-stone">
+              <p className="label tabular text-muted">
                 {b.code} · {statusLabel(b.status)}
               </p>
             </div>

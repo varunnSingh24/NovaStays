@@ -6,13 +6,19 @@ import type { Homepage } from "@/features/homepage/data";
 import { NovaImage } from "@/ui/nova-image";
 import { SectionLabel } from "@/ui/primitives";
 import { useWebGLScene } from "../canvas/registry";
-import { useChapterMotion } from "../core/use-motion";
+import { theme } from "@/styles/theme.generated";
+import { mix, useChapterMotion } from "../core/use-motion";
 
 type Moment = Homepage["day"]["moments"][number];
 
 const NAME = { DAWN: "Dawn", NOON: "Noon", GOLDEN: "Golden hour", NIGHT: "Night" } as const;
-/** Colour grade per moment: an overlay in soft-light, so the photo stays the photo. */
-const GRADE = { DAWN: "#9fb6d1", NOON: "#f1ead9", GOLDEN: "#e39a4a", NIGHT: "#1b2a4a" } as const;
+/**
+ * Colour grade per moment: an overlay in soft-light, so the photo stays the photo.
+ * Drawn from the theme: misty sage at dawn, clear light at noon, a warm earth
+ * tone at golden hour, deep forest at night.
+ */
+const c = theme.colours;
+const GRADE = { DAWN: c.textLine, NOON: c.baseRaised, GOLDEN: mix(c.danger, c.baseRaised, 0.35), NIGHT: c.text } as const;
 
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 
@@ -27,7 +33,7 @@ function Clock({ time }: { time: string }) {
       ))}
       <line data-hour x1="0" y1="4" x2="0" y2="-24" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" style={{ transform: `rotate(${(m / 720) * 360}deg)` }} />
       <line data-minute x1="0" y1="6" x2="0" y2="-36" stroke="currentColor" strokeWidth="0.75" strokeLinecap="round" style={{ transform: `rotate(${(m % 60) * 6}deg)` }} />
-      <circle r="1.6" fill="var(--color-brass)" />
+      <circle r="1.6" fill="var(--uns-accent)" />
     </svg>
   );
 }
@@ -110,22 +116,22 @@ export function Day({ index, title, moments }: { index: number; title: string; m
           ))}
         </div>
         <div data-grade aria-hidden className="pointer-events-none absolute inset-0 opacity-45 mix-blend-soft-light still:hidden [[data-webgl=on]_&]:hidden" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-ink/40 still:hidden" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-base/75 via-base/10 to-base/40 still:hidden" />
 
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between py-[var(--spacing-margin)] still:hidden">
           <div className="grid-12 items-start gap-y-4">
             <SectionLabel index={index} className="col-span-8">
               <span id="day-title">{title}</span>
             </SectionLabel>
-            <div className="col-span-4 flex justify-end text-bone">
+            <div className="col-span-4 flex justify-end text-text">
               <Clock time={moments[0].time} />
             </div>
           </div>
           <div className="grid-12">
             <div className="relative col-span-12 h-[2.6em] overflow-hidden text-display-md md:col-span-9">
               {moments.map((m) => (
-                <p key={m.slot} data-moment className="display absolute inset-x-0 bottom-0 text-bone">
-                  <span className="label mr-4 align-middle text-bone/70 tabular">{m.time}</span>
+                <p key={m.slot} data-moment className="display absolute inset-x-0 bottom-0 text-text">
+                  <span className="label mr-4 align-middle text-text/70 tabular">{m.time}</span>
                   {m.line ?? NAME[m.slot]}
                 </p>
               ))}
@@ -140,7 +146,7 @@ export function Day({ index, title, moments }: { index: number; title: string; m
           </li>
           {moments.map((m) => (
             <li key={m.slot} className="display col-span-12 text-2xl md:col-span-6">
-              <span className="label mr-3 text-stone tabular">{m.time}</span>
+              <span className="label mr-3 text-muted tabular">{m.time}</span>
               {m.line ?? NAME[m.slot]}
             </li>
           ))}

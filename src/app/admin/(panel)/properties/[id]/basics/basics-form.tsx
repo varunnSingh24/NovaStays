@@ -34,15 +34,15 @@ export function BasicsForm({
   return (
     <form className="grid max-w-5xl grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
       <div className="flex items-center justify-between md:col-span-2">
-        <p className="text-small text-stone">Edits save as a draft automatically. Nothing changes on the site until you publish.</p>
+        <p className="text-small text-muted">Edits save as a draft automatically. Nothing changes on the site until you publish.</p>
         <SaveState state={state} />
       </div>
 
       {unconfirmed.length ? (
-        <div className="flex flex-col gap-4 border-l border-brass pl-5 md:col-span-2">
-          <p className="text-stone">
+        <div className="flex flex-col gap-4 border-l border-accent pl-5 md:col-span-2">
+          <p className="text-muted">
             These are placeholder values from setup:{" "}
-            <span className="text-bone">
+            <span className="text-text">
               {unconfirmed.map(([k, label]) => `${label} ${k === "type" ? UNIT_TYPE_LABEL[v.type] : v[k]}`).join(" · ")}
             </span>
             . Edit any that are wrong below, or confirm them as they are.
@@ -107,7 +107,7 @@ export function BasicsForm({
       </div>
 
       <fieldset className="flex flex-col gap-5 md:col-span-2">
-        <legend className="label mb-2 text-stone">Detail facts · shown in “The Details” with a count-up</legend>
+        <legend className="label mb-2 text-muted">Detail facts · shown in “The Details” with a count-up</legend>
         {v.specs.map((s, i) => (
           <div key={i} className="grid grid-cols-[1fr_7rem_5rem_auto] items-end gap-4">
             <TextInput label="Label" id={`spec-l-${i}`} value={s.label} placeholder="Thread count" error={errors[`specs.${i}.label`]}
