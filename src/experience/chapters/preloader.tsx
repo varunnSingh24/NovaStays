@@ -3,7 +3,12 @@
 import { useEffect, useRef } from "react";
 import type { HomePhoto } from "@/features/homepage/data";
 import { photoSrc } from "@/features/photos/keys";
-import { withGsap } from "../core/gsap";
+import { loadGsap, withGsap } from "../core/gsap";
+
+// The intro runs on GSAP. On a first visit, start fetching it the moment this
+// module runs rather than after the page has hydrated: on a slow phone that
+// wait is most of the time the intro is on screen.
+if (typeof document !== "undefined" && document.documentElement.dataset.preloading) void loadGsap();
 
 const COLS = 4;
 const ROWS = 2;
@@ -16,7 +21,7 @@ const ROWS = 2;
  * The wordmark draws as a stroke; fragments of property photos fly in, tile into
  * the doorway, and cross-fade into slices of the real hero underneath. The
  * counter follows real loading (fonts, hero, fragments). Floor 1.0s, ceiling
- * 2.5s (1.2s on phones). A CSS failsafe removes it even if JavaScript fails.
+ * 2.5s (1.2s on phones), both counted from the start of the page load. A CSS failsafe removes it even if JavaScript fails.
  */
 export function Preloader({ hero, fragments }: { hero: HomePhoto | null; fragments: HomePhoto[] }) {
   const root = useRef<HTMLDivElement>(null);
@@ -30,7 +35,10 @@ export function Preloader({ hero, fragments }: { hero: HomePhoto | null; fragmen
     const phone = window.innerWidth < 768;
     const ceiling = phone ? 1200 : 2500;
     const floor = phone ? 600 : 1000;
-    const t0 = performance.now();
+    // Timed from when the page started loading (performance.now() counts from
+    // navigation), not from when this code arrived: on a slow phone GSAP can land
+    // late, and the intro must not add its full length on top of that wait.
+    const left = (ms: number) => Math.max(0, ms - performance.now());
     const unlock = () => (document.body.style.overflow = "");
     document.body.style.overflow = "hidden";
 
@@ -92,7 +100,7 @@ export function Preloader({ hero, fragments }: { hero: HomePhoto | null; fragmen
     const progress = { shown: 0 };
     waits.forEach((w) => w.then(() => done++));
     const tick = () => {
-      const elapsed = performance.now() - t0;
+      const elapsed = performance.now();
       const real = done / waits.length;
       const target = Math.min(1, Math.max(real * Math.min(1, elapsed / floor), elapsed / ceiling));
       progress.shown += (target - progress.shown) * 0.12;
@@ -115,6 +123,8 @@ export function Preloader({ hero, fragments }: { hero: HomePhoto | null; fragmen
       finished = true;
       gsap.ticker.remove(tick);
       if (count.current) count.current.textContent = "100";
+      // Already past the ceiling (a slow connection): get out of the way twice as fast.
+      const late = performance.now() > ceiling;
       gsap.timeline({
         onComplete: () => {
           delete html.dataset.preloading;
@@ -128,13 +138,12 @@ export function Preloader({ hero, fragments }: { hero: HomePhoto | null; fragmen
         .to("[data-slice]", { autoAlpha: 1, duration: 0.45, stagger: 0.04, ease: "power2.out" })
         .to("[data-chrome]", { autoAlpha: 0, duration: 0.3 }, "<")
         .to("[data-veil]", { autoAlpha: 0, duration: 0.5 }, ">-0.1")
-        .to(tiles, { autoAlpha: 0, duration: 0.4 }, ">-0.05");
+        .to(tiles, { autoAlpha: 0, duration: 0.4 }, ">-0.05")
+        .timeScale(late ? 2 : 1);
     };
-    Promise.all(waits).then(() => {
-      const wait = Math.max(0, floor - (performance.now() - t0));
-      gsap.delayedCall(wait / 1000, finish);
-    });
-    gsap.delayedCall(ceiling / 1000, finish);
+    Promise.all(waits).then(() => gsap.delayedCall(left(floor) / 1000, finish));
+    // Never cut it shorter than a beat, so the wordmark doesn't just flash.
+    gsap.delayedCall(Math.max(250, left(ceiling)) / 1000, finish);
     return () => {
       gsap.ticker.remove(tick);
       tl.kill();

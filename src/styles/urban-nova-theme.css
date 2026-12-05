@@ -8,7 +8,15 @@
 
    Fonts are served from the site itself rather than Google Fonts: the
    site's security policy only allows its own fonts, and it keeps visitors'
-   IP addresses away from a third party. Same families, same weights. */
+   IP addresses away from a third party. Same families, same weights.
+
+   Each file is cut down to the characters the site uses (English and
+   accented Latin letters, ₹, punctuation, arrows), which roughly halves the
+   download on a phone. `unicode-range` says so, so any other character falls
+   back to the next font in the stack instead of a missing glyph. To recut
+   from the original files: pyftsubset (fonttools) with --unicodes set to the
+   range below and --layout-features='*', then varLib.instancer for the
+   weight range. */
 
 @font-face {
   font-family: "Instrument Serif";
@@ -16,6 +24,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-017F, U+0192, U+02C6-02DC, U+2000-206F, U+20AC, U+20B9, U+2122, U+2190-2199, U+2212, U+2248, U+2260, U+2264-2265, U+25A0-25FF, U+2713;
 }
 @font-face {
   font-family: "Geist";
@@ -23,6 +32,7 @@
   font-weight: 300 600;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-017F, U+0192, U+02C6-02DC, U+2000-206F, U+20AC, U+20B9, U+2122, U+2190-2199, U+2212, U+2248, U+2260, U+2264-2265, U+25A0-25FF, U+2713;
 }
 @font-face {
   font-family: "Geist Mono";
@@ -30,6 +40,7 @@
   font-weight: 400 500;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-017F, U+0192, U+02C6-02DC, U+2000-206F, U+20AC, U+20B9, U+2122, U+2190-2199, U+2212, U+2248, U+2260, U+2264-2265, U+25A0-25FF, U+2713;
 }
 
 :root {

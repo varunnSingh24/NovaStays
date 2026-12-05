@@ -74,7 +74,9 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
     setTier(next);
   }, []);
 
-  const smooth = current !== null && current !== "static" && !NATIVE_SCROLL.test(pathname);
+  // Lenis only smooths wheel scrolling (touch stays native: syncTouch is off), so a
+  // phone or tablet would download it and run its frame loop for nothing.
+  const smooth = current !== null && current !== "static" && !NATIVE_SCROLL.test(pathname) && hasWheel();
 
   useEffect(() => {
     if (!smooth) return;
@@ -121,6 +123,11 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => ({ tier: current, downgrade, lenis: smoothScroller, scrollTo }), [current, downgrade, smoothScroller, scrollTo]);
   return <Ctx value={value}>{children}</Ctx>;
+}
+
+/** A mouse or trackpad: the only input Lenis changes. */
+function hasWheel() {
+  return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 }
 
 /** True once we know the device and it allows motion. */

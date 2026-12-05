@@ -47,7 +47,7 @@ Items marked **⚑ decision** need your answer before the phase in brackets. Eve
 | Styling | Tailwind CSS | 4.x | Tokens in CSS `@theme`; fonts swappable through `--font-display` / `--font-ui` |
 | Fonts | Instrument Serif (display), Geist (UI) | `next/font` | Instrument Serif is OFL, regular + italic, which is all a display face needs |
 | Scroll | GSAP + ScrollTrigger, Lenis | gsap 3.15, lenis 1.3 | Lenis driven from GSAP's ticker; off on checkout, account and admin |
-| UI motion | Motion (formerly Framer Motion) | `motion` 14 | Dock morph, sheets, toasts, route curtain |
+| UI motion | GSAP for choreography; the browser's Web Animations API for the dock morph | — | `motion` was dropped in December: 48 kB for one component |
 | WebGL | three, @react-three/fiber, drei, custom GLSL | three r187, R3F 9, drei 10 | One `<Canvas>` + drei `<View>` per chapter, see the motion spec |
 | DB | Supabase Postgres + Prisma | Prisma 7 (`prisma-client` generator + `@prisma/adapter-pg`) | Transaction pooler for the app, direct connection for migrations |
 | Auth | Supabase Auth: email OTP, phone OTP via WhatsApp hook, TOTP MFA | `@supabase/ssr` | `aal2` required on every admin route |

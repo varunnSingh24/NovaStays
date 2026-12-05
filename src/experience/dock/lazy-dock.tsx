@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DOCK_HIDDEN } from "./routes";
 
-/** The dock (and its calendar and layout-animation library) is not needed for first paint. */
+/** The dock (and its calendar) is not needed for first paint. */
 const BookingDock = dynamic(() => import("./booking-dock").then((m) => m.BookingDock), { ssr: false, loading: () => null });
 
 /**

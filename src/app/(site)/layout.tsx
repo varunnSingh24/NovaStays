@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { getSiteInfo } from "@/features/site/data";
 import { ExperienceProvider } from "@/experience/core/experience";
-import { Cursor } from "@/experience/cursor/cursor";
+import { LazyCursor } from "@/experience/cursor/lazy-cursor";
 import { LazyBookingDock } from "@/experience/dock/lazy-dock";
 import { SiteHeader } from "@/experience/chapters/site-header";
 import { Curtain } from "@/experience/transitions/curtain";
@@ -19,7 +19,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <LazyBookingDock maxGuests={maxGuests} />
       <Curtain />
       <MorphOverlay />
-      <Cursor />
+      <LazyCursor />
     </ExperienceProvider>
   );
 }

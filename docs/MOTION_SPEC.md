@@ -17,7 +17,7 @@ The tier can step **down** at runtime if frame time misses budget (P90 > 22 ms o
 ### Scroll engine
 - Lenis has `autoRaf: false` and is driven from `gsap.ticker`. `lenis.on('scroll', ScrollTrigger.update)`. `gsap.ticker.lagSmoothing(0)`.
 - One `ScrollTrigger.refresh()` after fonts and hero image decode, and on resize (debounced).
-- Lenis is **off** on `/checkout`, `/confirmed`, `/account` and `/admin`, and in the static tier. Scrollable overlays (calendar, gallery, sheets) carry `data-lenis-prevent`.
+- Lenis is **off** on `/checkout`, `/confirmed`, `/account` and `/admin`, in the static tier, and on touch devices (it only smooths wheel scrolling, so phones never download it). Scrollable overlays (calendar, gallery, sheets) carry `data-lenis-prevent`.
 - Scrub smoothing: `scrub: 0.6` for imagery, `scrub: true` (exact) for anything that reads as a progress indicator, such as the clock or counters.
 
 ### Shared canvas
@@ -64,7 +64,7 @@ The static tier uses opacity 0 → 1 over 200 ms.
 | | |
 |---|---|
 | **Full** | 1. The wordmark SVG strokes draw on (`stroke-dashoffset`, 1.2 s). 2. In parallel, 8 fragments of real unit photos (480 px variants) fly in from scattered positions and rotations and snap into a 4×2 tiling of the hero's crop. 3. A counter runs 000 → 100 in tabular-figure grotesk, bottom-left. 4. At 100 the tiles fuse (the gaps close) and the overlay fades. |
-| **Progress source** | A real `Promise` set: fonts, the hero 1600 px decode, the 8 fragments. The counter is lerped so it never jumps backwards. Floor 1.0 s, ceiling 2.5 s: whatever hasn't loaded by then is skipped. |
+| **Progress source** | A real `Promise` set: fonts, the hero 1600 px decode, the 8 fragments. The counter is lerped so it never jumps backwards. Floor 1.0 s, ceiling 2.5 s (0.6 s and 1.2 s on phones), both counted from the start of the page load, not from when GSAP arrives: whatever hasn't loaded by then is skipped. GSAP starts downloading as soon as the homepage's code runs on a first visit, and if the ceiling has already passed when it arrives, the overlay leaves at double speed. |
 | **LCP** | The hero `<img fetchpriority="high">` is already painted *under* the overlay, so the preloader doesn't change LCP. |
 | **Lite** | Wordmark draw + counter only, ceiling 1.2 s. |
 | **Static / repeat visit** | Skipped (`sessionStorage['uns:preloaded']`). |

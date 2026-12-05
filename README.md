@@ -213,11 +213,12 @@ Three jobs, all requiring `CRON_SECRET`:
 | Bar | Result |
 |---|---|
 | Accessibility | axe-core (WCAG 2.1 A/AA) on every page type, phone and desktop, public and admin: **no serious or critical issues**. Lighthouse accessibility 100 on every page measured. |
-| Lighthouse (mobile, production build, local server) | Homepage performance 84–89, property page 81–86, checkout 96, availability 91; best practices 100; SEO 100 where pages are meant to be indexed |
-| LCP | Observed 0.11–0.18 s. Lighthouse's simulated slow-4G estimate is 2.7 s (checkout) to 3.6–3.8 s (homepage, property page), **above the 2.5 s target**. To be confirmed on Vercel with real photos and real-user data (Vercel Speed Insights). |
+| Lighthouse (mobile, production build, local server) | Homepage performance 90–91 (85–86 before the phone pass in December), property page 81–86, checkout 96, availability 91; best practices 100; SEO 100 where pages are meant to be indexed |
+| LCP | Observed 0.11–0.18 s. Lighthouse's simulated slow-4G estimate is 2.7 s (checkout), 3.4 s (homepage, was 3.8–3.9 s) and 3.6–3.8 s (property page), **above the 2.5 s target**. On the homepage most of that is the first-visit intro, which covers the hero for up to 1.2 s on phones; on a throttled phone (slow 4G, 4× slower CPU) the intro now lifts at about 3.6 s (was 4.8 s). To be confirmed on Vercel with real photos and real-user data (Vercel Speed Insights). |
 | CLS | 0 on every page measured (target < 0.05) |
 | Reduced motion | "Reduce motion" gets the complete page, still: no smooth scroll, pinning or preloader |
-| JavaScript at first load (compressed) | Homepage 169 kB (budget 170 ✓). Property page about 160 kB and checkout 139 kB (budgets 120 and 110 ✗: React 19 + Next.js alone are about 130 kB on every page). Motion code (GSAP, three.js) loads after the page is up; Razorpay's script only when a guest is about to pay |
+| JavaScript before the page is up (compressed) | Homepage 170 kB (budget 170 ✓). Property page 160 kB and checkout 150 kB (budgets 120 and 110 ✗: React 19 + Next.js alone are about 130 kB on every page). Motion code (GSAP, three.js) loads after the page is up, so a phone's homepage loads about 218 kB in all (was 276 kB). Phones never download smooth scrolling (Lenis) or the custom cursor, the booking dock animates with the browser's own engine (no animation library), and Razorpay's script loads only when a guest is about to pay |
+| Fonts | 75 kB for all three families (was 159 kB): each file is cut down to the characters the site uses; see `src/styles/urban-nova-theme.css` |
 | Tests | Unit, integration (real Postgres: concurrency, payments, refunds, invoices, iCal) and browser suites; CI runs typecheck, lint, unit and integration tests, a schema-drift check and the build on every push |
 
 Re-run them: `E2E_BASE=http://localhost:3100 node e2e/quality.cjs <dir> [--admin]` against a production build (see `e2e/README.md`).

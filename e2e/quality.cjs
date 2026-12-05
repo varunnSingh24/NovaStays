@@ -7,7 +7,8 @@
  *  • Accessibility: axe-core (WCAG 2.1 A/AA) on every page type, phone and desktop.
  *    Fails on any serious or critical violation.
  *  • Reduced motion: the homepage with "reduce motion" on is the static tier, complete and error-free.
- *  • JavaScript budgets: compressed JS loaded by each page type at first load.
+ *  • JavaScript budgets: compressed JS each page type needs before it's up (the load event),
+ *    checked against the budget, plus the total once motion code has arrived afterwards.
  *  • Writes results to <shots-dir>/quality.json.
  */
 const { chromium, devices } = require("playwright");
@@ -29,8 +30,10 @@ async function axe(page) {
 
 async function jsKB(page) {
   return page.evaluate(() => {
+    const load = performance.getEntriesByType("navigation")[0].loadEventEnd;
     const entries = performance.getEntriesByType("resource").filter((e) => e.initiatorType === "script" || /\.js(\?|$)/.test(e.name));
-    return Math.round(entries.reduce((s, e) => s + (e.encodedBodySize || e.transferSize || 0), 0) / 102.4) / 10;
+    const kb = (list) => Math.round(list.reduce((s, e) => s + (e.encodedBodySize || e.transferSize || 0), 0) / 102.4) / 10;
+    return { firstLoad: kb(entries.filter((e) => e.startTime < load)), total: kb(entries) };
   });
 }
 
@@ -102,8 +105,8 @@ async function jsKB(page) {
   results.reducedMotion = { tier, preloading, errors: rmErrors };
   ok(tier === "static" && !preloading && rmErrors.length === 0, `"reduce motion" gets the static tier, no preloader, no errors (tier=${tier})`);
 
-  console.log("JavaScript at first load (compressed)");
-  for (const [k, kb] of Object.entries(results.js)) console.log(`  ${kb <= BUDGET_KB[k] ? "✓" : "!"} ${k}: ${kb} kB (budget ${BUDGET_KB[k]} kB)`);
+  console.log("JavaScript before the page is up, compressed (and in total, with motion code loaded after)");
+  for (const [k, { firstLoad, total }] of Object.entries(results.js)) console.log(`  ${firstLoad <= BUDGET_KB[k] ? "✓" : "!"} ${k}: ${firstLoad} kB (budget ${BUDGET_KB[k]} kB) · ${total} kB in total`);
 
   fs.writeFileSync(`${SHOTS}/quality.json`, JSON.stringify(results, null, 2));
   await browser.close();
