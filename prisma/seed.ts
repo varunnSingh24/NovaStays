@@ -221,7 +221,9 @@ export async function seed(prisma: PrismaClient) {
         create: { key: c.key, content: c.content, enabled: c.enabled ?? true },
       });
     }
-  });
+    // One-time setup, often run from a build machine far from the database
+    // (Vercel builds in the US; the database is in Mumbai): ~100 round trips.
+  }, { timeout: 180_000, maxWait: 30_000 });
 
   return {
     units: await prisma.unit.count(),
