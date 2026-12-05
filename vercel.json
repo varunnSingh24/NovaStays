@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "bom1"
+  ],
   "buildCommand": "npm run db:migrate && npm run db:first-install && npm run build",
   "crons": [
     {

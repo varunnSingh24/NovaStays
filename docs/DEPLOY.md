@@ -85,7 +85,7 @@ MESSAGING_PROVIDER=console
 
 `.env.example` explains every variable. **Never set** `RAZORPAY_API_BASE` or `NEXT_PUBLIC_RAZORPAY_CHECKOUT_URL` online: they exist only to point local development at the stand-in gateway.
 
-3. **Settings → Functions → Region**: Mumbai (`bom1`), next to the database (or set it after the first deploy and redeploy).
+3. The site runs in Mumbai (`bom1`), next to the database: `vercel.json` sets the region, so there is nothing to choose.
 4. **Deploy.** The first build takes a few minutes.
 
 ### 4. Your owner account
