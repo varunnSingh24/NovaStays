@@ -343,3 +343,55 @@ html[data-tier="static"]::view-transition-new(*) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .mm-pulse { animation: none !important; }
 }
+
+/*
+ * Checkout and account pages: quiet, CSS-only motion (no animation library on
+ * these pages). Everything is written as "from" keyframes, so without motion
+ * (still tier, reduced motion, no JavaScript) each element simply sits in its
+ * final state. Nothing waits on these to be usable: the longest entrance ends
+ * within about a second, and every element can be read, focused and clicked
+ * while it plays. Stagger with style={stagger(n)} (--i, about 60 ms a step).
+ */
+:root:is([data-tier="full"], [data-tier="lite"]) .m-enter {
+  animation: m-enter 0.75s var(--ease-expo-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 40ms);
+}
+@keyframes m-enter { from { opacity: 0; transform: translateY(14px); } }
+
+/* A title rising from behind a mask: <span class="m-rise"><span>Title</span></span>. */
+.m-rise { display: block; overflow: hidden; padding-bottom: 0.08em; }
+.m-rise > span { display: block; }
+:root:is([data-tier="full"], [data-tier="lite"]) .m-rise > span { animation: m-rise 1s var(--ease-expo-out) both; }
+@keyframes m-rise { from { transform: translateY(105%); } }
+
+/* A photo frame that opens upward while the photo settles. */
+:root:is([data-tier="full"], [data-tier="lite"]) .m-photo { animation: m-photo 1.1s var(--ease-expo-out) both; animation-delay: calc(var(--i, 0) * 60ms + 80ms); }
+:root:is([data-tier="full"], [data-tier="lite"]) .m-photo img { animation: m-settle 1.6s var(--ease-expo-out) both; animation-delay: calc(var(--i, 0) * 60ms + 80ms); }
+@keyframes m-photo { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes m-settle { from { transform: scale(1.12); } }
+
+/* A figure that has just changed (the element is keyed by its value, so it remounts). */
+:root:is([data-tier="full"], [data-tier="lite"]) .m-flip { animation: m-flip 0.6s var(--ease-expo-out) both; }
+@keyframes m-flip { from { opacity: 0; transform: translateY(45%); } }
+
+/* Small confirmations that appear ("Done", "Saved") and panels that open. */
+:root:is([data-tier="full"], [data-tier="lite"]) .m-pop { display: inline-block; animation: m-pop 0.5s var(--ease-expo-out) both; }
+@keyframes m-pop { from { opacity: 0; transform: translateX(-8px); } }
+:root:is([data-tier="full"], [data-tier="lite"]) .m-open { animation: m-open 0.55s var(--ease-expo-out) both; }
+@keyframes m-open { from { opacity: 0; transform: translateY(-8px); } }
+
+/* The hold timer's colon ticks softly. */
+:root:is([data-tier="full"], [data-tier="lite"]) .m-tick { animation: m-tick 1s steps(1, end) infinite; }
+@keyframes m-tick { 50% { opacity: 0.35; } }
+
+/* Booked: a check mark that draws itself (circle, then the tick). */
+.m-check circle, .m-check path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+:root:is([data-tier="full"], [data-tier="lite"]) .m-check circle { animation: m-draw 0.9s var(--ease-expo-out) both 0.15s; }
+:root:is([data-tier="full"], [data-tier="lite"]) .m-check path { animation: m-draw 0.6s var(--ease-expo-out) both 0.6s; }
+@keyframes m-draw { from { stroke-dashoffset: 1; } }
+
+/* Working on it (payment being confirmed): a short line runs along a hairline. */
+.m-working { position: relative; display: block; height: 1px; overflow: hidden; background: var(--uns-base-line); }
+.m-working::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 30%; background: var(--uns-accent); transform: translateX(-100%); }
+:root:is([data-tier="full"], [data-tier="lite"]) .m-working::after { animation: m-working 1.6s var(--ease-quiet) infinite; }
+@keyframes m-working { to { transform: translateX(340%); } }

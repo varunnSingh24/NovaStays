@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { CSSProperties, ComponentPropsWithoutRef, ReactNode } from "react";
 
 export function cx(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
@@ -118,4 +118,9 @@ export function Wordmark({ className, size = "md", rule = "accent" }: { classNam
       </span>
     </span>
   );
+}
+
+/** Stagger step for the CSS entrances in globals.css (.m-enter, .m-photo): about 60 ms each. */
+export function stagger(i: number): CSSProperties {
+  return { "--i": i } as CSSProperties;
 }

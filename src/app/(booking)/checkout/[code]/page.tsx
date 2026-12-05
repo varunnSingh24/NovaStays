@@ -8,7 +8,7 @@ import { countries } from "@/lib/countries";
 import { formatDate, nightsBetween } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { NovaImage } from "@/ui/nova-image";
-import { Hairline, Wordmark, cx } from "@/ui/primitives";
+import { Hairline, Wordmark, cx, stagger } from "@/ui/primitives";
 import { CouponForm } from "./coupon-form";
 import { Confirming } from "./confirming";
 import { Countdown } from "./countdown";
@@ -53,13 +53,18 @@ function View({ c }: { c: Checkout }) {
       </header>
 
       <div className="grid-12 gap-y-12 pt-12">
-        <h1 className="display col-span-12 text-display-lg">{heading}</h1>
+        <h1 className="display col-span-12 flex items-center gap-5 text-display-lg">
+          {booked ? <BookedMark /> : null}
+          <span className="m-rise">
+            <span>{heading}</span>
+          </span>
+        </h1>
 
         {/* Summary: right on desktop, first on phones. */}
         <aside aria-label="Summary" className="col-span-12 lg:order-2 lg:col-span-4 lg:col-start-9">
-          <div className="flex flex-col gap-6 border border-base-line bg-base-raised/60 p-6 lg:sticky lg:top-8">
+          <div className="m-enter flex flex-col gap-6 border border-base-line bg-base-raised/60 p-6 lg:sticky lg:top-8" style={stagger(1)}>
             {c.unit.cover ? (
-              <div className="aspect-[3/2] overflow-hidden" style={{ backgroundColor: c.unit.cover.dominantColor ?? undefined }}>
+              <div className="m-photo aspect-[3/2] overflow-hidden" style={{ backgroundColor: c.unit.cover.dominantColor ?? undefined, ...stagger(2) }}>
                 <NovaImage photo={c.unit.cover} sizes="(min-width: 1024px) 30vw, 100vw" className="h-full w-full" />
               </div>
             ) : null}
@@ -75,15 +80,19 @@ function View({ c }: { c: Checkout }) {
             {c.live && c.holdExpiresAt && !c.paymentPending ? <Countdown until={c.holdExpiresAt} /> : null}
             <Hairline />
             <dl className="flex flex-col gap-2 text-small">
+              {/* Keyed by what the line is, so a line a coupon adds animates in on its own. */}
               {c.lines.map((l, i) => (
-                <div key={i} className={cx("flex justify-between gap-4", (l.kind === "CGST" || l.kind === "SGST") && "text-muted")}>
+                <div key={`${l.kind}-${l.label}`} className={cx("m-enter flex justify-between gap-4", (l.kind === "CGST" || l.kind === "SGST") && "text-muted")} style={stagger(3 + i)}>
                   <dt>{l.label}</dt>
                   <dd className="tabular">{l.totalPaise < 0 ? `−${formatINR(-l.totalPaise)}` : formatINR(l.totalPaise)}</dd>
                 </div>
               ))}
               <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-base-line pt-3">
                 <dt className="label">Total</dt>
-                <dd className="display text-3xl tabular">{formatINR(c.totalPaise)}</dd>
+                {/* Keyed by the amount: when a coupon changes it, the new figure flips up. */}
+                <dd key={c.totalPaise} className="m-flip display text-3xl tabular">
+                  {formatINR(c.totalPaise)}
+                </dd>
               </div>
             </dl>
             {c.live ? <CouponForm code={c.code} current={c.coupon} /> : null}
@@ -97,7 +106,7 @@ function View({ c }: { c: Checkout }) {
 
         <div className="col-span-12 flex flex-col gap-12 lg:order-1 lg:col-span-7">
           {booked ? (
-            <section className="flex flex-col gap-6 border border-base-line p-6" aria-labelledby="done">
+            <section className="m-enter flex flex-col gap-6 border border-base-line p-6" style={stagger(3)} aria-labelledby="done">
               <h2 id="done" className="display text-3xl">
                 {c.unit.name} is yours, {formatDate(c.checkIn, "long")} to {formatDate(c.checkOut, "long")}.
               </h2>
@@ -119,16 +128,17 @@ function View({ c }: { c: Checkout }) {
           ) : null}
 
           {c.paymentPending ? (
-            <section className="flex flex-col gap-4 border border-base-line p-6" aria-labelledby="pending">
+            <section className="m-enter flex flex-col gap-4 border border-base-line p-6" style={stagger(2)} aria-labelledby="pending">
               <h2 id="pending" className="display text-3xl">
                 Payment received
               </h2>
+              <span aria-hidden className="m-working" />
               <Confirming />
             </section>
           ) : null}
 
           {c.lateRefund ? (
-            <section className="flex flex-col gap-6 border border-base-line p-6" aria-labelledby="late">
+            <section className="m-enter flex flex-col gap-6 border border-base-line p-6" style={stagger(2)} aria-labelledby="late">
               <h2 id="late" className="display text-3xl">
                 Your payment arrived after the dates were taken
               </h2>
@@ -144,7 +154,7 @@ function View({ c }: { c: Checkout }) {
           ) : null}
 
           {c.status === "CANCELLED" || c.status === "REFUNDED" ? (
-            <section className="flex flex-col gap-4 border border-base-line p-6" aria-labelledby="cancelled">
+            <section className="m-enter flex flex-col gap-4 border border-base-line p-6" style={stagger(2)} aria-labelledby="cancelled">
               <h2 id="cancelled" className="display text-3xl">
                 This booking was cancelled
               </h2>
@@ -155,7 +165,7 @@ function View({ c }: { c: Checkout }) {
           ) : null}
 
           {lapsed ? (
-            <section className="flex flex-col gap-6 border border-base-line p-6" aria-labelledby="ended">
+            <section className="m-enter flex flex-col gap-6 border border-base-line p-6" style={stagger(2)} aria-labelledby="ended">
               <h2 id="ended" className="display text-3xl">
                 Your 15 minutes ran out
               </h2>
@@ -168,20 +178,22 @@ function View({ c }: { c: Checkout }) {
 
           {c.live && !c.paymentPending ? (
             <>
-              <section aria-labelledby="step-details" className="flex flex-col gap-8">
+              <section aria-labelledby="step-details" className="m-enter flex flex-col gap-8" style={stagger(2)}>
                 <h2 id="step-details" className="label flex items-baseline gap-3 text-muted">
                   <span className="text-text">1</span> Your details
-                  {ready ? <span className="text-ok">· Done</span> : null}
+                  {ready ? <span className="m-pop text-ok">· Done</span> : null}
                 </h2>
                 <GuestDetails c={c} countries={countries()} />
               </section>
 
-              <section aria-labelledby="step-pay" className="flex flex-col gap-6">
+              <section aria-labelledby="step-pay" className="m-enter flex flex-col gap-6" style={stagger(4)}>
                 <h2 id="step-pay" className="label flex items-baseline gap-3 text-muted">
                   <span className="text-text">2</span> Pay
                 </h2>
                 <div className="flex flex-col gap-4 border border-base-line p-6">
-                  <p className="display text-3xl tabular">{formatINR(c.totalPaise)}</p>
+                  <p key={c.totalPaise} className="m-flip display text-3xl tabular">
+                    {formatINR(c.totalPaise)}
+                  </p>
                   <p className="text-muted">
                     {ready
                       ? "Your details are complete. Paying confirms the booking straight away; your dates stay held until the timer runs out."
@@ -195,5 +207,15 @@ function View({ c }: { c: Checkout }) {
         </div>
       </div>
     </main>
+  );
+}
+
+/** A check mark that draws itself once the stay is booked (globals.css: .m-check). */
+function BookedMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 48 48" className="m-check size-[0.8em] shrink-0 text-ok" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <circle cx={24} cy={24} r={22} pathLength={1} transform="rotate(-90 24 24)" />
+      <path d="M14 24.5l7 7 13-14" pathLength={1} />
+    </svg>
   );
 }

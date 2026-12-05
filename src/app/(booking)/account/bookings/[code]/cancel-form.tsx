@@ -14,7 +14,7 @@ export function CancelForm({ code, refundLabel, summary }: { code: string; refun
       </button>
     );
   return (
-    <form action={action} className="flex flex-col gap-4 border border-danger/60 p-6">
+    <form action={action} className="m-open flex flex-col gap-4 border border-danger/60 p-6">
       <input type="hidden" name="code" value={code} />
       <p className="display text-2xl">
         Cancel and get back <span className="tabular">{refundLabel}</span>?
@@ -33,7 +33,7 @@ export function CancelForm({ code, refundLabel, summary }: { code: string; refun
         </button>
       </div>
       {state && !state.ok ? (
-        <p role="alert" className="text-danger">
+        <p role="alert" className="m-pop text-danger">
           {state.message}
         </p>
       ) : null}

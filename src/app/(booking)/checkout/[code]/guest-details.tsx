@@ -176,7 +176,7 @@ function DetailsForm({ c, countries }: { c: Checkout; countries: Country[] }) {
         <Button variant="line" type="submit" disabled={busy}>
           {busy ? "Saving…" : "Save details"}
         </Button>
-        {message ? <p role="status" className={cx("text-small", message === "Saved" ? "text-ok" : "text-danger")}>{message}</p> : null}
+        {message ? <p role="status" className={cx("m-pop text-small", message === "Saved" ? "text-ok" : "text-danger")}>{message}</p> : null}
       </div>
     </form>
   );

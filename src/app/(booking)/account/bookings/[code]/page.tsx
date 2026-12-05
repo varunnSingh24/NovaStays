@@ -8,7 +8,7 @@ import { clock } from "@/features/notifications/templates";
 import { formatDate, nightsBetween } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { NovaImage } from "@/ui/nova-image";
-import { Hairline, Wordmark, cx } from "@/ui/primitives";
+import { Hairline, Wordmark, cx, stagger } from "@/ui/primitives";
 import { statusLabel } from "../../status";
 import { CancelForm } from "./cancel-form";
 
@@ -52,19 +52,23 @@ function View({ b }: { b: MyBookingDetail }) {
 
       <div className="grid-12 gap-y-12 pt-12">
         <div className="col-span-12 flex flex-col gap-3">
-          <p className={cx("label tabular", cancelled ? "text-danger" : "text-ok")}>
+          <p className={cx("m-enter label tabular", cancelled ? "text-danger" : "text-ok")}>
             {b.code} · {statusLabel(b.status)}
           </p>
-          <h1 className="display text-display-lg">{b.unit.name}</h1>
-          <p className="text-muted">
+          <h1 className="display text-display-lg">
+            <span className="m-rise">
+              <span>{b.unit.name}</span>
+            </span>
+          </h1>
+          <p className="m-enter text-muted" style={stagger(2)}>
             {formatDate(b.checkIn, "weekday-long")} → {formatDate(b.checkOut, "weekday-long")} · {nights} night{nights === 1 ? "" : "s"} · {b.guests} guest{b.guests === 1 ? "" : "s"}
           </p>
         </div>
 
         <aside aria-label="Payment" className="col-span-12 lg:order-2 lg:col-span-4 lg:col-start-9">
-          <div className="flex flex-col gap-5 border border-base-line bg-base-raised/60 p-6">
+          <div className="m-enter flex flex-col gap-5 border border-base-line bg-base-raised/60 p-6" style={stagger(2)}>
             {b.unit.cover ? (
-              <div className="aspect-[3/2] overflow-hidden" style={{ backgroundColor: b.unit.cover.dominantColor ?? undefined }}>
+              <div className="m-photo aspect-[3/2] overflow-hidden" style={{ backgroundColor: b.unit.cover.dominantColor ?? undefined, ...stagger(3) }}>
                 <NovaImage photo={b.unit.cover} sizes="(min-width: 1024px) 30vw, 100vw" className="h-full w-full" />
               </div>
             ) : null}
@@ -96,7 +100,7 @@ function View({ b }: { b: MyBookingDetail }) {
 
         <div className="col-span-12 flex flex-col gap-12 lg:order-1 lg:col-span-7">
           {!cancelled ? (
-            <section aria-labelledby="arrival" className="flex flex-col gap-4">
+            <section aria-labelledby="arrival" className="m-enter flex flex-col gap-4" style={stagger(3)}>
               <h2 id="arrival" className="label text-muted">
                 Arrival
               </h2>
@@ -122,7 +126,7 @@ function View({ b }: { b: MyBookingDetail }) {
           ) : null}
 
           {b.refunds.length ? (
-            <section aria-labelledby="refunds" className="flex flex-col gap-4">
+            <section aria-labelledby="refunds" className="m-enter flex flex-col gap-4" style={stagger(4)}>
               <h2 id="refunds" className="label text-muted">
                 Refunds
               </h2>
@@ -144,7 +148,7 @@ function View({ b }: { b: MyBookingDetail }) {
             </section>
           ) : null}
 
-          <section aria-labelledby="policy" className="flex flex-col gap-4">
+          <section aria-labelledby="policy" className="m-enter flex flex-col gap-4" style={stagger(5)}>
             <h2 id="policy" className="label text-muted">
               {b.status === "EXPIRED" ? "Not booked" : cancelled ? "Cancelled" : "Cancelling"}
             </h2>

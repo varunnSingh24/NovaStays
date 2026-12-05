@@ -35,7 +35,9 @@ export function Countdown({ until }: { until: string }) {
     <p className="flex items-baseline justify-between gap-4">
       <span className="label text-muted">Dates held for</span>
       <span aria-hidden className={`display text-3xl tabular ${secs < 120 ? "text-accent" : "text-text"}`}>
-        {mm}:{ss}
+        {mm}
+        <span className="m-tick">:</span>
+        {ss}
       </span>
       <span className="sr-only" aria-live="polite">
         {secs > 60 ? `${minutes} minutes left` : secs > 0 ? "Less than a minute left" : "The hold has expired"}

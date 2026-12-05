@@ -86,7 +86,8 @@ export function OtpForm({
   }
 
   return (
-    <form action={onVerify} className="flex flex-col gap-10" noValidate>
+    // The code step opens in place of the first (globals.css: .m-open).
+    <form action={onVerify} className="m-open flex flex-col gap-10" noValidate>
       <p className="text-muted">
         We sent a code to <span className="text-text">{display(identifier)}</span>.
       </p>

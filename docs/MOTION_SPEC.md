@@ -206,3 +206,18 @@ No WebGL in this chapter. It gives the GPU a rest between 04 and 06.
 - The booking card itself doesn't animate in: prices never move once shown.
 - Static tier and reduced motion: none of the above. Text only ever fades with opacity, so it is in the accessibility tree before it plays.
 - **Gallery** (fullscreen): drag or swipe with inertia, pinch-zoom (up to 3×, with pan bounds), arrow keys, Esc, a thumbnail strip, room labels, and a `07 / 24` counter. Focus is trapped and restored on close.
+
+## Checkout and account (`/checkout/[code]`, `/account/*`): CSS only (added December 2026)
+
+These pages are the quickest part of the site, so their motion adds no JavaScript. It's a small set of CSS classes in `globals.css` (`m-*`), written as "from" keyframes and gated on `:root:is([data-tier="full"],[data-tier="lite"])`. In the static tier and with reduced motion they don't run, so everything sits in its final place.
+
+- `m-rise`: a page title rises from behind its mask (the same move as the homepage titles).
+- `m-enter` with `stagger(i)`: a block fades up 14px, 60 ms after the one before it. Used on the booking summary, each price line, the checkout steps, the account lists (capped at seven steps, so a long list never waits) and the booking details.
+- `m-photo`: the residence photo opens upward and settles from 1.12×.
+- `m-flip`: the total and the Pay amount flip in again when the price changes (a coupon, say). They're keyed by the amount, so they only move when it changes.
+- `m-pop`: a short confirmation ("Saved", "· Done", the cancel alert) appears without shifting anything around it.
+- `m-open`: the code step of sign-in and the cancel confirmation open downward.
+- `m-tick`: the colon in the hold countdown dims once a second.
+- `m-check`: on "You're booked", a circle and tick draw themselves.
+- `m-working`: while a payment is confirming, a hairline with a light sliding along it.
+- Nothing that holds a price or a button moves once it's shown, apart from `m-flip` when the amount itself changes. Text only fades with opacity, so it is in the accessibility tree from the start.
