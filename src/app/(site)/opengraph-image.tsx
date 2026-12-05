@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { OG_SIZE, ogImage } from "@/features/seo/og";
+import { TAGLINE } from "@/lib/brand";
 import { db } from "@/lib/db";
 
 export const size = OG_SIZE;
@@ -20,5 +21,5 @@ async function cover() {
 }
 
 export default async function Image() {
-  return ogImage({ title: "Urban Nova Stays", kicker: "Private residences", line: "Booked directly.", photo: await cover() });
+  return ogImage({ title: "Urban Nova Stays", kicker: "Private residences", line: TAGLINE, photo: await cover(), wordmark: true });
 }

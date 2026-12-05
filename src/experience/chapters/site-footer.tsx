@@ -5,6 +5,7 @@ import { useRef } from "react";
 import type { Homepage } from "@/features/homepage/data";
 import { Hairline } from "@/ui/primitives";
 import { useChapterMotion } from "../core/use-motion";
+import { TAGLINE } from "@/lib/brand";
 
 const WORDMARK = "Urban Nova";
 
@@ -79,6 +80,7 @@ export function SiteFooter({ data }: { data: Homepage["footer"] }) {
           <span className="mr-[-0.6em]">Stays</span>
           <span className="h-px w-[clamp(2.5rem,8vw,7rem)] bg-brass" />
         </p>
+        <p className="display mt-[clamp(0.5rem,1.5vw,1.25rem)] text-center text-[clamp(1.05rem,1.8vw,1.5rem)] text-stone italic">{TAGLINE}</p>
       </div>
       <p className="label px-[var(--spacing-margin)] pb-6 text-center text-stone tabular">© {data.businessName}</p>
     </footer>

@@ -1,6 +1,7 @@
 import { Body, Button, Column, Container, Head, Heading, Hr, Html, Preview, Row, Section, Text } from "@react-email/components";
 import type { EmailContent } from "@/features/notifications/templates";
 import { formatINR } from "@/lib/money";
+import { TAGLINE } from "@/lib/brand";
 
 /**
  * One quiet layout for every message, in the site's palette. Light (bone)
@@ -19,7 +20,8 @@ export function BookingEmail({ content, business }: { content: EmailContent; bus
       <Preview>{preview}</Preview>
       <Body style={{ backgroundColor: c.bone, color: c.ink, fontFamily: sans, margin: 0, padding: "32px 0" }}>
         <Container style={{ maxWidth: 560, padding: "0 24px" }}>
-          <Text style={{ fontFamily: serif, fontSize: 18, letterSpacing: "0.02em", margin: "0 0 32px" }}>{business.name}</Text>
+          <Text style={{ fontFamily: serif, fontSize: 17, letterSpacing: "0.28em", textTransform: "uppercase", margin: "0 0 4px" }}>{business.name}</Text>
+          <Text style={{ fontFamily: serif, fontStyle: "italic", fontSize: 14, color: c.stone, margin: "0 0 32px" }}>{TAGLINE}</Text>
           <Heading as="h1" style={{ fontFamily: serif, fontWeight: 400, fontSize: 32, lineHeight: "38px", margin: "0 0 24px" }}>
             {heading}
           </Heading>

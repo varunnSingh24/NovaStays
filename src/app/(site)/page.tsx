@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { getHomepage } from "@/features/homepage/data";
 import { businessFacts, businessJsonLd, JsonLd } from "@/features/seo/jsonld";
 import { HomeView } from "./_home/home-view";
+import { TAGLINE } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: { absolute: "Urban Nova Stays — Private residences, booked directly" },
+  title: { absolute: `Urban Nova Stays — ${TAGLINE}` },
   description: "A private collection of residences, kept like private homes. Check dates and book directly.",
 };
 

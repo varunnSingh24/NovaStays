@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { TIER_BOOT_SCRIPT } from "@/experience/core/boot-script";
+import { TAGLINE } from "@/lib/brand";
 import { isTestSite } from "@/lib/site-mode";
 import { displaySerif, uiSans } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: "Urban Nova Stays", template: "%s — Urban Nova Stays" },
+  title: { default: `Urban Nova Stays — ${TAGLINE}`, template: "%s — Urban Nova Stays" },
   description: "A private collection of eleven residences, booked directly.",
   openGraph: { type: "website", siteName: "Urban Nova Stays", locale: "en_IN" },
   twitter: { card: "summary_large_image" },
