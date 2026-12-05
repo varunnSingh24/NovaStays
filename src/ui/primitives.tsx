@@ -84,18 +84,43 @@ export function Field({ label, hint, error, id, className, ...rest }: FieldProps
 }
 
 /**
- * Typographic wordmark until a logo is supplied (Settings → brand).
- * Serif name, tracked grotesk descriptor. No motifs.
+ * The logo: text only. "Maison" is spaced serif capitals with STAYS between
+ * brass rules (a hotel's door plate); "Editorial" is Urban, italic Nova and a
+ * brass rule. Switch the house style in one place: LOGO_STYLE.
+ * `rule="current"` draws the rules in the text colour, for places where brass
+ * would clash (the header blends over photos).
  */
-export function Wordmark({ className, size = "md" }: { className?: string; size?: "sm" | "md" | "lg" }) {
-  const name = { sm: "text-2xl", md: "text-4xl", lg: "text-display-lg" }[size];
+export const LOGO_STYLE: "maison" | "editorial" = "maison";
+
+export function Wordmark({ className, size = "md", rule = "brass", style = LOGO_STYLE }: { className?: string; size?: "sm" | "md" | "lg"; rule?: "brass" | "current"; style?: "maison" | "editorial" }) {
+  const ruleColour = rule === "brass" ? "bg-brass" : "bg-current opacity-60";
+  if (style === "editorial") {
+    const name = { sm: "text-[1.6rem]", md: "text-4xl", lg: "text-display-lg" }[size];
+    return (
+      <span role="img" className={cx("inline-flex items-center gap-3", className)} aria-label="Urban Nova Stays">
+        <span aria-hidden className={cx("display leading-none tracking-[-0.02em]", name)}>
+          Urban <em>Nova</em>
+        </span>
+        <span aria-hidden className={cx("w-px self-stretch", ruleColour)} />
+        <span aria-hidden className="label text-[0.625rem] tracking-[0.45em]">
+          Stays
+        </span>
+      </span>
+    );
+  }
+  const name = { sm: "text-[1.05rem] tracking-[0.3em]", md: "text-[1.6rem] tracking-[0.3em]", lg: "text-[clamp(2.25rem,5vw,3.5rem)] tracking-[0.28em]" }[size];
+  const sub = { sm: "mt-1 gap-2 text-[0.5rem]", md: "mt-1.5 gap-3 text-[0.5625rem]", lg: "mt-3 gap-4 text-[0.6875rem]" }[size];
+  const bar = { sm: "w-4", md: "w-6", lg: "w-12" }[size];
   return (
-    <span role="img" className={cx("inline-flex items-baseline gap-3", className)} aria-label="Urban Nova Stays">
-      <span aria-hidden className={cx("display leading-none tracking-[-0.02em]", name)}>
+    <span role="img" className={cx("inline-flex flex-col items-center", className)} aria-label="Urban Nova Stays">
+      {/* Letter-spacing adds space after the last letter too: the negative margin re-centres it. */}
+      <span aria-hidden className={cx("display mr-[-0.3em] leading-none uppercase", name)}>
         Urban Nova
       </span>
-      <span aria-hidden className="label text-stone">
-        Stays
+      <span aria-hidden className={cx("flex items-center font-medium tracking-[0.5em] uppercase", sub)}>
+        <span className={cx("h-px", bar, ruleColour)} />
+        <span className="mr-[-0.5em]">Stays</span>
+        <span className={cx("h-px", bar, ruleColour)} />
       </span>
     </span>
   );

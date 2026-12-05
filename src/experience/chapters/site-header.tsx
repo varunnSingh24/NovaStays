@@ -38,14 +38,14 @@ export function SiteHeader() {
 
   return (
     <header ref={ref} className="fixed inset-x-0 top-0 z-30 mix-blend-difference">
-      <div className="grid-12 items-baseline py-6">
-        <TransitionLink href="/" label="Urban Nova" className="col-span-6 text-bone">
+      <div className="grid-12 items-center py-5 md:py-6">
+        <TransitionLink href="/" label="Urban Nova" className="col-span-7 justify-self-start text-bone md:col-span-6">
           {/* The accessible name starts with the visible words (WCAG 2.5.3). */}
-          <Wordmark size="sm" />
+          <Wordmark size="sm" rule="current" />
           <span className="sr-only"> home</span>
         </TransitionLink>
-        <nav aria-label="Main" className="col-span-6 flex justify-end gap-5 whitespace-nowrap md:gap-8">
-          <a href={pathname === "/" ? "#collection" : "/#collection"} className="label text-bone hover:opacity-70">
+        <nav aria-label="Main" className="col-span-5 flex justify-end gap-5 whitespace-nowrap md:col-span-6 md:gap-8">
+          <a href={pathname === "/" ? "#collection" : "/#collection"} className="label hidden text-bone hover:opacity-70 sm:inline">
             Residences
           </a>
           {/* Not prefetched: the sign-in page carries the auth client, which no browsing visitor needs. */}

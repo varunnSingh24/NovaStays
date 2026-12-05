@@ -30,7 +30,7 @@ const visiblePhoto = ({ preview }: Visible): Prisma.PhotoWhereInput => ({
 });
 
 async function load({ preview }: Visible) {
-  const [chapters, slots, units, settings, reviews, places] = await Promise.all([
+  const [chapters, slots, units, settings, reviews, places, residenceCount] = await Promise.all([
     db.homeChapter.findMany(),
     db.homeChapterPhoto.findMany({
       where: { isDraft: preview ? undefined : false, photo: visiblePhoto({ preview }) },
@@ -50,8 +50,9 @@ async function load({ preview }: Visible) {
     db.settings.findUnique({ where: { id: 1 } }),
     db.review.findMany({ where: { published: true }, orderBy: { sortOrder: "asc" }, select: { id: true, quote: true, authorName: true, authorCity: true, stayedOn: true } }),
     db.place.findMany({ where: { unitId: null }, orderBy: [{ travelMinutes: "asc" }] }),
+    db.unit.count({ where: { deletedAt: null, status: { not: "ARCHIVED" } } }),
   ]);
-  return { chapters, slots, units, settings, reviews, places };
+  return { chapters, slots, units, settings, reviews, places, residenceCount };
 }
 
 function build(raw: Awaited<ReturnType<typeof load>>, { preview }: Visible) {
@@ -132,6 +133,8 @@ function build(raw: Awaited<ReturnType<typeof load>>, { preview }: Visible) {
       title: publicText(collection.title, preview) ?? "The Collection",
       intro: publicText(collection.intro, preview),
       units: listed.map(({ photos: _p, specs: _s, lat: _la, lng: _ln, ...u }) => (void [_p, _s, _la, _ln], u)),
+      /** Chapter on, nothing published yet, but residences exist: say they're coming rather than show nothing. */
+      comingSoon: enabled("COLLECTION") && listed.length === 0 && raw.residenceCount > 0 ? raw.residenceCount : 0,
     },
     day: {
       enabled: enabled("DAY") && dayMoments.length >= 2,
@@ -161,6 +164,10 @@ function build(raw: Awaited<ReturnType<typeof load>>, { preview }: Visible) {
       enabled: enabled("GUEST_WORDS") && raw.reviews.length > 0,
       title: publicText(content("GUEST_WORDS").title, preview) ?? "Guest Words",
       reviews: raw.reviews.map((r) => ({ ...r, stayedOn: r.stayedOn?.toISOString().slice(0, 7) ?? null })),
+    },
+    /** How booking works: facts from how the site behaves, not marketing copy. */
+    promise: {
+      holdMinutes: raw.settings?.holdMinutes ?? 15,
     },
     reserve: {
       enabled: enabled("RESERVE"),

@@ -36,6 +36,8 @@ export function SiteFooter({ data }: { data: Homepage["footer"] }) {
           <Link href="/#collection" className="text-bone hover:text-brass">The residences</Link>
           <Link href="/account" className="text-bone hover:text-brass">Your stays</Link>
         </div>
+        {/* Only once there's something to show: no empty "Contact" heading while Settings still need info. */}
+        {data.address || data.phone || wa || data.email ? (
         <address className="col-span-12 flex flex-col gap-3 not-italic md:col-span-4">
           <p className="label text-stone">Contact</p>
           {data.address ? <p className="text-stone">{data.address}</p> : null}
@@ -43,6 +45,9 @@ export function SiteFooter({ data }: { data: Homepage["footer"] }) {
           {wa ? <a href={`https://wa.me/${wa}`} className="text-bone hover:text-brass" rel="noreferrer" target="_blank">WhatsApp</a> : null}
           {data.email ? <a href={`mailto:${data.email}`} className="text-bone hover:text-brass">{data.email}</a> : null}
         </address>
+        ) : (
+          <div aria-hidden className="hidden md:col-span-4 md:block" />
+        )}
         <div className="col-span-12 flex flex-col gap-3 md:col-span-4">
           <p className="label text-stone">Policies</p>
           {[["Terms", "/terms"], ["Privacy", "/privacy"], ["Cancellation & refunds", "/cancellation-refund"], ["House rules", "/house-rules"]].map(([l, h]) => (
@@ -59,14 +64,22 @@ export function SiteFooter({ data }: { data: Homepage["footer"] }) {
         {data.note ? <p className="col-span-12 text-small text-stone md:col-span-6">{data.note}</p> : null}
       </div>
 
-      <p data-wordmark className="display -mb-[0.18em] flex justify-center px-2 text-[clamp(4rem,18.5vw,24rem)] leading-[0.82] tracking-[-0.04em] text-bone">
-        <span className="sr-only">{data.businessName}</span>
-        {WORDMARK.split("").map((c, i) => (
-          <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.04em]">
-            <span data-letter className="inline-block">{c === " " ? " " : c}</span>
-          </span>
-        ))}
-      </p>
+      {/* The logo at full width: spaced capitals rising letter by letter, STAYS between brass rules. */}
+      <div data-wordmark className="flex flex-col items-center gap-[clamp(0.75rem,2vw,1.75rem)] px-2">
+        <p className="display flex justify-center text-[clamp(2.4rem,10vw,12.5rem)] leading-[0.9] text-bone uppercase">
+          <span className="sr-only">{data.businessName}</span>
+          {WORDMARK.split("").map((c, i) => (
+            <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.04em]" style={{ marginRight: i < WORDMARK.length - 1 ? "0.22em" : 0 }}>
+              <span data-letter className="inline-block">{c === " " ? "\u00a0" : c}</span>
+            </span>
+          ))}
+        </p>
+        <p aria-hidden className="flex items-center gap-[clamp(0.75rem,2vw,1.5rem)] text-[clamp(0.6rem,1.1vw,0.9rem)] font-medium tracking-[0.6em] text-bone uppercase">
+          <span className="h-px w-[clamp(2.5rem,8vw,7rem)] bg-brass" />
+          <span className="mr-[-0.6em]">Stays</span>
+          <span className="h-px w-[clamp(2.5rem,8vw,7rem)] bg-brass" />
+        </p>
+      </div>
       <p className="label px-[var(--spacing-margin)] pb-6 text-center text-stone tabular">© {data.businessName}</p>
     </footer>
   );

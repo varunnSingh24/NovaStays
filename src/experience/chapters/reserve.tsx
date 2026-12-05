@@ -69,7 +69,7 @@ export function Reserve({ index, line, background, maxGuests }: { index: number;
   );
 
   return (
-    <section ref={root} id="reserve" aria-labelledby="reserve-title" className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden py-[var(--spacing-section)]">
+    <section ref={root} id="reserve" aria-labelledby="reserve-title" className={cx("relative flex flex-col justify-center overflow-hidden py-[var(--spacing-section)]", background ? "min-h-[100svh]" : "min-h-[70svh] glow-brass")}>
       {background ? (
         <div data-bg aria-hidden className="absolute inset-0 opacity-40">
           <NovaImage photo={background} sizes="100vw" className="h-full w-full" />

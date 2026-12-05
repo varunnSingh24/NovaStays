@@ -62,7 +62,7 @@ export function Arrival({ headline, kicker, hero, preview }: { headline: string[
       id="arrival"
       aria-label="Arrival"
       data-webgl={webgl ? "on" : undefined}
-      className="relative h-[100svh] full:h-[220svh] lite:h-[150svh]"
+      className={cx("relative h-[100svh]", hero ? "full:h-[220svh] lite:h-[150svh]" : "full:h-[150svh] lite:h-[120svh]")}
     >
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div
@@ -81,7 +81,10 @@ export function Arrival({ headline, kicker, hero, preview }: { headline: string[
             <div data-dom-fallback className="h-full w-full">
               <NovaImage photo={hero} sizes="100vw" priority className="h-full w-full will-change-transform" />
             </div>
-          ) : null}
+          ) : (
+            // No hero photo yet: light through the doorway, not an empty box.
+            <div aria-hidden className="door-light" />
+          )}
         </div>
 
         <div data-headline className="pointer-events-none relative z-10 flex h-full flex-col justify-end gap-6 px-[var(--spacing-margin)] pb-[max(2.5rem,8svh)]">

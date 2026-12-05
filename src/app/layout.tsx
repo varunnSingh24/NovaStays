@@ -28,8 +28,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         {isTestSite() ? (
-          <p role="note" className="label fixed right-0 bottom-0 left-0 z-[200] bg-brass px-4 py-1.5 text-center text-[0.625rem] text-ink">
-            Test site · payments are in test mode · no real bookings
+          <p role="note" className="label pointer-events-none fixed top-1/2 right-0 z-[200] origin-bottom-right -translate-y-1/2 -rotate-90 bg-brass/90 px-3 py-1 text-[0.5625rem] tracking-[0.2em] text-ink">
+            Test site<span className="hidden sm:inline"> · test payments · no real bookings</span>
           </p>
         ) : null}
         {children}
